@@ -552,7 +552,7 @@ function makePlay(G, playKey, defKey, formKey, kickForm){
       iq:CFG.improv.iq[k], improv:false, tgt:null, nextEval:0, hist:[]});
   }
   buildDefense(P, defKey);
-  P.keyOn=keyedRole(G);
+  P.keyOn=keyedRole(G); if (P.keyOn && !P.recs.some(r=>r.role===P.keyOn)) P.keyOn=null;   // he isn't out there on this play (a tight end kept in to block, no back in empty, the punt team)
   if (G.tend){ const pl=G.tend.plays; P.tend={runShare: pl.length ? pl.filter(k=>PLAYS[k]&&PLAYS[k].run).length/pl.length : 0}; }
   if (P.keyOn){ const ri=P.recs.findIndex(r=>r.role===P.keyOn), r=P.recs[ri];
     for (const d of P.def){
@@ -3671,7 +3671,9 @@ function toPresnap(){
 function callMax(){ return G.admin ? CFG.pre.clock*CFG.game.adminClock/CFG.game.playClock : CFG.pre.clock; }
 function callable(){ return P.phase==='dead' && P.huddle && !P.kick && !G.after && !G.pendDrive && !G.inTry && !G.twoPt && !G.final && !WD; }   // a plain next down, not a try, a kickoff or a change of possession
 function startCall(){ if (G.calling || !callable()) return; G.calling=true; G.pbOpen=true; G.pbStep='form'; $('banner').style.opacity=0; buildCards(); $('calls').style.display='block'; updHUD(); }
-function finishCall(){ if (!G.calling) return; G.calling=false; const t=G.callT||0, over=t>=callMax(); G.callT=0; toPresnap(); P.pt= over ? t : Math.min(t, (P.pcMax||CFG.pre.clock)-8); G.pbOpen=false; buildCards(); updHUD(); }   // a call made in time always leaves enough clock to get set and snap it
+function finishCall(){ if (!G.calling) return; G.calling=false; const t=G.callT||0, over=t>=callMax(); G.callT=0;
+  try{ toPresnap(); }catch(e){ console.error(e); G.special=null; G.form='doubles'; G.sel=FORMS.doubles.plays[0]; toPresnap(); }   // never leave you stuck in the huddle
+  P.pt= over ? t : Math.min(t, (P.pcMax||CFG.pre.clock)-8); G.pbOpen=false; buildCards(); updHUD(); }   // a call made in time always leaves enough clock to get set and snap it
 function themTimeout(){ G.to.them--; G.running=false; G.admin=true; G.callT=0; fx(P,CFG.mid,G.los-3,'TIMEOUT '+THEM_N().toUpperCase(),'#ffe14a',16); SFX.whistle(); updHUD(); }
 function snapReady(){ const b=$('snap'); if (b) b.classList.toggle('ready', P.phase==='presnap' && !WD && allSet() && !G.pbOpen); }
 function allSet(){ return ![...P.recs,...P.ol,P.qb,...P.def].some(p=>p.walk); }   // nobody snaps it until both sides are set
