@@ -266,7 +266,8 @@
     <div id="coin"><div class="face h">HEADS</div><div class="face t">TAILS</div></div>
     <div id="tossBtns" class="tossRow"></div>
   </div></div>
-  <div id="help" class="ovl"><div class="box">
+  <div id="boot" class="ovl" style="background:#0f1424;flex-direction:column;gap:6px"><div style="font:400 64px Bungee,sans-serif;color:#ffd84a;text-shadow:5px 5px 0 #9a2020;letter-spacing:2px">DIME</div><div style="color:#aab3c8;font-weight:700">Loading…</div></div>
+  <div id="help" class="ovl" style="display:none"><div class="box">
     <h1>Dime</h1>
     <div style="opacity:.75">A football controls prototype for two thumbs. You play offense.</div>
     <div class="cols">
@@ -286,7 +287,7 @@
       </div>
     </div>
     <h2>Read</h2>
-    <p>Check the safeties before the snap, but don't trust the picture. Defenses disguise: two high can spin to one at the snap, walked-up linebackers can bail. Wait and they start creeping to their real spots, but the 20-second play clock is running. Call the play that beats it. <b>Tap a receiver before the snap to send him in motion</b>: if a defender runs across with him, it's man; if they just shift, it's zone. Motion also forces the defense to show its real shell. <b>Tap (don't pull) on the right side to pump fake</b> toward that spot; safeties bite, but less each time. Place the ball <b>away from the defender</b>, on the receiver's far shoulder; throw it into the defender and it gets picked. <b>Games</b>: four 5:00 quarters against the Hawks. NFL clock rules: it runs during every play and keeps running between snaps unless the play stopped it (incompletions, scores, changes of possession, and out of bounds inside the last 2:00 of the half or 5:00 of the game). First downs and sacks don't stop it. Two-minute warning in the 2nd and 4th; a yellow clock means it's stopped until the snap. 40-second play clock (25 after a stoppage); call a timeout from the top bar when the clock is running. When the Hawks have the ball their drive is simulated. <b>Playbook</b>: pick a tab (Run, Quick, Medium, Deep, Play Action); every card shows its play art and what it beats. Pick a play and the book folds away so you can read the defense and send motion; tap the bar to change your call. Timeouts: the T/O button on the scoreboard. Play action freezes linebackers and safeties, more if you've been running the ball. <b>Run plays</b> (Inside Zone, Outside Zone, Draw): the QB hands off automatically; the back presses the hole until you steer him, then it's your read. Runs beat two-high shells and light boxes; a single-high safety with eight in the box is a wall. The defense learns: lean on one play or one receiver and it starts taking them away. Keyboard: 1/2/3 motion, F pump. Keyboard: WASD or arrows move, mouse drag on the right throws, Q/E juke, space snaps.</p>
+    <p>Check the safeties before the snap, but don't trust the picture. Defenses disguise: two high can spin to one at the snap, walked-up linebackers can bail. Wait and they start creeping to their real spots, but the play clock is running. Call the play that beats it. <b>Tap a receiver before the snap to send him in motion</b>: if a defender runs across with him, it's man; if they just shift, it's zone. Motion also forces the defense to show its real shell. <b>Tap (don't pull) on the right side to pump fake</b> toward that spot; safeties bite, but less each time. Place the ball <b>away from the defender</b>, on the receiver's far shoulder; throw it into the defender and it gets picked. <b>Games</b>: four 5:00 quarters. The clock runs in real time, NFL rules: it runs during every play and keeps running between snaps unless the play stopped it (incompletions, scores, changes of possession, and out of bounds inside the last 2:00 of the half or 5:00 of the game). First downs and sacks don't stop it. Two-minute warning in the 2nd and 4th; a yellow clock means it's stopped until the snap. <b>The huddle</b>: after each down the playbook opens while your players jog back, with the 40-second play clock already running (25 after a stoppage). Pick a play and they break the huddle; <b>Run it back</b> repeats your last call. Timeouts: the T/O button on the scoreboard while the clock runs. <b>Their ball</b>: watch their drive or sim it. They manage the clock: hurry-up when behind, run it down when ahead, timeouts, 4th-down and two-point calls. <b>Playbook</b>: pick a formation, then a play; every card shows its play art and what it beats. Once the book folds away you can read the defense and send motion; tap the bar to change your call. Play action freezes linebackers and safeties, more if you've been running the ball. <b>Run plays</b> (Inside Zone, Outside Zone, Draw): the QB hands off automatically; the back presses the hole until you steer him, then it's your read. Runs beat two-high shells and light boxes; a single-high safety with eight in the box is a wall. The defense learns: lean on one play or one receiver and it starts taking them away. Keyboard: 1/2/3 motion, F pump. Keyboard: WASD or arrows move, mouse drag on the right throws, Q/E juke, space snaps.</p>
     <h2>Formations and personnel</h2>
     <p>Pick a formation first, then a play from it. The number next to each formation is the personnel: backs then tight ends, so <b>11</b> is one back and one tight end, <b>12</b> adds a second tight end, <b>21</b> brings a fullback, <b>10</b> spreads four receivers.</p>
     <p>The defense reads your personnel. Heavy sets draw an eighth man into the box, but your tight ends and fullback block for real on runs. Spread sets get two deep safeties and lighter boxes. A tight end runs a route when the play has one for him and stays in to block when it doesn't.</p>
@@ -3606,7 +3607,7 @@ function buildCards(){
         c.appendChild(btn('card'+(G.twoPt?' sel':''), specialArt('punt')+'<div class="n">Go for two</div><div class="d">Pick any play from the 2</div>', ()=>{ G.pbStep='form'; setTry('two'); G.form=G.form||'doubles'; reform(); buildCards(); })); }
       else for (const k of ['punt','fg']){ const far = k==='fg' && fgDist(G)>66;
         c.appendChild(btn('card'+(G.special===k?' sel':''), specialArt(k)+'<div class="n">'+SPECIAL[k].name+'</div><div class="d">'+(k==='fg'?fgDist(G)+' yards'+(far?', out of range':''):'From '+yardTxt(G.los))+'</div>',
-          ()=>{ G.special=k; if (G.calling) return finishCall(); reform(); G.pbOpen=false; buildCards(); })); }
+          ()=>{ G.special=k; G.pbOpen=false; if (G.calling) return finishCall(); try{ reform(); }catch(e){ console.error(e); P.phase='dead'; P.huddle=false; toPresnap(); G.pbOpen=false; } buildCards(); })); }
     } else { const fk=G.pbStep;
       const order=['Run','Quick','Medium','Deep','Play Action'], plays=[...FORMS[fk].plays].sort((a,b)=>order.indexOf(playType(a))-order.indexOf(playType(b)));
       for (const k of plays) c.appendChild(btn('card'+(G.sel===k&&G.form===fk&&!G.special?' sel':''), playArt(k,fk)+'<div class="n">'+PLAYS[k].name+' <small class="ty">'+playType(k)+'</small></div><div class="d">Beats: '+(PLAYS[k].beats||'')+'</div>',
@@ -3701,6 +3702,7 @@ $('dbgBtn').onclick=()=>{ dbg=!dbg; $('dbgBtn').classList.toggle('on',dbg); };
 $('helpBtn').onclick=()=>{ $('help').style.display='flex'; };
 $('helpGo').onclick=()=>{ $('help').style.display='none'; if (!G.tossed) coinToss(); };
 function coinToss(){ // you're the visitors: call it in the air. The winner almost always defers.
+  if (G.tossed && (G.qtr>1 || G.clock<CFG.game.qtr || G.score || G.opp || G.driveId>1)) return;
   const ov=$('toss'), msg=$('tossMsg'), btns=$('tossBtns'), coin=$('coin'), fH=coin.querySelector('.h'), fT=coin.querySelector('.t'); ov.style.display='flex'; G.tossed=true; coin.style.transition='none'; coin.style.transform='rotateY(0deg)'; fH.style.visibility=''; fT.style.visibility='';
   const mk=(t,fn)=>{ const b=document.createElement('button'); b.textContent=t; b.onclick=fn; return b; };
   msg.textContent='You\'re the visitors. Call it in the air.'; btns.innerHTML='';
@@ -4281,14 +4283,15 @@ function resumeLive(){ const L=liveRead(); if (!L) return szShow('home');
       const R=S.rosters[S.me], all=[...(R.list||[]),...(R.bench||[])]; G.pst={};
       for (const [id,st] of Object.entries(L.pst||{})){ const ref=all.find(p=>String(p.id)===id); if (ref) G.pst[id]=Object.assign({ref},st); } }
     else { G.rost=null; G.pst={}; }
-    $('toss').style.display='none'; $('help').style.display='none'; LIVE_MENU=false; szHide(); afterOurPossession(); }, 60); }
+    $('toss').style.display='none'; $('help').style.display='none'; LIVE_MENU=false; G.pbStep='form'; szHide(); afterOurPossession(); if (P.phase==='presnap'){ G.pbOpen=true; buildCards(); $('calls').style.display='block'; } updHUD(); }, 60); }
 { const _tp=toPresnap; toPresnap=function(){ const r=_tp.apply(this,arguments); setTimeout(liveSave,0); return r; };
   const _ng=newGameReset; newGameReset=function(){ liveClear(); LIVE_MENU=false; return _ng.apply(this,arguments); };
   const _sf=seasonFinal; seasonFinal=function(){ liveClear(); return _sf.apply(this,arguments); };
   document.addEventListener('visibilitychange',()=>{ if (document.hidden) liveSave(); });
   $('menuBtn').onclick=()=>{ liveSave(); LIVE_MENU=!!liveRead(); szShow('home'); };
   addEventListener('pagehide',liveSave); setInterval(()=>{ if (!document.hidden) liveSave(); },4000); }
-if (/[?&]quick\b/.test(location.search)){ /* test hook: straight to a quick game */ } else { $('help').style.display='none'; if (liveRead() && !/[?&]home\b/.test(location.search)) resumeLive(); else szShow('home'); }
+if (/[?&]quick\b/.test(location.search)){ $('help').style.display='flex'; /* test hook: straight to a quick game */ } else { $('help').style.display='none'; szShow('home'); }   // always open on the home screen: Continue or Resume takes you back in
+{ const bt=$('boot'); if (bt) bt.remove(); }
 
 </script>
 <script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');</script>
