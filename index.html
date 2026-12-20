@@ -3844,8 +3844,9 @@ const scrHome=()=>{ const slots=[1,2,3].map(n=>saveSummary(n)); const recent=slo
       ? '<button class="jb inU dark" data-a="load" data-v="'+(i+1)+'" style="animation-delay:'+(0.35+i*0.08)+'s;width:132px;padding:7px 10px;text-align:left;display:flex;flex-direction:column;gap:2px;border-color:'+(recent&&recent.slot===i+1?'#ffd84a':'#3a4563')+'"><span style="font-size:11px;font-weight:700;color:#ffd84a">SLOT '+(i+1)+'</span><span style="font-size:13px">'+esc(shortCity(s.team.city))+' · '+s.rec+'</span><span class="zlt" style="font-size:11px">'+s.year+' · '+s.when+'</span></button>'
       : '<button class="jb inU" data-a="newseason" style="animation-delay:'+(0.35+i*0.08)+'s;width:132px;padding:7px 10px;text-align:left;display:flex;flex-direction:column;gap:2px;background:rgba(15,20,36,.7);border:2px dashed #3a4563;border-radius:12px"><span class="zlt" style="font-size:11px;font-weight:700">SLOT '+(i+1)+'</span><span style="font-size:13px">Empty · start one</span></button>').join('')+'</div></div>'
    +'<div style="width:min(340px,44vw);display:flex;flex-direction:column;gap:10px">'
-   +(recent ? '<button class="jb inR gold shine breathe" data-a="load" data-v="'+recent.slot+'" data-l="GO!" style="display:flex;align-items:center;gap:12px;padding:11px 14px;text-align:left">'+chipH(recent.team,44,44,13)+'<span style="display:flex;flex-direction:column;gap:1px"><span class="bung" style="font-size:21px;line-height:1">Continue</span><span style="font-size:13px;font-weight:700">'+esc(teamShort(recent.team))+' · '+recent.rec+' · '+recent.when+'</span></span></button>' : '')
-   +'<button class="jb inR '+(recent?'dark':'gold shine breathe')+'" data-a="newseason" data-l="NEW!" style="animation-delay:.1s;display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:0 16px"><span class="bung" style="font-size:18px">New season</span><span style="font-size:12px" class="'+(recent?'zlt':'')+'">32 teams · 17 games</span></button>'
+   +liveBtn()
+   +(recent ? '<button class="jb inR '+(liveRead()?'dark':'gold shine breathe')+'" data-a="load" data-v="'+recent.slot+'" data-l="GO!" style="display:flex;align-items:center;gap:12px;padding:11px 14px;text-align:left">'+chipH(recent.team,44,44,13)+'<span style="display:flex;flex-direction:column;gap:1px"><span class="bung" style="font-size:21px;line-height:1">Continue</span><span style="font-size:13px;font-weight:700">'+esc(teamShort(recent.team))+' · '+recent.rec+' · '+recent.when+'</span></span></button>' : '')
+   +'<button class="jb inR '+(recent||liveRead()?'dark':'gold shine breathe')+'" data-a="newseason" data-l="NEW!" style="animation-delay:.1s;display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:0 16px"><span class="bung" style="font-size:18px">New season</span><span style="font-size:12px" class="'+(recent?'zlt':'')+'">32 teams · 17 games</span></button>'
    +'<button class="jb inR dark" data-a="quick" data-l="KICKOFF!" style="animation-delay:.18s;display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:0 16px"><span class="bung" style="font-size:18px">Quick game</span><span class="zlt" style="font-size:12px">Dime vs Hawks</span></button>'
    +'<div style="display:flex;gap:10px"><button class="jb inR dark" data-a="sound" style="animation-delay:.26s;flex:1;min-height:44px;font-size:14px;font-weight:700">Sound '+(SND.on?'on':'off')+'</button><button class="jb inR dark" data-a="howto" style="animation-delay:.32s;flex:1;min-height:44px;font-size:14px;font-weight:700">How to play</button></div>'
    +'</div></div>'
@@ -4019,7 +4020,8 @@ const ACT={
     setTimeout(()=>{ SZ.kicks++; try{ if (SND.on) tone({f:880,f1:1320,dur:0.16,type:'square',gain:0.05}); }catch(e){} const g=document.createElement('div'); g.className='zplus'; g.style.cssText='left:86%;top:52%;font-size:30px'; g.textContent='GOOD!'; $('season').appendChild(g); setTimeout(()=>g.remove(),900); szRender(); }, REDUCED?0:900); },
   sound:()=>{ SND.on=!SND.on; try{ localStorage.setItem('dimeSound',SND.on?'on':'off'); }catch(e){} audioInit(); if (typeof master!=='undefined'&&master) master.gain.value=SND.on?0.8:0; $('sndBtn').textContent=SND.on?'sound on':'sound off'; szRender(); },
   howto:()=>{ szHide(); $('help').style.display='flex'; HELP_BACK=true; },
-  quick:()=>{ MATCH.season=false; MATCH.us={ab:'NYD',city:'New York',name:'Dime',c1:'#9a2020',c2:'#ffd84a'}; MATCH.them={ab:'CHI',city:'Chicago',name:'Hawks',c1:'#0f2448',c2:'#c0c6d6'}; G.rost=null; MATCH.game=null; if (CFG_BASE) tuneForMatch(false);
+  resume:()=>resumeLive(),
+  quick:()=>{ liveClear(); MATCH.season=false; MATCH.us={ab:'NYD',city:'New York',name:'Dime',c1:'#9a2020',c2:'#ffd84a'}; MATCH.them={ab:'CHI',city:'Chicago',name:'Hawks',c1:'#0f2448',c2:'#c0c6d6'}; G.rost=null; MATCH.game=null; if (CFG_BASE) tuneForMatch(false);
     setBugTeams(); applyMatchArt(); szHide(); $('help').style.display='none'; newGameReset(); },
   newseason:()=>{ SZ.sel=SEASON?SEASON.me:'NYD'; szShow('teams'); },
   nextseason:()=>{ SZ.sel=SEASON.me; szShow('teams'); },
@@ -4072,6 +4074,7 @@ function setBugTeams(){ const u=document.querySelector('#bug .us'), t=document.q
   const ul=u.querySelector('.logo'), tl=t.querySelector('.logo'); ul.textContent=MATCH.us.ab[0]; tl.textContent=MATCH.them.ab[0];
   if (MATCH.season){ ul.style.background=MATCH.us.c1; ul.style.color=MATCH.us.c2; tl.style.background=MATCH.them.c1; tl.style.color=MATCH.them.c2; } else { ul.style.background=''; ul.style.color=''; tl.style.background=''; tl.style.color=''; } }
 function startSeasonGame(){ const S=S_(), nu=nextUp(); if (nu.kind!=='game'&&nu.kind!=='po') return;
+  { const L=liveRead(); if (L && L.season && L.slot===S.slot && L.week===S.week && !!L.po===(nu.kind==='po')) return resumeLive(); }
   const g=nu.g, oppAb=g.h===S.me?g.a:g.h, me=teamBy(S.me), op=teamBy(oppAb);
   MATCH.season=true; MATCH.us={ab:me.ab,city:me.city,name:me.name,c1:me.c1,c2:me.c2}; MATCH.them={ab:op.ab,city:op.city,name:op.name,c1:op.c1,c2:op.c2};
   MATCH.home= g.h===S.me ? MATCH.us : MATCH.them;
@@ -4103,6 +4106,43 @@ $('season').addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); 
   if (delay) setTimeout(()=>ACT[a](v),delay); else ACT[a](v); });
 // the help screen's Play button returns to the menu when it was opened from there
 const _helpGo=$('helpGo').onclick; $('helpGo').onclick=()=>{ if (HELP_BACK){ HELP_BACK=false; if (/[?&]quick\b/.test(location.search)){ /* test hook: straight to a quick game */ } else { $('help').style.display='none'; szShow('home'); } return; } _helpGo(); };
+// ===== mid-game autosave: put the phone down, pick it back up at the same down =====
+const LIVE_KEY='dime.live';
+function liveRead(){ try{ const s=localStorage.getItem(LIVE_KEY); return s?JSON.parse(s):null; }catch(e){ return null; } }
+function liveClear(){ try{ localStorage.removeItem(LIVE_KEY); }catch(e){} }
+function liveSave(){ try{
+  if (G.final){ liveClear(); return; }
+  if (!G.tossed || $('toss').style.display==='flex' || WD || !P || (P.phase!=='presnap' && P.phase!=='dead')) return;   // only between plays
+  const g={}; for (const [k,v] of Object.entries(G)) if (k!=='rost' && k!=='pst' && typeof v!=='function') g[k]=v;
+  const pst={}; for (const [id,st] of Object.entries(G.pst||{})){ const o={}; for (const k in st) if (k!=='ref') o[k]=st[k]; pst[id]=o; }
+  const S=MATCH.season?SEASON:null;
+  localStorage.setItem(LIVE_KEY, JSON.stringify({v:1, at:Date.now(), G:g, pst, season:!!S, slot:S?S.slot:null, week:S?S.week:null, po:!!(MATCH.game&&MATCH.game.po),
+    us:MATCH.us, them:MATCH.them }));
+}catch(e){} }
+function liveBtn(){ const L=liveRead(); if (!L) return ''; const g=L.G, m=Math.floor(Math.max(0,g.clock)/60), sec=String(Math.floor(Math.max(0,g.clock)%60)).padStart(2,'0');
+  return '<button class="jb inR gold shine breathe" data-a="resume" data-l="BACK IN!" style="display:flex;align-items:center;gap:12px;padding:11px 14px;text-align:left">'+chipH(L.us,44,44,13)
+    +'<span style="display:flex;flex-direction:column;gap:1px"><span class="bung" style="font-size:21px;line-height:1">Resume game</span><span style="font-size:13px;font-weight:700">'
+    +esc(L.us.ab)+' '+g.score+' – '+g.opp+' '+esc(L.them.ab)+' · '+(g.qtr>4?'OT':'Q'+g.qtr)+' '+m+':'+sec+'</span></span></button>'; }
+function resumeLive(){ const L=liveRead(); if (!L) return szShow('home');
+  let S=null, nu=null;
+  if (L.season){ S=loadSeason(L.slot); if (S){ S.slot=L.slot; SEASON=S; nu=nextUp(); }
+    if (!S || !nu || (nu.kind!=='game'&&nu.kind!=='po') || S.week!==L.week){ liveClear(); return szShow('home'); } }
+  MATCH.season=!!S; MATCH.us=L.us; MATCH.them=L.them; MATCH.game=null;
+  if (S){ const g=nu.g; MATCH.home= g.h===S.me ? MATCH.us : MATCH.them; MATCH.game={week:S.week, po:nu.kind==='po', round:S.playoffs?S.playoffs.round:null, g}; }
+  else MATCH.home=null;
+  setBugTeams(); szShow(); $('season').insertAdjacentHTML('beforeend','<div class="modal"><div class="zbox"><div class="bung" style="font-size:22px;color:#ffd84a">Back to the huddle…</div></div></div>');
+  setTimeout(()=>{ tuneForMatch(!!S); applyMatchArt();
+    Object.assign(G,newGame(),L.G); G.tossed=true; G.final=false; JU.streak=0; JU.base=0.12;
+    if (S){ const oppAb=MATCH.them.ab; G.rost={us:gameRoster(S.rosters[S.me],'O'), them:gameRoster(S.rosters[oppAb],'D')};
+      const R=S.rosters[S.me], all=[...(R.list||[]),...(R.bench||[])]; G.pst={};
+      for (const [id,st] of Object.entries(L.pst||{})){ const ref=all.find(p=>String(p.id)===id); if (ref) G.pst[id]=Object.assign({ref},st); } }
+    else { G.rost=null; G.pst={}; }
+    $('toss').style.display='none'; $('help').style.display='none'; szHide(); afterOurPossession(); }, 60); }
+{ const _tp=toPresnap; toPresnap=function(){ const r=_tp.apply(this,arguments); setTimeout(liveSave,0); return r; };
+  const _ng=newGameReset; newGameReset=function(){ liveClear(); return _ng.apply(this,arguments); };
+  const _sf=seasonFinal; seasonFinal=function(){ liveClear(); return _sf.apply(this,arguments); };
+  document.addEventListener('visibilitychange',()=>{ if (document.hidden) liveSave(); });
+  addEventListener('pagehide',liveSave); setInterval(()=>{ if (!document.hidden) liveSave(); },4000); }
 if (/[?&]quick\b/.test(location.search)){ /* test hook: straight to a quick game */ } else { $('help').style.display='none'; szShow('home'); }
 
 </script>
