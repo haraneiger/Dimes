@@ -196,6 +196,17 @@
   #toBtn{font-family:'Rubik',sans-serif!important;font-size:12px!important;font-weight:700!important}
 
   /* ===== season mode ===== */
+  /* screen titles: the DIME logo treatment at any size */
+  #season .shineT{display:inline-flex;align-items:baseline;color:#ffd84a;letter-spacing:.04em;white-space:nowrap;filter:drop-shadow(0 0 .3em rgba(255,200,60,.22));animation:tGlow 3.2s ease-in-out infinite}
+  #season .shineT .sl{display:inline-block;text-shadow:.07em .07em 0 #9a2020;animation:tIn .5s cubic-bezier(.2,1.7,.4,1) both, tBob 2.4s ease-in-out infinite, tSheen 4.4s ease-in-out infinite;
+    animation-delay:calc(var(--i)*45ms), calc(.5s + var(--i)*.15s), calc(var(--i)*.09s)}
+  #season .shineT .sp{display:inline-block;width:.35em}
+  #season .shineT.noin .sl{animation:tBob 2.4s ease-in-out infinite, tSheen 4.4s ease-in-out infinite;animation-delay:calc(var(--i)*.15s), calc(var(--i)*.09s)}
+  @keyframes tIn{0%{opacity:0;transform:translateY(.45em) scale(.6)}60%{opacity:1;transform:translateY(-.12em) scale(1.12,.92)}100%{opacity:1;transform:none}}
+  @keyframes tBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-.06em) rotate(2deg)}}
+  @keyframes tSheen{0%,70%,100%{color:#ffd84a}78%{color:#fffbe6}}
+  @keyframes tGlow{0%,100%{filter:drop-shadow(0 0 .25em rgba(255,200,60,.18))}50%{filter:drop-shadow(0 0 .7em rgba(255,200,60,.5))}}
+  @media (prefers-reduced-motion:reduce){#season .shineT,#season .shineT .sl{animation:none!important}}
   /* home: the live field plays behind a night-game broadcast open */
   body.demo #season{background:transparent}
   body.demo #hud, body.demo #bug, body.demo #calls, body.demo #banner, body.demo #streak, body.demo #snap, body.demo #toBtn, body.demo #drvSkip{display:none!important}
@@ -4013,6 +4024,10 @@ function juice(el, label){
 }
 
 // ---- screens ----
+// titles get the logo's treatment: letters bob, a shine runs across them, a soft gold glow breathes, and they pop in when the screen opens
+let TITLE_FRESH=true, TITLE_KEY='';   // the pop-in plays when you arrive on a screen, not on every tap inside it
+function shineT(text,px,extra){ let i=0; const L=[...String(text)].map(c=>c===' '?'<span class="sp"> </span>':'<span class="sl" style="--i:'+(i++)+'">'+esc(c)+'</span>').join('');
+  return '<span class="bung shineT'+(TITLE_FRESH?'':' noin')+'" style="font-size:'+px+'px;'+(extra||'')+'">'+L+'</span>'; }
 function navBar(){ const S=S_(), t=myTeam(), r=recordOf(S,S.me);
   const div=divStandings(S,t.conf,t.div), place=div.findIndex(x=>x.ab===t.ab)+1;
   const tabs=[['hub','Hub'],['schedule','Schedule'],['standings','Standings'],['roster','Roster'],['playoffs','Playoffs']];
@@ -4051,7 +4066,7 @@ const scrTeams=()=>{ const sel=teamBy(SZ.sel), R=genRoster(sel, 7+sel.i*13), tr=
       +TEAMS.filter(t=>t.conf===c&&t.div===d).map(t=>'<button data-a="pickteam" data-v="'+t.ab+'" class="jb" style="display:flex;align-items:center;gap:5px;min-height:24px;padding:1px 4px 1px 2px;border-radius:6px;text-align:left;'+(t.ab===SZ.sel?'background:#2c3a63;border:1.5px solid #ffd84a':'background:none;border:1.5px solid transparent')+'">'+chipH(t,22,18,8)+'<span style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(teamShort(t))+'</span></button>').join('')+'</div>').join('')+'</div></div>').join('');
   return '<div class="scr fadeIn"><div style="display:flex;align-items:center;gap:12px;padding:10px 14px 4px">'
     +'<button class="jb dark" data-a="home" aria-label="Back" style="width:44px;height:32px;border-radius:8px;box-shadow:none;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
-    +'<span class="bung" style="font-size:22px;color:#ffd84a">Pick your team</span><span class="zlt" style="font-size:12px">17 games. Top 7 in each conference make the playoffs.</span></div>'
+    +''+shineT('Pick your team',22)+'<span class="zlt" style="font-size:12px">17 games. Top 7 in each conference make the playoffs.</span></div>'
     +'<div class="body"><div style="flex:1;display:flex;flex-direction:column;gap:6px;min-width:0">'+confs+'</div>'
     +'<div class="zcard" style="width:220px;flex:none;border:2px solid #3a4563">'
     +'<div class="zrow">'+chipH(sel,48,48,15)+'<div style="display:flex;flex-direction:column;min-width:0"><span class="zlt" style="font-size:12px">'+esc(sel.city)+'</span><span class="bung" style="font-size:16px;line-height:1.05">'+esc(sel.name)+'</span></div></div>'
@@ -4072,7 +4087,7 @@ function hubTab(){ const S=S_(), me=myTeam(), nu=nextUp(), Lr=leaders(S);
     const star=S.rosters[opp.ab].list.slice().sort((a,b)=>b.ovr-a.ovr)[0];
     next='<div class="zcard" style="width:300px;flex:none;gap:9px;background:linear-gradient(160deg,#1d2a4f,#161d33);border:2px solid #ffd84a">'
       +'<div class="lbl" style="display:flex;justify-content:space-between"><span>'+(nu.kind==='po'?RNAME[S.playoffs.round].toUpperCase():'WEEK '+(S.week+1)+' · NEXT GAME')+'</span><span style="color:#ffd84a">'+(home?'HOME':'AWAY')+'</span></div>'
-      +'<div class="zrow" style="justify-content:space-between">'+[me,opp].map((t,i)=>'<div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:110px">'+chipH(t,56,56,17)+'<span style="font-size:13px;font-weight:700;text-align:center">'+esc(teamShort(t))+'</span><span class="zlt" style="font-size:11px">'+wl(recordOf(S,t.ab))+' · OVR '+(i?oR.ovr:mR.ovr)+'</span></div>').join('<span class="bung mut" style="font-size:18px">VS</span>')+'</div>'
+      +'<div class="zrow" style="justify-content:space-between">'+[me,opp].map((t,i)=>'<div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:110px">'+chipH(t,56,56,17)+'<span style="font-size:13px;font-weight:700;text-align:center">'+esc(teamShort(t))+'</span><span class="zlt" style="font-size:11px">'+wl(recordOf(S,t.ab))+' · OVR '+(i?oR.ovr:mR.ovr)+'</span></div>').join(''+shineT('VS',22)+'')+'</div>'
       +'<div class="zlt" style="font-size:12px;text-align:center">Watch out for: '+star.pos+' '+esc(star.short)+', '+star.ovr+' overall</div>'
       +'<button class="jb gold" data-a="play" data-l="KICKOFF!" style="margin-top:auto;min-height:46px;font-family:Bungee,sans-serif;font-size:18px">Play game</button>'
       +'<div class="zrow"><button class="jb dark" data-a="simgame" data-l="SIM" style="flex:1;min-height:42px;font-size:13px;font-weight:700">Sim this game</button>'+(nu.kind==='game'?'<button class="jb dark" data-a="tab" data-v="schedule" style="flex:1;min-height:42px;font-size:13px;font-weight:700">Sim to week…</button>':'')+'</div></div>'; }
@@ -4102,14 +4117,14 @@ function scheduleTab(){ const S=S_();
     else if (nxt) res='<span style="color:#ffd84a;font-weight:700">Next</span>';
     else res = S.phase==='reg' && w>S.week ? '<button class="jb" data-a="simto" data-v="'+w+'" style="background:none;border:0;color:#6f7a99;font-size:11px;font-weight:700;padding:0 2px;min-height:22px">Sim to here</button>' : '';
     return '<div style="display:flex;align-items:center;gap:8px;height:24px;padding:0 10px;border-radius:8px;font-size:12px;background:'+(nxt?'#2c3a63;outline:2px solid #ffd84a':'#161d33')+'"><span class="zlt" style="width:24px;font-weight:700">'+(w+1)+'</span><span class="mut" style="width:18px">'+(home?'vs':'at')+'</span>'+chipH(opp,30,18,8)+'<span style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(teamShort(opp))+'</span>'+res+'</div>'; });
-  return '<div class="body" style="flex-direction:column;gap:8px"><div class="zrow"><span class="bung" style="font-size:18px;color:#ffd84a">'+S.year+' schedule</span><span class="zlt" style="font-size:12px">'+wl(recordOf(S,S.me))+' · 18 weeks, 17 games, one bye</span>'
+  return '<div class="body" style="flex-direction:column;gap:8px"><div class="zrow">'+shineT(S.year+' schedule',18)+'<span class="zlt" style="font-size:12px">'+wl(recordOf(S,S.me))+' · 18 weeks, 17 games, one bye</span>'
     +(S.phase==='reg'?'<button class="jb dark" data-a="simto" data-v="18" style="margin-left:auto;min-height:34px;padding:0 12px;font-size:12px;font-weight:700;box-shadow:none">Sim to playoffs</button>':'')+'</div>'
     +'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px">'+rows.slice(0,9).map((r,i)=>r+rows[i+9]).join('')+'</div></div>'; }
 
 function standingsTab(){ const S=S_(), c=SZ.conf, sds=seeds(S,c);
   const div=d=>'<div class="zcard" style="gap:2px;padding:6px 8px"><div style="display:grid;grid-template-columns:minmax(0,1fr) 44px 34px 34px 34px 30px;gap:4px;font-size:10px;font-weight:700;padding:0 4px 2px" class="mut"><span class="zlt">'+CONF_NAME[c]+' '+d+'</span><span style="text-align:right">W–L</span><span style="text-align:right">PF</span><span style="text-align:right">PA</span><span style="text-align:right">STRK</span><span style="text-align:right">SEED</span></div>'
     +divStandings(S,c,d).map(r=>{ const t=teamBy(r.ab), sd=sds.indexOf(r.ab); return '<div style="display:grid;grid-template-columns:minmax(0,1fr) 44px 34px 34px 34px 30px;gap:4px;align-items:center;height:24px;padding:0 4px;border-radius:6px;font-size:12px;'+(r.ab===S.me?'background:#2c3a63;outline:1.5px solid #ffd84a':'')+'"><span class="zrow" style="gap:6px;min-width:0">'+chipH(t,28,18)+'<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(teamShort(t))+'</span></span><span style="text-align:right;font-weight:700">'+wl(r)+'</span><span class="zlt" style="text-align:right">'+r.pf+'</span><span class="zlt" style="text-align:right">'+r.pa+'</span><span class="zlt" style="text-align:right">'+r.strk+'</span><span style="text-align:right;color:#ffd84a;font-weight:700">'+(sd>=0?sd+1:'')+'</span></div>'; }).join('')+'</div>';
-  return '<div class="body" style="flex-direction:column;gap:8px"><div class="zrow"><span class="bung" style="font-size:18px;color:#ffd84a;margin-right:6px">Standings</span>'+['E','W'].map(k=>'<button class="seg jb'+(k===c?' zon':'')+'" data-a="conf" data-v="'+k+'">'+CONF_NAME[k]+'</button>').join('')+'<span class="mut" style="margin-left:auto;font-size:11px">Seed if the season ended today · 1–4 lead their divisions</span></div>'
+  return '<div class="body" style="flex-direction:column;gap:8px"><div class="zrow">'+shineT('Standings',18,'margin-right:6px')+''+['E','W'].map(k=>'<button class="seg jb'+(k===c?' zon':'')+'" data-a="conf" data-v="'+k+'">'+CONF_NAME[k]+'</button>').join('')+'<span class="mut" style="margin-left:auto;font-size:11px">Seed if the season ended today · 1–4 lead their divisions</span></div>'
     +'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">'+DIVS.map(div).join('')+'</div></div>'; }
 
 // roster: the depth chart on a field, a side panel for the picked player
@@ -4130,7 +4145,7 @@ function rosterTab(){ const S=S_(), r=S.rosters[S.me], key=['O','D','S'][SZ.rtab
   const jer=jerseyOf(S.me);
   const slots=J.map(([j,x,y])=>{ const p=r.by[j]; return '<button data-a="pick" data-v="'+j+'" class="jb" aria-label="'+esc(p.pos+' '+p.short)+'" style="position:absolute;left:calc('+x+'% - 56px);top:calc('+y+'% - 20px);width:112px;height:40px;display:flex;align-items:center;gap:5px;padding:0 6px 0 3px;border-radius:8px;text-align:left;background:rgba(15,20,36,.88);border:2px solid '+(j===SZ.pick?'#ffd84a':'rgba(255,255,255,.15)')+'">'+portImg(p,30,jer)+'<span style="display:flex;flex-direction:column;min-width:0;flex:1"><span style="display:flex;justify-content:space-between;font-size:10px;font-weight:700" class="zlt"><span>'+(j==='KR'?'KR':p.pos)+'</span><span style="color:#ffd84a">'+p.ovr+'</span></span><span style="font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(p.short)+'</span></span></button>'; }).join('');
   const p=r.by[SZ.pick], bu=backupFor(r,p), keys=Object.keys(p.rat).slice(0,4);
-  return '<div class="body"><div style="flex:1;display:flex;flex-direction:column;gap:8px;min-width:0"><div class="zrow"><span class="bung" style="font-size:16px;color:#ffd84a;margin-right:6px;white-space:nowrap">Depth chart</span>'
+  return '<div class="body"><div style="flex:1;display:flex;flex-direction:column;gap:8px;min-width:0"><div class="zrow">'+shineT('Depth chart',16,'margin-right:6px;white-space:nowrap')+''
     +['Offense','Defense','Special'].map((n,i)=>'<button class="seg jb'+(i===SZ.rtab?' zon':'')+'" data-a="rtab" data-v="'+i+'">'+n+'</button>').join('')+'</div>'
     +'<div style="position:relative;flex:1;min-height:260px;border-radius:12px;background:repeating-linear-gradient(90deg,#1f6b34 0 56px,#237a3b 56px 112px);overflow:hidden">'+slots+'</div></div>'
     +'<div class="zcard" style="width:226px;flex:none;border:2px solid #3a4563">'
@@ -4179,14 +4194,14 @@ function playoffsTab(){ const S=S_(), P=S.playoffs;
     return '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><div class="zlt" style="font-size:10px;font-weight:700;text-align:center">'+title+'</div><div style="flex:1;display:flex;flex-direction:column;justify-content:'+(k===2?'center':'space-around')+'">'+boxes.join('')+'</div></div>'; };
   const fin=R(3)?R(3)[0]:null;
   const final='<div style="flex:1.15;min-width:0;display:flex;flex-direction:column;gap:6px"><div style="font-size:10px;font-weight:700;color:#ffd84a;text-align:center">CHAMPIONSHIP</div><div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px">'+trophySVG(44)+'<div style="width:100%">'+box(fin,fin&&(fin.h===S.me||fin.a===S.me))+'</div>'+(S.champion?'<div class="bung" style="font-size:13px;color:#ffd84a">'+esc(teamShort(teamBy(S.champion)))+'</div>':'')+'</div></div>';
-  return '<div class="body" style="flex-direction:column;gap:6px"><div class="zrow"><span class="bung" style="font-size:18px;color:#ffd84a">'+(P?'Playoffs':'Playoff picture')+'</span><span class="zlt" style="font-size:12px">'+(P?'7 teams per conference · higher seed hosts':'If the season ended today · 7 teams per conference')+'</span></div>'
+  return '<div class="body" style="flex-direction:column;gap:6px"><div class="zrow">'+shineT(P?'Playoffs':'Playoff picture',18)+'<span class="zlt" style="font-size:12px">'+(P?'7 teams per conference · higher seed hosts':'If the season ended today · 7 teams per conference')+'</span></div>'
     +'<div class="zrow mut" style="justify-content:space-between;font-size:11px;font-weight:700;padding:0 4px"><span>EASTERN CONFERENCE</span><span>WESTERN CONFERENCE</span></div>'
     +'<div style="flex:1;display:flex;gap:8px;min-height:230px">'+col('WILD CARD','E',0)+col('DIVISIONAL','E',1)+col('CONFERENCE','E',2)+final+col('CONFERENCE','W',2)+col('DIVISIONAL','W',1)+col('WILD CARD','W',0)+'</div></div>'; }
 
 function modalHTML(){ const m=SZ.modal; if (!m) return '';
   return '<div class="modal"><div class="zbox fadeIn">'+m.html+'<div class="zrow" style="justify-content:center;gap:10px">'+m.btns.map((b,i)=>'<button class="jb '+(i===0?'gold':'dark')+'" data-a="modal" data-v="'+i+'" data-l="'+(b.l||'')+'" style="min-height:44px;padding:0 18px;font-weight:700;font-size:14px">'+b.t+'</button>').join('')+'</div></div></div>'; }
 
-function szRender(){ const el=$('season'); let html='';
+function szRender(){ const el=$('season'); let html=''; { const k=SZ.screen+'/'+SZ.tab+'/'+(SZ.modal?1:0); TITLE_FRESH=k!==TITLE_KEY; TITLE_KEY=k; }
   if (SZ.screen==='home') html=scrHome();
   else if (SZ.screen==='teams') html=scrTeams();
   else if (SZ.screen==='card') html='<div class="scr">'+navBar()+cardScreen()+'</div>';
