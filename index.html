@@ -196,6 +196,34 @@
   #toBtn{font-family:'Rubik',sans-serif!important;font-size:12px!important;font-weight:700!important}
 
   /* ===== season mode ===== */
+  /* broadcast package: night stadium backdrop, chamfered panels with header bars in your colours */
+  #season{--tc:#ffd84a;--tc2:#9a2020;--tdark:#9a2020;background:radial-gradient(ellipse 90% 60% at 50% -10%,#22305e 0%,rgba(34,48,94,0) 60%),radial-gradient(ellipse 60% 40% at 50% 115%,rgba(47,122,68,.28),rgba(47,122,68,0) 70%),linear-gradient(180deg,#0c1124 0%,#0a0e1d 100%)!important}
+  body.demo #season{background:transparent!important}
+  #season .scr:not(.homeScr)::before{content:'';position:absolute;left:0;right:0;bottom:0;height:42%;pointer-events:none;
+    background:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 2px,transparent 2px 72px),repeating-linear-gradient(90deg,rgba(60,150,80,.07) 0 72px,rgba(60,150,80,0) 72px 144px);
+    -webkit-mask-image:linear-gradient(180deg,transparent,#000 80%);mask-image:linear-gradient(180deg,transparent,#000 80%)}
+  #season .scr:not(.homeScr)>*{position:relative}
+  #season .nav{background:linear-gradient(180deg,#0e1430,#0a0e1d)!important;border-bottom:0!important;box-shadow:0 3px 0 0 var(--tdark),0 5px 0 0 var(--tc),0 8px 18px rgba(0,0,0,.45);z-index:2}
+  #season .zcard{background:linear-gradient(180deg,rgba(33,45,84,.94) 0%,rgba(20,27,52,.94) 100%)!important;border-radius:4px;
+    clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 0 0 1px rgba(140,170,240,.10)}
+  #season .zcard>.lbl:first-child{margin:-10px -12px 6px;padding:6px 26px 5px 12px;font:400 10px Bungee,sans-serif;letter-spacing:.09em;color:#e8eeff;
+    background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,.12) 70%,rgba(0,0,0,0));border-left:4px solid var(--tc);box-shadow:inset 0 -1px 0 rgba(255,255,255,.06)}
+  #season .zcard>.lbl:first-child button{font-family:Rubik,sans-serif;letter-spacing:0}
+  /* the matchup poster */
+  #season .zcard.poster{background:linear-gradient(180deg,rgba(10,14,30,.15) 0%,rgba(10,14,30,.55) 42%,rgba(10,14,30,.92) 70%),linear-gradient(112deg,var(--ca) 0 49.4%,#ffd84a 49.4% 50.6%,var(--cb) 50.6% 100%)!important;
+    box-shadow:inset 0 0 0 2px rgba(255,216,74,.85),inset 0 1px 0 rgba(255,255,255,.2)}
+  #season .zcard.poster>.lbl:first-child{background:rgba(6,9,20,.72);border-left-color:#ffd84a}
+  #season .zcard.poster .chip{box-shadow:0 0 0 3px rgba(255,255,255,.9),0 6px 16px rgba(0,0,0,.55)}
+  /* schedule: a stripe for how each game went */
+  #season .srow{box-shadow:inset 3px 0 0 transparent;transition:background .2s}
+  #season .srow.gw{box-shadow:inset 3px 0 0 #5fd38a;background:linear-gradient(90deg,rgba(95,211,138,.12),rgba(22,29,51,1) 40%)!important}
+  #season .srow.gl{box-shadow:inset 3px 0 0 #ff7a6b;background:linear-gradient(90deg,rgba(255,122,107,.12),rgba(22,29,51,1) 40%)!important}
+  #season .srow.gt{box-shadow:inset 3px 0 0 #c9d2ea}
+  /* your team's rows wear your colour */
+  #season [style*="background:#22305a"],#season [style*="background:#2c3a63"]{box-shadow:inset 3px 0 0 var(--tc)}
+  /* buttons that aren't gold read as glassy plates */
+  #season .jb.dark{background:linear-gradient(180deg,#26335f,#1a2445)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 0 #0b1022}
+  #season .seg{background:linear-gradient(180deg,#232f57,#1a2343)}
   /* menu feel: a tilt under your finger, the next game breathing, the trophy catching light */
   #season .zcard, #season [data-a]{transition:transform .38s cubic-bezier(.2,1.6,.4,1),filter .2s}
   #season [data-a].press{transform:perspective(600px) rotateX(var(--rx,0)) rotateY(var(--ry,0)) scale(.95)!important;filter:brightness(1.18);transition:transform .07s,filter .07s!important}
@@ -4101,7 +4129,7 @@ function hubTab(){ const S=S_(), me=myTeam(), nu=nextUp(), Lr=leaders(S);
   let next='';
   if (nu.kind==='game'||nu.kind==='po'){ const g=nu.g, opp=teamBy(g.h===S.me?g.a:g.h), home=g.h===S.me, oR=teamRatings(S.rosters[opp.ab]), mR=teamRatings(S.rosters[S.me]);
     const star=S.rosters[opp.ab].list.slice().sort((a,b)=>b.ovr-a.ovr)[0];
-    next='<div class="zcard" style="width:300px;flex:none;gap:9px;background:linear-gradient(160deg,#1d2a4f,#161d33);border:2px solid #ffd84a">'
+    next='<div class="zcard poster" style="width:300px;flex:none;gap:9px;--ca:'+me.c1+';--cb:'+opp.c1+'">'
       +'<div class="lbl" style="display:flex;justify-content:space-between"><span>'+(nu.kind==='po'?RNAME[S.playoffs.round].toUpperCase():'WEEK '+(S.week+1)+' · NEXT GAME')+'</span><span style="color:#ffd84a">'+(home?'HOME':'AWAY')+'</span></div>'
       +'<div class="zrow" style="justify-content:space-between">'+[me,opp].map((t,i)=>'<div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:110px">'+chipH(t,56,56,17)+'<span style="font-size:13px;font-weight:700;text-align:center">'+esc(teamShort(t))+'</span><span class="zlt" style="font-size:11px">'+wl(recordOf(S,t.ab))+' · OVR '+(i?oR.ovr:mR.ovr)+'</span></div>').join(''+shineT('VS',22)+'')+'</div>'
       +'<div class="zlt" style="font-size:12px;text-align:center">Watch out for: '+star.pos+' '+esc(star.short)+', '+star.ovr+' overall</div>'
@@ -4132,7 +4160,7 @@ function scheduleTab(){ const S=S_();
     let res; if (done){ const us=home?g.hs:g.as, th=home?g.as:g.hs; res='<span class="res" style="font-weight:700;display:inline-block"><span style="color:'+(us>th?'#5fd38a':us<th?'#ff7a6b':'#fff')+'">'+(us>th?'W':us<th?'L':'T')+'</span> '+us+'–'+th+'</span>'; }
     else if (nxt) res='<span class="nextTag" style="color:#ffd84a;font-weight:700;display:inline-block">Next</span>';
     else res = S.phase==='reg' && w>S.week ? '<button class="jb" data-a="simto" data-v="'+w+'" style="background:none;border:0;color:#6f7a99;font-size:11px;font-weight:700;padding:0 2px;min-height:22px">Sim to here</button>' : '';
-    return '<div class="'+(nxt?'nextRow':'')+'" style="display:flex;align-items:center;gap:8px;height:24px;padding:0 10px;border-radius:8px;font-size:12px;background:'+(nxt?'#2c3a63;outline:2px solid #ffd84a':'#161d33')+'"><span class="zlt" style="width:24px;font-weight:700">'+(w+1)+'</span><span class="mut" style="width:18px">'+(home?'vs':'at')+'</span>'+chipH(opp,30,18,8)+'<span style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(teamShort(opp))+'</span>'+res+'</div>'; });
+    return '<div class="srow '+(nxt?'nextRow':done?(((home?g.hs:g.as)>(home?g.as:g.hs))?'gw':((home?g.hs:g.as)<(home?g.as:g.hs))?'gl':'gt'):'')+'" style="display:flex;align-items:center;gap:8px;height:24px;padding:0 10px;border-radius:8px;font-size:12px;background:'+(nxt?'#2c3a63;outline:2px solid #ffd84a':'#161d33')+'"><span class="zlt" style="width:24px;font-weight:700">'+(w+1)+'</span><span class="mut" style="width:18px">'+(home?'vs':'at')+'</span>'+chipH(opp,30,18,8)+'<span style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(teamShort(opp))+'</span>'+res+'</div>'; });
   return '<div class="body" style="flex-direction:column;gap:8px"><div class="zrow">'+shineT(S.year+' schedule',18)+'<span class="zlt" style="font-size:12px">'+wl(recordOf(S,S.me))+' · 18 weeks, 17 games, one bye</span>'
     +(S.phase==='reg'?'<button class="jb dark" data-a="simto" data-v="18" style="margin-left:auto;min-height:34px;padding:0 12px;font-size:12px;font-weight:700;box-shadow:none">Sim to playoffs</button>':'')+'</div>'
     +'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px">'+rows.slice(0,9).map((r,i)=>r+rows[i+9]).join('')+'</div></div>'; }
@@ -4217,7 +4245,7 @@ function playoffsTab(){ const S=S_(), P=S.playoffs;
 function modalHTML(){ const m=SZ.modal; if (!m) return '';
   return '<div class="modal"><div class="zbox fadeIn">'+m.html+'<div class="zrow" style="justify-content:center;gap:10px">'+m.btns.map((b,i)=>'<button class="jb '+(i===0?'gold':'dark')+'" data-a="modal" data-v="'+i+'" data-l="'+(b.l||'')+'" style="min-height:44px;padding:0 18px;font-weight:700;font-size:14px">'+b.t+'</button>').join('')+'</div></div></div>'; }
 
-function szRender(){ const el=$('season'); let html=''; const before=navSnap(); { const k=SZ.screen+'/'+SZ.tab+'/'+(SZ.modal?1:0); TITLE_FRESH=k!==TITLE_KEY; TITLE_KEY=k; }
+function szRender(){ const el=$('season'); let html=''; const before=navSnap(); teamVars(el); { const k=SZ.screen+'/'+SZ.tab+'/'+(SZ.modal?1:0); TITLE_FRESH=k!==TITLE_KEY; TITLE_KEY=k; }
   if (SZ.screen==='home') html=scrHome();
   else if (SZ.screen==='teams') html=scrTeams();
   else if (SZ.screen==='card') html='<div class="scr">'+navBar()+cardScreen()+'</div>';
@@ -4322,6 +4350,9 @@ for (const ev of ['pointerup','pointercancel','pointerleave']) $('season').addEv
     if (Math.abs(dx)>70 && Math.abs(dx)>2*Math.abs(dy) && dt<600){ const i=TAB_ORDER.indexOf(SZ.tab), j=i+(dx<0?1:-1); if (j<0||j>=TAB_ORDER.length) return;
       tabNote(j); SZ.tab=TAB_ORDER[j]; szRender(); } },{passive:true}); }
 function tabNote(j){ try{ if (SND.on){ audioInit(); const f=523.25*Math.pow(2,PENTA[j]/12); tone({f,f1:f*1.02,dur:0.12,type:'square',gain:0.045}); tone({f:f*2,dur:0.08,type:'sine',gain:0.03,delay:0.05}); } }catch(e){} }
+function teamVars(el){ const t=SEASON&&SEASON.me?teamBy(SEASON.me):null; if (!t){ el.style.removeProperty('--tc'); el.style.removeProperty('--tc2'); return; }
+  const lum=h=>{ const n=parseInt(h.slice(1),16); return 0.3*(n>>16&255)+0.59*(n>>8&255)+0.11*(n&255); };
+  const [a,b]=lum(t.c1)>=lum(t.c2)?[t.c1,t.c2]:[t.c2,t.c1]; el.style.setProperty('--tc', lum(a)<70?'#ffd84a':a); el.style.setProperty('--tc2', b); el.style.setProperty('--tdark', t.c1); }
 function szShow(screen){ if (screen) SZ.screen=screen; $('season').style.display='block'; szRender(); if (SZ.screen==='home') demoStart(); else demoStop(); }
 function szHide(){ demoStop(); $('season').style.display='none'; }
 
