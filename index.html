@@ -1242,7 +1242,9 @@ function oppTempo(G){ const L=oppLead(G), t=G.clock;
   if (G.qtr===4 && L===0 && t<=120) return 'hurry';
   if (G.qtr===2 && t<=100) return 'hurry';
   return 'normal'; }
-function oppRunoff(G){ const m=oppTempo(G); return m==='hurry'?rr(6,10):m==='milk'?rr(33,38):rr(15,23); }   // seconds between snaps while the clock runs
+// how much of the play clock they leave when they snap it: the huddle, the subs and the call all come out of it
+function oppSnapLeft(G){ const m=oppTempo(G); return m==='hurry'?rr(23,29):m==='milk'?rr(1,2.5):rr(4,11); }
+function oppRunoff(G){ return CFG.game.playClock-oppSnapLeft(G); }   // game seconds between snaps while the clock runs (40-second clock)
 function oppWantsTO(G,yl){ if (G.to.them<=0 || G.final) return false; const L=oppLead(G), t=G.clock;   // stop the clock on their own drive
   if (G.qtr===4 && L<=0 && t<=110 && t>4) return true;
   if (G.qtr===2 && t<=45 && t>4 && yl>=45) return true;
@@ -2502,7 +2504,7 @@ function startWatch(){
   banner(null); bannerShown=true; G.calling=false; G.pbOpen=false; buildCards(); $('calls').style.display='none';
   const sk=document.createElement('button'); sk.id='drvSkip'; sk.textContent='Sim the rest ▸▸'; sk.style.cssText='position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;padding:8px 14px;border:0;border-radius:10px;background:#ffd84a;color:#111;font:inherit;font-weight:900;font-size:16px';
   sk.onclick=()=>skipWatch(); (document.getElementById('wrap')||document.body).appendChild(sk);
-  wdNext();
+  wdNext(); wdPlayClock(CFG.game.adminClock,false,1.3);
 }
 // the clock on their drive runs for real: during each play, and between snaps only while it's running,
 // spun down over the beat between plays (they're already set, so the huddle time comes off then)
@@ -2539,13 +2541,14 @@ function wdAI(dt){ // the Hawks' quarterback and ball carrier
     let ax=0, ay=1; for (const d of P.def){ const dx=c.x-d.x, dy=d.y-c.y, dd=hyp(dx,dy); if (dy<-1 || dd>8) continue; const w=1/Math.max(1,dd*dd); ax+=Math.sign(dx||1)*w*6; ay-=w*1.2; }
     if (c.x<3) ax+=1; if (c.x>CFG.fieldW-3) ax-=1; ay=Math.max(0.5,ay); const m=hyp(ax,ay); P.input.steer={x:ax/m, y:ay/m}; }
 }
-function wdKickClock(sec){ const W_=WD; W_.rem+=sec; W_.rate=W_.rem/2.0; W_.state='kick'; W_.t=0; updHUD(); }   // the kicking unit comes on and the kick goes, with the clock running down through it
+function wdKickClock(sec){ const W_=WD; W_.pc=null; W_.rem+=sec; W_.rate=W_.rem/2.0; W_.state='kick'; W_.t=0; updHUD(); }   // the kicking unit comes on and the kick goes, with the clock running down through it
 function wdTick(dt){
   const W_=WD; if (!W_) return; W_.t+=dt;
+  if ((W_.state==='post'||W_.state==='pre') && W_.pc!=null) W_.pc=Math.max(W_.pcEnd, W_.pc-W_.pcRate*dt);
   if ((W_.state==='post'||W_.state==='pre') && W_.rem>0){ const d=Math.min(W_.rem, W_.rate*dt); W_.rem-=d; const q=wdRun(d,true); updHUD();
     if (G.running===false) W_.rem=0; if (W_.note){ W_.msg+=' · '+W_.note; W_.note=null; }
     if (q){ W_.rem=0; W_.end=q; return wdFinish(); } }
-  if (W_.state==='pre'){ if (W_.t>1.3){ if (W_.rem>0){ const q=wdRun(W_.rem,true); W_.rem=0; if (q){ W_.end=q; return wdFinish(); } } snap(P); W_.state='live'; W_.t=0; } return; }
+  if (W_.state==='pre'){ if (W_.t>1.3){ if (W_.rem>0){ const q=wdRun(W_.rem,true); W_.rem=0; if (q){ W_.end=q; return wdFinish(); } } W_.pc=null; snap(P); W_.state='live'; W_.t=0; } return; }
   if (W_.state==='kneel'){ if (W_.t>1.3) wdKneel(); return; }
   if (W_.state==='live'){ wdAI(dt);
     if (!W_.qPend && !G.final){ const ev=clockRun(G,dt,false); W_.used+=dt; if (ev.twoMin) W_.twoPend=true; if (G.clock<=0) W_.qPend=true; updHUD(); }
@@ -2556,15 +2559,18 @@ function wdTick(dt){
 }
 function wdKneel(){ const W_=WD; W_.yl=Math.max(1,W_.yl-1); W_.n++; let txt=wdName(P.qb)+' takes a knee';
   const q=wdRun(2,false); if (q){ W_.end=q; } else if (++W_.down>4){ W_.end='downs'; txt+=' · turnover on downs'; }
-  else { G.running=true; W_.runoff=oppRunoff(G); W_.rem=W_.runoff; W_.rate=W_.runoff/3.0; }
+  else { G.running=true; wdPlayClock(CFG.game.playClock,true,3.0); }
   W_.msg=txt; W_.state='post'; W_.t=0; updHUD(); }
+function wdPlayClock(max,running,dur){ const W_=WD, left=oppSnapLeft(G), used=Math.max(0,max-left);
+  W_.pc=max; W_.pcEnd=left; W_.pcRate=used/dur; W_.rem=running?used:0; W_.rate=used/dur; }
 function wdAfterPlay(stopped){ // the clock between snaps: stopped, or they stop it, or it runs
   const W_=WD; let txt='';
   if (W_.qPend){ const q=G.qtr, m=endQuarter(G); txt=' · '+m; if (q===2 && !W_.end) W_.end='half'; if (q>=4 && !W_.end) W_.end='final'; W_.rem=0; return txt; }
-  if (W_.twoPend){ G.running=false; W_.rem=0; return ' · two-minute warning'; }
-  if (stopped || W_.end){ G.running=false; W_.rem=0; return ''; }
-  if (oppWantsTO(G,W_.yl)){ G.to.them--; G.running=false; W_.rem=0; SFX.whistle&&SFX.whistle(); return ' · timeout '+THEM_N(); }
-  G.running=true; W_.runoff=oppRunoff(G); W_.rem=W_.runoff; W_.rate=W_.runoff/3.0; return ''; }
+  if (W_.twoPend){ G.running=false; wdPlayClock(CFG.game.adminClock,false,3.0); return ' · two-minute warning'; }
+  if (W_.end){ G.running=false; W_.rem=0; W_.pc=null; return ''; }
+  if (stopped){ G.running=false; wdPlayClock(CFG.game.adminClock,false,3.0); return ''; }   // clock stopped: only the 25-second play clock runs
+  if (oppWantsTO(G,W_.yl)){ G.to.them--; G.running=false; wdPlayClock(CFG.game.adminClock,false,3.0); SFX.whistle&&SFX.whistle(); return ' · timeout '+THEM_N(); }
+  G.running=true; wdPlayClock(CFG.game.playClock,true,3.0); return ''; }
 function wdResolve(){
   const W_=WD, r=P.result, qb=P.qb; let y=0, stop=false, txt='';
   const cname=wdName(P.carrier);
@@ -3492,7 +3498,8 @@ function bugTick(){ $('snap').style.opacity = (P.phase==='presnap' && !allSet())
   const t = Math.max(0, G.clock - (live && !WD ? P.t : 0)), m=Math.floor(t/60), sc=t<60 && t>0 ? (t%60).toFixed(1) : String(Math.floor(t%60)).padStart(2,'0');
   $('bugClk').textContent = G.final&&!G.show ? 'FINAL' : (t<60 && t>0 ? sc : m+':'+sc);
   $('bugQ').textContent = G.final&&!G.show ? '' : ['1st','2nd','3rd','4th'][G.qtr-1]||'OT';
-  const pc=$('bugPc'); if (G.calling && !G.final && !WD){ const left=Math.max(0,Math.ceil(callMax()-(G.callT||0))); pc.textContent=left; pc.className='pc'+(left<=5?' hot':''); }
+  const pc=$('bugPc'); if (WD && WD.pc!=null && !G.final){ const left=Math.max(0,Math.ceil(WD.pc)); pc.textContent=left; pc.className='pc'+(left<=5?' hot':''); }
+  else if (G.calling && !G.final && !WD){ const left=Math.max(0,Math.ceil(callMax()-(G.callT||0))); pc.textContent=left; pc.className='pc'+(left<=5?' hot':''); }
   else if (P.phase==='presnap' && !G.final){ const k=CFG.game.playClock/CFG.pre.clock, left=Math.max(0,Math.ceil(((P.pcMax||CFG.pre.clock)-P.pt)*k)); pc.textContent=left; pc.className='pc'+(left<=5?' hot':''); } else pc.textContent='';
   $('bugClk').style.color = (P.phase==='presnap' && (!G.running||G.hold>0) && !G.final) ? '#ffd84a' : '#fff';   // yellow = clock stopped until the snap
   const calls=$('calls'), up=(V3&&V3.mode==='qb') || !!QC, bug=$('bug'), mini=calls.style.display!=='none' && !G.pbOpen;
