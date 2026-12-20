@@ -634,8 +634,8 @@ function presnapLife(P,dt){
   const C=CFG.pre, L=P.los; P.pt+=dt;
   const pcm=P.pcMax||C.clock; let u=clamp((P.pt-(pcm-C.revealStart))/(C.revealStart-1),0,1)*C.revealMax; // late in the clock they cheat to their real spots
   for (const p of [...P.recs, ...P.ol, P.qb]){ if (!p.walk) continue;                          // breaking the huddle: jog to your spot, then set
-    const d=hyp(p.ax-p.x,p.ay-p.y); if (d<0.15){ p.x=p.ax; p.y=p.ay; p.vx=0; p.vy=0; p.walk=false; continue; }
-    steerTo(p,p.ax,p.ay,Math.min(p.sub?10:8.6,(p.sub?3.5:2.2)+d*2.2),20,dt,3); }   // subs sprint on
+    const d=hyp(p.ax-p.x,p.ay-p.y); if (d<(P.kick?0.35:0.15)){ p.x=p.ax; p.y=p.ay; p.vx=0; p.vy=0; p.walk=false; continue; }
+    steerTo(p,p.ax,p.ay,Math.min(P.kick?12:p.sub?10:8.6,(p.sub?3.5:2.2)+d*2.2),20,dt,3); }   // subs sprint on; the kicking unit hustles out wide
   if (P.motion){ // motion forces the defense to declare: rotations and bails start showing
     u=Math.max(u, clamp((P.pt-P.motion.t0)/0.9,0,1)*CFG.motion.reveal);
     const r=P.recs[P.motion.ri];
@@ -3670,7 +3670,7 @@ function toPresnap(){
 function callMax(){ return G.admin ? CFG.pre.clock*CFG.game.adminClock/CFG.game.playClock : CFG.pre.clock; }
 function callable(){ return P.phase==='dead' && P.huddle && !P.kick && !G.after && !G.pendDrive && !G.inTry && !G.twoPt && !G.final && !WD; }   // a plain next down, not a try, a kickoff or a change of possession
 function startCall(){ if (G.calling || !callable()) return; G.calling=true; G.pbOpen=true; G.pbStep='form'; $('banner').style.opacity=0; buildCards(); $('calls').style.display='block'; updHUD(); }
-function finishCall(){ if (!G.calling) return; G.calling=false; const t=G.callT||0; G.callT=0; toPresnap(); P.pt=t; G.pbOpen=false; buildCards(); updHUD(); }
+function finishCall(){ if (!G.calling) return; G.calling=false; const t=G.callT||0, over=t>=callMax(); G.callT=0; toPresnap(); P.pt= over ? t : Math.min(t, (P.pcMax||CFG.pre.clock)-8); G.pbOpen=false; buildCards(); updHUD(); }   // a call made in time always leaves enough clock to get set and snap it
 function themTimeout(){ G.to.them--; G.running=false; G.admin=true; G.callT=0; fx(P,CFG.mid,G.los-3,'TIMEOUT '+THEM_N().toUpperCase(),'#ffe14a',16); SFX.whistle(); updHUD(); }
 function snapReady(){ const b=$('snap'); if (b) b.classList.toggle('ready', P.phase==='presnap' && !WD && allSet() && !G.pbOpen); }
 function allSet(){ return ![...P.recs,...P.ol,P.qb,...P.def].some(p=>p.walk); }   // nobody snaps it until both sides are set
@@ -3854,7 +3854,7 @@ function frame(now){
     if (e==='twoMin'){ P.pt=0; P.pcMax=CFG.pre.clock*CFG.game.adminClock/CFG.game.playClock; fx(P,CFG.mid,P.los-3,'TWO-MINUTE WARNING','#ffe14a',16); SFX.whistle(); updHUD(); }
     else if (e==='qEnd'){ const m=endQuarter(G); SFX.whistle(); if (G.final){ P.phase='dead'; P.result={type:'final', big:'FINAL', spot:P.los}; deadReal=performance.now(); $('calls').style.display='none'; banner(P.result,'FINAL'); bannerShown=true; }
       else { toPresnap(); fx(P,CFG.mid,P.los-3,m.toUpperCase(),'#ffe14a',14); } updHUD(); }
-    else if (P.pt>=(P.pcMax||CFG.pre.clock)){ G.los=Math.max(1,G.los-5); G.fd=Math.max(G.fd,G.los+1); if (inWindow(G)) G.running=false; else if (G.running) G.hold=4; toPresnap(); P.pcMax=CFG.pre.clock*CFG.game.adminClock/CFG.game.playClock; fx(P,CFG.mid,P.los-3,'DELAY OF GAME -5','#ffe14a',16); }
+    else if (P.pt>=(P.pcMax||CFG.pre.clock)){ G.los=Math.max(1,G.los-5); G.fd=Math.max(G.fd,G.los+1); if (inWindow(G)) G.running=false; else if (G.running) G.hold=4; toPresnap(); P.pcMax=CFG.pre.clock*CFG.game.adminClock/CFG.game.playClock; G.pbOpen=false; buildCards(); fx(P,CFG.mid,P.los-3,'DELAY OF GAME -5','#ffe14a',16); }
   }
   // camera follows the action downfield
   const lead=0.17*W/sMid();
