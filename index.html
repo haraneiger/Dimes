@@ -196,6 +196,42 @@
   #toBtn{font-family:'Rubik',sans-serif!important;font-size:12px!important;font-weight:700!important}
 
   /* ===== season mode ===== */
+  /* home: the live field plays behind a night-game broadcast open */
+  body.demo #season{background:transparent}
+  body.demo #hud, body.demo #bug, body.demo #calls, body.demo #banner, body.demo #streak, body.demo #snap, body.demo #toBtn, body.demo #drvSkip{display:none!important}
+  #season .homeScr{background:transparent;overflow:hidden}
+  #season .homeScr .night{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,10,30,.62) 0%,rgba(10,18,48,.34) 38%,rgba(8,14,36,.42) 100%);mix-blend-mode:multiply}
+  #season .homeScr .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,10,22,.86) 0%,rgba(7,10,22,.5) 34%,rgba(7,10,22,.08) 58%,rgba(7,10,22,.42) 100%),radial-gradient(ellipse 80% 70% at 55% 60%,transparent 50%,rgba(4,6,16,.55) 100%)}
+  #season .homeScr .beam{position:absolute;top:-30%;width:46vw;height:190%;transform-origin:50% 0;mix-blend-mode:screen;pointer-events:none;
+    background:linear-gradient(180deg,rgba(255,244,214,.34) 0%,rgba(255,240,200,.12) 45%,rgba(255,240,200,0) 85%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%)}
+  #season .homeScr .beam.l{left:2vw;animation:sweepL 9s ease-in-out infinite alternate}
+  #season .homeScr .beam.r{right:-4vw;animation:sweepR 11s ease-in-out infinite alternate}
+  @keyframes sweepL{from{transform:rotate(-28deg);opacity:.7}to{transform:rotate(-8deg);opacity:1}}
+  @keyframes sweepR{from{transform:rotate(26deg);opacity:1}to{transform:rotate(6deg);opacity:.65}}
+  #season .homeScr .motes{position:absolute;inset:0;pointer-events:none}
+  #season .homeScr .mote{position:absolute;bottom:-6px;width:3px;height:3px;border-radius:50%;background:#fff5cf;opacity:0;box-shadow:0 0 6px 1px rgba(255,236,170,.8);animation:rise linear infinite}
+  @keyframes rise{0%{transform:translate(0,0);opacity:0}12%{opacity:.75}70%{opacity:.5}100%{transform:translate(18px,-92vh);opacity:0}}
+  #flashes{position:absolute;inset:0;pointer-events:none}
+  #flashes .flash{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff;opacity:0;box-shadow:0 0 10px 4px rgba(255,255,255,.9),0 0 24px 10px rgba(190,215,255,.35);animation:pop .5s ease-out forwards}
+  @keyframes pop{0%{opacity:0;transform:scale(.4)}12%{opacity:1;transform:scale(1.3)}100%{opacity:0;transform:scale(.6)}}
+  #season .homeScr .logoD{color:#ffd84a;text-shadow:6px 6px 0 #9a2020;filter:drop-shadow(0 0 16px rgba(255,200,60,.3));animation:glowB 3.2s ease-in-out infinite}
+  #season .homeScr .logoD span{display:inline-block;animation:szBob 2.4s ease-in-out infinite, sheen 4.4s ease-in-out infinite}
+  #season .homeScr .logoD span.hop{animation:szHop .5s ease-out both}
+  #season #season .homeScr .logoD span:nth-child(2){animation-delay:.18s,.12s} #season .homeScr .logoD span:nth-child(3){animation-delay:.36s,.24s} #season .homeScr .logoD span:nth-child(4){animation-delay:.54s,.36s}
+  @keyframes sheen{0%,70%,100%{color:#ffd84a}78%{color:#fffbe6}}
+  @keyframes glowB{0%,100%{filter:drop-shadow(0 0 12px rgba(255,200,60,.22))}50%{filter:drop-shadow(0 0 30px rgba(255,200,60,.55))}}
+  #season .homeScr .tagline{font-size:16px;padding-left:4px;color:#dfe6f7;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+  #season .homeScr .glass{background:rgba(18,26,48,.72)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  #season .homeScr .ticker{position:absolute;left:0;right:0;bottom:0;height:28px;display:flex;align-items:stretch;background:rgba(6,9,20,.82);border-top:2px solid #ffd84a;font-size:12px;font-weight:700;color:#e6ebf7}
+  #season .homeScr .onair{flex:none;display:flex;align-items:center;gap:6px;padding:0 12px 0 calc(10px + env(safe-area-inset-left));background:#9a2020;color:#fff;font:400 12px Bungee,sans-serif;letter-spacing:1px}
+  #season .homeScr .onair b{width:8px;height:8px;border-radius:50%;background:#ff5a4a;box-shadow:0 0 8px #ff5a4a;animation:onair 1.2s ease-in-out infinite}
+  @keyframes onair{50%{opacity:.25}}
+  #season .homeScr .crawl{flex:1;overflow:hidden;display:flex;align-items:center;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+  #season .homeScr .crawlIn{display:flex;align-items:center;gap:14px;white-space:nowrap;animation:crawl 46s linear infinite;padding-left:14px}
+  #season .homeScr .crawlIn b{color:#ffd84a;font-weight:800} .homeScr .crawlIn i{font-style:normal;color:#9a2020;font-size:9px}
+  @keyframes crawl{to{transform:translateX(-50%)}}
+  @media (prefers-reduced-motion:reduce){#season .homeScr .beam,.homeScr .mote,.homeScr .logoD,.homeScr .crawlIn,#flashes .flash{animation:none!important}}
+
   #season{position:fixed;inset:0;z-index:6;background:#0f1424;color:#fff;font-family:'Rubik',system-ui,sans-serif;font-weight:500;overflow:hidden;display:none;
     -webkit-user-select:none;user-select:none;touch-action:manipulation}
   #season *{box-sizing:border-box}
@@ -3849,9 +3885,10 @@ function frame(now){
   acc+=stop?0:dt*ts; rdt=stop?0:dt*ts; const h=1/120;
   P.vt=(P.vt||0)+rdt;
   sidelineTick(Math.min(0.05,rdt||1/60)); snapReady();
-  if (P.phase==='presnap' && !WD && !P.kick && JU.hype>0.38 && SND.on){ JU.stompT=(JU.stompT||0)+(rdt||1/60); if (JU.stompT>1.25){ JU.stompT=0; const l=Math.min(1,JU.hype); SFX.thud(0.35*l); setTimeout(()=>SFX.thud(0.35*l),210); setTimeout(()=>SFX.slap(),420); } } else JU.stompT=0;
+  if (P.phase==='presnap' && !WD && !DEMO && !P.kick && JU.hype>0.38 && SND.on){ JU.stompT=(JU.stompT||0)+(rdt||1/60); if (JU.stompT>1.25){ JU.stompT=0; const l=Math.min(1,JU.hype); SFX.thud(0.35*l); setTimeout(()=>SFX.thud(0.35*l),210); setTimeout(()=>SFX.slap(),420); } } else JU.stompT=0;
   while (acc>=h){ if (P.kick && P.phase==='kick') (P.kick.kind==='kr'?krStep:kickStep)(P,h); else step(P,h); acc-=h; }
   if (WD){ wdTick(dt); wdAI(dt); }
+  if (DEMO) demoTick(dt);
   if (P.catchInfo && P.catchInfo.vt==null) P.catchInfo.vt=P.vt; updateLoose(rdt); PC=predictContact(); juiceEvents(); juiceTick(dt);   // stamp events the moment they happen
   if (P.phase==='run') refreshSticks();
   for (const s of ptrs.values()) if (s.kind==='sling' && s.arcLock==null){ s.samples.push({t:now,len:s.len}); lockArc(s,now); } // a finger held still settles the stroke too
@@ -3859,7 +3896,7 @@ function frame(now){
     // receiving a kick: the other team snaps it, so no play clock on us - the ball goes up on its own a beat after everyone sets
     if (allSet() && P.pt>1.5) doSnap();
   }
-  else if (P.phase==='presnap' && !G.final && !WD){
+  else if (P.phase==='presnap' && !G.final && !WD && !DEMO){
     if (P.pt>1 && !P.kick && oppDefTO(G)){ themTimeout(); P.pt=0; P.pcMax=CFG.pre.clock*CFG.game.adminClock/CFG.game.playClock; }
     const e = G.hold>0 ? (G.hold-=dt, null) : presnapClock(G,P,dt);   // a penalty stops the clock until the ball is spotted and ready
     if (e==='twoMin'){ P.pt=0; P.pcMax=CFG.pre.clock*CFG.game.adminClock/CFG.game.playClock; fx(P,CFG.mid,P.los-3,'TWO-MINUTE WARNING','#ffe14a',16); SFX.whistle(); updHUD(); }
@@ -3889,7 +3926,7 @@ function frame(now){
   if (P.phase==='dead' && bannerShown && P.huddle && !G.final && !WD){ G.callT=(G.callT||0)+dt; const e=presnapClock(G,P,dt);   // the clock keeps running while they huddle
     if (e==='twoMin'){ G.callT=0; fx(P,CFG.mid,G.los-3,'TWO-MINUTE WARNING','#ffe14a',16); SFX.whistle(); updHUD(); }
     else if (e==='qEnd'){ const m=endQuarter(G); SFX.whistle(); P.huddle=false; if (G.final){ G.calling=false; G.pbOpen=false; $('calls').style.display='none'; P.result={type:'final', big:'FINAL', spot:P.los}; banner(P.result,'FINAL'); } else fx(P,CFG.mid,G.los-3,m.toUpperCase(),'#ffe14a',14); updHUD(); } }
-  if (P.phase==='dead' && !bannerShown && !WD){ deadReal=performance.now(); const did=G.driveId; const msg=applyResult(G,P); P.huddle = G.driveId===did && !G.final; banner(P.result,msg); endJuice(P.result,msg); updHUD(); }
+  if (P.phase==='dead' && !bannerShown && !WD && !DEMO){ deadReal=performance.now(); const did=G.driveId; const msg=applyResult(G,P); P.huddle = G.driveId===did && !G.final; banner(P.result,msg); endJuice(P.result,msg); updHUD(); }
   render();
   requestAnimationFrame(frame);
 }
@@ -3984,28 +4021,30 @@ function navBar(){ const S=S_(), t=myTeam(), r=recordOf(S,S.me);
     +'<span style="display:flex;gap:2px;flex:1;overflow-x:auto">'+tabs.map(([k,n])=>'<button class="ztab jb'+(SZ.tab===k&&SZ.screen==='hub'?' zon':'')+'" data-a="tab" data-v="'+k+'">'+n+'</button>').join('')+'</span>'
     +'<span class="mut" style="font-size:11px;white-space:nowrap">Saved · slot '+S.slot+'</span></div>'; }
 const scrHome=()=>{ const slots=[1,2,3].map(n=>saveSummary(n)); const recent=slots.filter(Boolean).sort((a,b)=>b.savedAt-a.savedAt)[0];
-  const L=['D','I','M','E'].map((c,i)=>'<span class="'+(SZ.letters?(SZ.letters%2?'hop':'hop'):'bob')+'" style="animation-delay:'+(SZ.letters?i*0.07:i*0.18)+'s">'+c+'</span>').join('');
-  return '<div class="scr" style="background:#0f1424">'
-   +'<div aria-hidden="true" style="position:absolute;left:0;right:0;bottom:0;height:30%;background:repeating-linear-gradient(90deg,#1f6b34 0 64px,#237a3b 64px 128px);border-top:4px solid #fff"></div>'
-   +'<div style="position:relative;flex:1;display:flex;gap:16px;padding:4vh 4vw 0">'
+  const L=['D','I','M','E'].map((c,i)=>'<span class="'+(SZ.letters?'hop':'bob')+'" style="animation-delay:'+(SZ.letters?i*0.07:i*0.18)+'s">'+c+'</span>').join('');
+  const motes=Array.from({length:16},(_,i)=>'<i class="mote" style="left:'+(8+((i*37)%84))+'%;animation-duration:'+(7+(i*13)%9)+'s;animation-delay:-'+((i*1.7)%9).toFixed(1)+'s"></i>').join('');
+  return '<div class="scr homeScr">'
+   +'<div class="night" aria-hidden="true"></div><div class="beam l" aria-hidden="true"></div><div class="beam r" aria-hidden="true"></div><div class="motes" aria-hidden="true">'+motes+'</div><div id="flashes" aria-hidden="true"></div><div class="shade" aria-hidden="true"></div>'
+   +'<div style="position:relative;flex:1;display:flex;gap:16px;padding:4vh 4vw 0;min-height:0">'
    +'<div style="flex:1;display:flex;flex-direction:column;gap:6px;min-width:0">'
-   +'<button data-a="logo" aria-label="Dime" class="bung" style="align-self:flex-start;background:none;border:0;padding:0;font-size:min(112px,20vh);line-height:.95;color:#ffd84a;letter-spacing:2px;text-shadow:6px 6px 0 #9a2020;display:flex">'+L+'</button>'
-   +'<div class="zlt" style="font-size:16px;padding-left:4px">Arcade football. Thumb on the ball.</div>'
-   +'<div style="margin-top:auto;margin-bottom:3vh;display:flex;gap:8px;flex-wrap:wrap">'+slots.map((s,i)=>s
-      ? '<button class="jb inU dark" data-a="load" data-v="'+(i+1)+'" style="animation-delay:'+(0.35+i*0.08)+'s;width:132px;padding:7px 10px;text-align:left;display:flex;flex-direction:column;gap:2px;border-color:'+(recent&&recent.slot===i+1?'#ffd84a':'#3a4563')+'"><span style="font-size:11px;font-weight:700;color:#ffd84a">SLOT '+(i+1)+'</span><span style="font-size:13px">'+esc(shortCity(s.team.city))+' · '+s.rec+'</span><span class="zlt" style="font-size:11px">'+s.year+' · '+s.when+'</span></button>'
-      : '<button class="jb inU" data-a="newseason" style="animation-delay:'+(0.35+i*0.08)+'s;width:132px;padding:7px 10px;text-align:left;display:flex;flex-direction:column;gap:2px;background:rgba(15,20,36,.7);border:2px dashed #3a4563;border-radius:12px"><span class="zlt" style="font-size:11px;font-weight:700">SLOT '+(i+1)+'</span><span style="font-size:13px">Empty · start one</span></button>').join('')+'</div></div>'
+   +'<button data-a="logo" aria-label="Dime" class="bung logoD" style="align-self:flex-start;background:none;border:0;padding:0;font-size:min(112px,20vh);line-height:.95;letter-spacing:2px;display:flex">'+L+'</button>'
+   +'<div class="tagline">Arcade football. Thumb on the ball.</div>'
+   +'<div style="margin-top:auto;margin-bottom:calc(2vh + 30px);display:flex;gap:8px;flex-wrap:wrap">'+slots.map((s,i)=>s
+      ? '<button class="jb inU dark glass" data-a="load" data-v="'+(i+1)+'" style="animation-delay:'+(0.35+i*0.08)+'s;width:132px;padding:7px 10px;text-align:left;display:flex;flex-direction:column;gap:2px;border-color:'+(recent&&recent.slot===i+1?'#ffd84a':'#3a4563')+'"><span style="font-size:11px;font-weight:700;color:#ffd84a">SLOT '+(i+1)+'</span><span style="font-size:13px">'+esc(shortCity(s.team.city))+' · '+s.rec+'</span><span class="zlt" style="font-size:11px">'+s.year+' · '+s.when+'</span></button>'
+      : '<button class="jb inU glass" data-a="newseason" style="animation-delay:'+(0.35+i*0.08)+'s;width:132px;padding:7px 10px;text-align:left;display:flex;flex-direction:column;gap:2px;border:2px dashed #3a4563;border-radius:12px"><span class="zlt" style="font-size:11px;font-weight:700">SLOT '+(i+1)+'</span><span style="font-size:13px">Empty · start one</span></button>').join('')+'</div></div>'
    +'<div style="width:min(340px,44vw);display:flex;flex-direction:column;gap:10px">'
    +liveBtn()
-   +(recent ? '<button class="jb inR '+(liveBtn()?'dark':'gold shine breathe')+'" data-a="load" data-v="'+recent.slot+'" data-l="GO!" style="display:flex;align-items:center;gap:12px;padding:11px 14px;text-align:left">'+chipH(recent.team,44,44,13)+'<span style="display:flex;flex-direction:column;gap:1px"><span class="bung" style="font-size:21px;line-height:1">Continue</span><span style="font-size:13px;font-weight:700">'+(liveLine(recent.slot)||esc(teamShort(recent.team))+' · '+recent.rec+' · '+recent.when)+'</span></span></button>' : '')
-   +'<button class="jb inR '+(recent||liveBtn()?'dark':'gold shine breathe')+'" data-a="newseason" data-l="NEW!" style="animation-delay:.1s;display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:0 16px"><span class="bung" style="font-size:18px">New season</span><span style="font-size:12px" class="'+(recent?'zlt':'')+'">32 teams · 17 games</span></button>'
-   +'<button class="jb inR dark" data-a="quick" data-l="KICKOFF!" style="animation-delay:.18s;display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:0 16px"><span class="bung" style="font-size:18px">Quick game</span><span class="zlt" style="font-size:12px">Dime vs Hawks</span></button>'
-   +'<div style="display:flex;gap:10px"><button class="jb inR dark" data-a="sound" style="animation-delay:.26s;flex:1;min-height:44px;font-size:14px;font-weight:700">Sound '+(SND.on?'on':'off')+'</button><button class="jb inR dark" data-a="howto" style="animation-delay:.32s;flex:1;min-height:44px;font-size:14px;font-weight:700">How to play</button></div>'
+   +(recent ? '<button class="jb inR '+(liveBtn()?'dark glass':'gold shine breathe')+'" data-a="load" data-v="'+recent.slot+'" data-l="GO!" style="display:flex;align-items:center;gap:12px;padding:11px 14px;text-align:left">'+chipH(recent.team,44,44,13)+'<span style="display:flex;flex-direction:column;gap:1px"><span class="bung" style="font-size:21px;line-height:1">Continue</span><span style="font-size:13px;font-weight:700">'+(liveLine(recent.slot)||esc(teamShort(recent.team))+' · '+recent.rec+' · '+recent.when)+'</span></span></button>' : '')
+   +'<button class="jb inR '+(recent||liveBtn()?'dark glass':'gold shine breathe')+'" data-a="newseason" data-l="NEW!" style="animation-delay:.1s;display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:0 16px"><span class="bung" style="font-size:18px">New season</span><span style="font-size:12px" class="'+(recent?'zlt':'')+'">32 teams · 17 games</span></button>'
+   +'<button class="jb inR dark glass" data-a="quick" data-l="KICKOFF!" style="animation-delay:.18s;display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:0 16px"><span class="bung" style="font-size:18px">Quick game</span><span class="zlt" style="font-size:12px">Dime vs Hawks</span></button>'
+   +'<div style="display:flex;gap:10px"><button class="jb inR dark glass" data-a="sound" style="animation-delay:.26s;flex:1;min-height:44px;font-size:14px;font-weight:700">Sound '+(SND.on?'on':'off')+'</button><button class="jb inR dark glass" data-a="howto" style="animation-delay:.32s;flex:1;min-height:44px;font-size:14px;font-weight:700">How to play</button></div>'
    +'</div></div>'
-   +'<button data-a="kick" aria-label="Kick a field goal" style="position:absolute;left:62%;bottom:9%;width:44px;height:44px;background:none;border:0;padding:0"><span id="szBall" class="bob" style="position:absolute;left:10px;top:14px;width:24px;height:15px;border-radius:50%;background:#8b4a1f;border:2px solid #3a1d0b"><span style="position:absolute;left:6px;top:4px;width:8px;height:2px;background:#fff"></span></span></button>'
-   +'<div aria-hidden="true" style="position:absolute;left:62%;bottom:4%;font-size:10px;font-weight:700;color:rgba(255,255,255,.75)">TAP TO KICK · <span id="szKicks">'+SZ.kicks+'</span></div>'
-   +'<div aria-hidden="true" style="position:absolute;right:4vw;bottom:9%;width:40px;height:62px"><i style="position:absolute;left:17px;bottom:0;width:6px;height:30px;background:#e0a91f"></i><i style="position:absolute;left:0;bottom:28px;width:40px;height:5px;background:#ffd84a"></i><i style="position:absolute;left:0;bottom:28px;width:5px;height:34px;background:#ffd84a"></i><i style="position:absolute;right:0;bottom:28px;width:5px;height:34px;background:#ffd84a"></i></div>'
+   +'<div class="ticker" aria-hidden="true"><div class="onair"><b></b>DIME NETWORK</div><div class="crawl"><div class="crawlIn">'+tickerItems(recent)+tickerItems(recent)+'</div></div></div>'
    +'</div>'; };
-
+function tickerItems(recent){ const it=[];
+  if (recent){ it.push('<b>'+esc(teamShort(recent.team))+'</b> '+recent.rec+' · '+recent.year); const L=liveRead(); if (L) it.push('<b>IN PROGRESS</b> '+liveScore(L)); }
+  it.push('<b>TONIGHT</b> under the lights', 'Pull back to throw · quick flick for a bullet, slow pull for a lob', 'Drag to steer · swipe to juke as he commits', '<b>32 TEAMS</b> · 17 games · 7 make the playoffs', 'Read the safeties before the snap', '<b>PLAY ACTION</b> freezes linebackers when you\'ve been running it');
+  return it.map(t=>'<span>'+t+'</span><i>●</i>').join(''); }
 const scrTeams=()=>{ const sel=teamBy(SZ.sel), R=genRoster(sel, 7+sel.i*13), tr=teamRatings(R);
   const confs=['E','W'].map(c=>'<div style="display:flex;flex-direction:column;gap:4px"><div class="lbl">'+CONF_NAME[c]+' Conference</div><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">'
     +DIVS.map(d=>'<div style="display:flex;flex-direction:column;gap:3px;padding:5px;border-radius:8px;background:#161d33"><div class="mut" style="font-size:10px;font-weight:700;padding-left:2px">'+d+'</div>'
@@ -4153,8 +4192,8 @@ function szRender(){ const el=$('season'); let html='';
   else if (SZ.screen==='card') html='<div class="scr">'+navBar()+cardScreen()+'</div>';
   else { const t=SZ.tab; html='<div class="scr">'+navBar()+(t==='hub'?hubTab():t==='schedule'?scheduleTab():t==='standings'?standingsTab():t==='roster'?rosterTab():playoffsTab())+'</div>'; }
   el.innerHTML=html+modalHTML(); }
-function szShow(screen){ if (screen) SZ.screen=screen; $('season').style.display='block'; szRender(); }
-function szHide(){ $('season').style.display='none'; }
+function szShow(screen){ if (screen) SZ.screen=screen; $('season').style.display='block'; szRender(); if (SZ.screen==='home') demoStart(); else demoStop(); }
+function szHide(){ demoStop(); $('season').style.display='none'; }
 
 // ---- actions ----
 function autosave(){ if (SEASON) saveSeason(SEASON, SEASON.slot||1); }
@@ -4172,7 +4211,7 @@ const ACT={
   sound:()=>{ SND.on=!SND.on; try{ localStorage.setItem('dimeSound',SND.on?'on':'off'); }catch(e){} audioInit(); if (typeof master!=='undefined'&&master) master.gain.value=SND.on?0.8:0; $('sndBtn').textContent=SND.on?'sound on':'sound off'; szRender(); },
   howto:()=>{ szHide(); $('help').style.display='flex'; HELP_BACK=true; },
   resume:()=>resumeLive(),
-  quick:()=>{ liveClear(); MATCH.season=false; MATCH.us={ab:'NYD',city:'New York',name:'Dime',c1:'#9a2020',c2:'#ffd84a'}; MATCH.them={ab:'CHI',city:'Chicago',name:'Hawks',c1:'#0f2448',c2:'#c0c6d6'}; G.rost=null; MATCH.game=null; if (CFG_BASE) tuneForMatch(false);
+  quick:()=>{ demoStop(); liveClear(); MATCH.season=false; MATCH.us={ab:'NYD',city:'New York',name:'Dime',c1:'#9a2020',c2:'#ffd84a'}; MATCH.them={ab:'CHI',city:'Chicago',name:'Hawks',c1:'#0f2448',c2:'#c0c6d6'}; G.rost=null; MATCH.game=null; if (CFG_BASE) tuneForMatch(false);
     setBugTeams(); applyMatchArt(); szHide(); $('help').style.display='none'; newGameReset(); },
   newseason:()=>{ SZ.sel=SEASON?SEASON.me:'NYD'; szShow('teams'); },
   nextseason:()=>{ SZ.sel=SEASON.me; szShow('teams'); },
@@ -4231,7 +4270,7 @@ function startSeasonGame(){ const S=S_(), nu=nextUp(); if (nu.kind!=='game'&&nu.
   MATCH.home= g.h===S.me ? MATCH.us : MATCH.them;
   MATCH.game={week:S.week, po:nu.kind==='po', round:S.playoffs?S.playoffs.round:null, g};
   setBugTeams();
-  szShow(); $('season').insertAdjacentHTML('beforeend','<div class="modal"><div class="zbox"><div class="bung" style="font-size:22px;color:#ffd84a">Suiting up…</div><div class="zlt" style="font-size:13px">'+esc(teamShort(me))+' at '+esc(teamShort(op))+'</div></div></div>');
+  szShow(); demoStop(); $('season').insertAdjacentHTML('beforeend','<div class="modal"><div class="zbox"><div class="bung" style="font-size:22px;color:#ffd84a">Suiting up…</div><div class="zlt" style="font-size:13px">'+esc(teamShort(me))+' at '+esc(teamShort(op))+'</div></div></div>');
   setTimeout(()=>{ tuneForMatch(true); applyMatchArt(); newGameReset(); G.rost={us:gameRoster(S.rosters[S.me],'O'), them:gameRoster(S.rosters[oppAb],'D')}; G.pst={}; szHide(); $('help').style.display='none'; }, 60); }
 // per-player tallies for the game in progress (core.js calls this from applyPlay)
 function seasonTally(G,P,r){ if (!MATCH.season || G.twoPt) return; const T=G.pst||(G.pst={}), add=(p,k,v)=>{ if (!p||!p.ref) return; const s=T[p.ref.id]||(T[p.ref.id]={ref:p.ref}); s[k]=(s[k]||0)+Math.round(v); };
@@ -4257,11 +4296,42 @@ $('season').addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); 
   if (delay) setTimeout(()=>ACT[a](v),delay); else ACT[a](v); });
 // the help screen's Play button returns to the menu when it was opened from there
 const _helpGo=$('helpGo').onclick; $('helpGo').onclick=()=>{ if (HELP_BACK){ HELP_BACK=false; if (/[?&]quick\b/.test(location.search)){ /* test hook: straight to a quick game */ } else { $('help').style.display='none'; szShow('home'); } return; } _helpGo(); };
+// ===== attract mode: behind the home screen the field plays real downs, like a console title screen =====
+let DEMO=null, FLASH_T=null;
+function demoStart(){ if (DEMO) return; if (!ART.ready || !P){ setTimeout(()=>{ if (SZ.screen==='home' && $('season').style.display!=='none') demoStart(); },400); return; }
+  DEMO={G0:G, P0:P, cam:[camY,camV], t:0, state:'pre'}; G=newGame(); G.tossed=true; G.demo=true; G.rost=null;
+  document.body.classList.add('demo'); try{ demoPlay(); }catch(e){ console.error(e); demoStop(); return; }
+  if (!FLASH_T) FLASH_T=setInterval(flashPop, 420); }
+function demoStop(){ if (FLASH_T){ clearInterval(FLASH_T); FLASH_T=null; } if (!DEMO) return; const d=DEMO; DEMO=null; G=d.G0; P=d.P0; camY=d.cam[0]; camV=d.cam[1]; JU.hitstop=0; document.body.classList.remove('demo'); }
+function demoPlay(){ const run=rand()<0.3, opts=[]; for (const fk of FORM_ORDER) for (const k of FORMS[fk].plays) if (!!PLAYS[k].run===run) opts.push([fk,k]);
+  const [fk,k]=opts[Math.floor(rand()*opts.length)], defs=['C1','C2','C3','BLITZ'];
+  G.los=Math.round(rr(18,60)); G.fd=G.los+10; G.down=1; G.form=fk; G.sel=k; G.special=null;
+  P=makePlay(G,k,defs[Math.floor(rand()*4)],fk); staff(P,G,null); P.pt=99; P.demo=true; for (const q of [...P.recs,...P.ol,P.qb,...P.def]) q.walk=false;
+  DEMO.state='pre'; DEMO.t=0; camV=0; }
+function demoTick(dt){ const D=DEMO; D.t+=dt;
+  if (D.state==='pre'){ if (D.t>1.5){ snap(P); D.state='live'; D.t=0; } return; }
+  if (D.state==='live'){ demoAI(); if (P.phase==='dead'){ D.state='post'; D.t=0; } else if (D.t>11) endPlay(P,{type:'tackle',spot:P.los}); return; }
+  if (D.state==='post' && D.t>2.6){ try{ demoPlay(); }catch(e){ console.error(e); demoStop(); } } }
+function demoAI(){ const qb=P.qb; // a computer quarterback reads it out, then the carrier runs for daylight
+  if (P.phase==='live' && qb.hasBall && !PLAYS[P.playKey].run && P.t>0.9){ let best=null, bs=-1e9;
+    for (const r of P.recs){ if (r.role==='RB' && P.t<1.6) continue; const d0=hyp(r.x-qb.x,r.y-qb.y), T=Math.max(0.3,d0/flightSpeed(d0,0.35)), pr=predictRec(P,r,T);
+      let sep=1e9; for (const d of P.def){ if (d.mode==='rush') continue; sep=Math.min(sep,hyp(d.x-pr.x,d.y-pr.y)); }
+      const sc=Math.min(sep,6)*1.4+Math.min(pr.y-qb.y,30)*0.14-(d0>45?3:0); if (sc>bs){ bs=sc; best={pr,sep}; } }
+    const need=P.t<1.4?2.0:P.t<2.0?1.6:1.3;
+    if (best && best.sep>need){ const dx=best.pr.x-qb.x, dy=best.pr.y-qb.y; throwBall(P,dx,dy,hyp(dx,dy),rand()<0.3?0.7:0.35); }
+    else if (P.t>2.8){ const side=qb.x<CFG.mid?-1:1; throwBall(P, side*(Math.abs(CFG.mid-qb.x)+30), 8, 34, 0.5); } }
+  if (P.phase==='run' && P.carrier){ const c=P.carrier; if (P.handoffT!=null && P.t-P.handoffT<0.9){ P.input.steer=null; return; }
+    let ax=0, ay=1; for (const d of P.def){ const dx=c.x-d.x, dy=d.y-c.y, dd=hyp(dx,dy); if (dy<-1 || dd>8) continue; const w=1/Math.max(1,dd*dd); ax+=Math.sign(dx||1)*w*6; ay-=w*1.2; }
+    if (c.x<3) ax+=1; if (c.x>CFG.fieldW-3) ax-=1; ay=Math.max(0.5,ay); const m=hyp(ax,ay); P.input.steer={x:ax/m, y:ay/m}; } }
+function flashPop(){ const box=$('flashes'); if (!box || document.hidden) return; for (let i=0;i<(Math.random()<0.25?3:1);i++){ const f=document.createElement('i'); f.className='flash';
+  f.style.left=(3+Math.random()*94)+'%'; f.style.top=(2+Math.random()*14)+'%'; f.style.animationDelay=(Math.random()*0.3).toFixed(2)+'s'; box.appendChild(f); setTimeout(()=>f.remove(),900); } }
+{ for (const k in SFX) if (typeof SFX[k]==='function'){ const f=SFX[k]; SFX[k]=function(){ if (DEMO) return; return f.apply(this,arguments); }; } }   // the attract loop plays silent
 // ===== mid-game autosave: put the phone down, pick it back up at the same down =====
 const LIVE_KEY='dime.live'; let LIVE_MENU=false;
 function liveRead(){ try{ const s=localStorage.getItem(LIVE_KEY); return s?JSON.parse(s):null; }catch(e){ return null; } }
 function liveClear(){ try{ localStorage.removeItem(LIVE_KEY); }catch(e){} }
 function liveSave(){ try{
+  if (DEMO) return;
   if (G.final){ liveClear(); return; }
   if (LIVE_MENU) return;
   if (!G.tossed || $('toss').style.display==='flex' || WD || !P || (P.phase!=='presnap' && P.phase!=='dead')) return;   // only between plays
@@ -4278,14 +4348,14 @@ function liveBtn(){ const L=liveRead(); if (!L || L.season) return ''; const g=L
   return '<button class="jb inR gold shine breathe" data-a="resume" data-l="BACK IN!" style="display:flex;align-items:center;gap:12px;padding:11px 14px;text-align:left">'+chipH(L.us,44,44,13)
     +'<span style="display:flex;flex-direction:column;gap:1px"><span class="bung" style="font-size:21px;line-height:1">Resume game</span><span style="font-size:13px;font-weight:700">'
     +esc(L.us.ab)+' '+g.score+' – '+g.opp+' '+esc(L.them.ab)+' · '+(g.qtr>4?'OT':'Q'+g.qtr)+' '+m+':'+sec+'</span></span></button>'; }
-function resumeLive(){ const L=liveRead(); if (!L) return szShow('home');
+function resumeLive(){ demoStop(); const L=liveRead(); if (!L) return szShow('home');
   let S=null, nu=null;
   if (L.season){ S=loadSeason(L.slot); if (S){ S.slot=L.slot; SEASON=S; nu=nextUp(); }
     if (!S || !nu || (nu.kind!=='game'&&nu.kind!=='po') || S.week!==L.week){ liveClear(); return szShow('home'); } }
   MATCH.season=!!S; MATCH.us=L.us; MATCH.them=L.them; MATCH.game=null;
   if (S){ const g=nu.g; MATCH.home= g.h===S.me ? MATCH.us : MATCH.them; MATCH.game={week:S.week, po:nu.kind==='po', round:S.playoffs?S.playoffs.round:null, g}; }
   else MATCH.home=null;
-  setBugTeams(); szShow(); $('season').insertAdjacentHTML('beforeend','<div class="modal"><div class="zbox"><div class="bung" style="font-size:22px;color:#ffd84a">Back to the huddle…</div></div></div>');
+  setBugTeams(); szShow(); demoStop(); $('season').insertAdjacentHTML('beforeend','<div class="modal"><div class="zbox"><div class="bung" style="font-size:22px;color:#ffd84a">Back to the huddle…</div></div></div>');
   setTimeout(()=>{ tuneForMatch(!!S); applyMatchArt();
     Object.assign(G,newGame(),L.G); G.tossed=true; G.final=false; G.calling=false; G.callT=0; JU.streak=0; JU.base=0.12;
     if (S){ const oppAb=MATCH.them.ab; G.rost={us:gameRoster(S.rosters[S.me],'O'), them:gameRoster(S.rosters[oppAb],'D')};
