@@ -245,7 +245,7 @@
   <canvas id="c"></canvas>
   <div id="hud">
     <div id="stats"></div>
-    <button class="hbtn" id="sndBtn">sound on</button><button class="hbtn" id="dbgBtn">windows</button><button class="hbtn" id="helpBtn">?</button>
+    <button class="hbtn" id="menuBtn">menu</button><button class="hbtn" id="sndBtn">sound on</button><button class="hbtn" id="dbgBtn">windows</button><button class="hbtn" id="helpBtn">?</button>
   </div>
   <div id="streak"></div>
   <div id="bug">
@@ -2553,7 +2553,7 @@ function pagesOf(src){ const slot=ATLAS_META.slot, rows=ATLAS_META.rows||4, W=sr
 function clonePages(pg){ return pg.map(c=>{ const cv=document.createElement('canvas'); cv.width=c.width; cv.height=c.height; cv.getContext('2d').drawImage(c,0,0); return cv; }); }
 ART.atlas.onload=()=>{
   try{ ART.pg=pagesOf(ART.atlas); }catch(e){ ART.pg=null; }
-  ART.ready=true; try{ buildDefCarry(); }catch(e){}
+  ART.ready=true; try{ if (typeof MATCH!=='undefined' && MATCH.season) applyMatchArt(); else buildDefCarry(); }catch(e){}
   setTimeout(()=>{ try{ buildSwapAtlas(); }catch(e){} }, 2500);   // recolour the watch-mode pages ahead of time, not at the moment a drive starts
 };
 ART.atlas.src=ATLAS_SRC; ART.stands.src=STANDS_SRC;
@@ -3845,8 +3845,8 @@ const scrHome=()=>{ const slots=[1,2,3].map(n=>saveSummary(n)); const recent=slo
       : '<button class="jb inU" data-a="newseason" style="animation-delay:'+(0.35+i*0.08)+'s;width:132px;padding:7px 10px;text-align:left;display:flex;flex-direction:column;gap:2px;background:rgba(15,20,36,.7);border:2px dashed #3a4563;border-radius:12px"><span class="zlt" style="font-size:11px;font-weight:700">SLOT '+(i+1)+'</span><span style="font-size:13px">Empty · start one</span></button>').join('')+'</div></div>'
    +'<div style="width:min(340px,44vw);display:flex;flex-direction:column;gap:10px">'
    +liveBtn()
-   +(recent ? '<button class="jb inR '+(liveRead()?'dark':'gold shine breathe')+'" data-a="load" data-v="'+recent.slot+'" data-l="GO!" style="display:flex;align-items:center;gap:12px;padding:11px 14px;text-align:left">'+chipH(recent.team,44,44,13)+'<span style="display:flex;flex-direction:column;gap:1px"><span class="bung" style="font-size:21px;line-height:1">Continue</span><span style="font-size:13px;font-weight:700">'+esc(teamShort(recent.team))+' · '+recent.rec+' · '+recent.when+'</span></span></button>' : '')
-   +'<button class="jb inR '+(recent||liveRead()?'dark':'gold shine breathe')+'" data-a="newseason" data-l="NEW!" style="animation-delay:.1s;display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:0 16px"><span class="bung" style="font-size:18px">New season</span><span style="font-size:12px" class="'+(recent?'zlt':'')+'">32 teams · 17 games</span></button>'
+   +(recent ? '<button class="jb inR '+(liveBtn()?'dark':'gold shine breathe')+'" data-a="load" data-v="'+recent.slot+'" data-l="GO!" style="display:flex;align-items:center;gap:12px;padding:11px 14px;text-align:left">'+chipH(recent.team,44,44,13)+'<span style="display:flex;flex-direction:column;gap:1px"><span class="bung" style="font-size:21px;line-height:1">Continue</span><span style="font-size:13px;font-weight:700">'+(liveLine(recent.slot)||esc(teamShort(recent.team))+' · '+recent.rec+' · '+recent.when)+'</span></span></button>' : '')
+   +'<button class="jb inR '+(recent||liveBtn()?'dark':'gold shine breathe')+'" data-a="newseason" data-l="NEW!" style="animation-delay:.1s;display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:0 16px"><span class="bung" style="font-size:18px">New season</span><span style="font-size:12px" class="'+(recent?'zlt':'')+'">32 teams · 17 games</span></button>'
    +'<button class="jb inR dark" data-a="quick" data-l="KICKOFF!" style="animation-delay:.18s;display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:0 16px"><span class="bung" style="font-size:18px">Quick game</span><span class="zlt" style="font-size:12px">Dime vs Hawks</span></button>'
    +'<div style="display:flex;gap:10px"><button class="jb inR dark" data-a="sound" style="animation-delay:.26s;flex:1;min-height:44px;font-size:14px;font-weight:700">Sound '+(SND.on?'on':'off')+'</button><button class="jb inR dark" data-a="howto" style="animation-delay:.32s;flex:1;min-height:44px;font-size:14px;font-weight:700">How to play</button></div>'
    +'</div></div>'
@@ -4028,7 +4028,7 @@ const ACT={
   pickteam:v=>{ SZ.sel=v; szRender(); },
   startseason:()=>{ const s=freeSlot(); if (s) return beginSeason(SZ.sel,s);
     SZ.modal={html:'<div class="bung" style="font-size:20px;color:#ffd84a">All three slots are full</div><div class="zlt" style="font-size:13px">Pick one to replace. That season is deleted.</div>', btns:[1,2,3].map(n=>({t:'Slot '+n, f:()=>beginSeason(SZ.sel,n)})).concat([{t:'Cancel',f:()=>{}}])}; szRender(); },
-  load:v=>{ const S=loadSeason(+v); if (!S) return; SEASON=S; SEASON.slot=+v; SZ.tab='hub'; szShow('hub'); },
+  load:v=>{ { const L=liveRead(); if (L && L.season && L.slot===+v) return resumeLive(); } const S=loadSeason(+v); if (!S) return; SEASON=S; SEASON.slot=+v; SZ.tab='hub'; szShow('hub'); },
   conf:v=>{ SZ.conf=v; szRender(); },
   rtab:v=>{ SZ.rtab=+v; szRender(); },
   pick:v=>{ SZ.pick=v; szRender(); },
@@ -4107,11 +4107,12 @@ $('season').addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); 
 // the help screen's Play button returns to the menu when it was opened from there
 const _helpGo=$('helpGo').onclick; $('helpGo').onclick=()=>{ if (HELP_BACK){ HELP_BACK=false; if (/[?&]quick\b/.test(location.search)){ /* test hook: straight to a quick game */ } else { $('help').style.display='none'; szShow('home'); } return; } _helpGo(); };
 // ===== mid-game autosave: put the phone down, pick it back up at the same down =====
-const LIVE_KEY='dime.live';
+const LIVE_KEY='dime.live'; let LIVE_MENU=false;
 function liveRead(){ try{ const s=localStorage.getItem(LIVE_KEY); return s?JSON.parse(s):null; }catch(e){ return null; } }
 function liveClear(){ try{ localStorage.removeItem(LIVE_KEY); }catch(e){} }
 function liveSave(){ try{
   if (G.final){ liveClear(); return; }
+  if (LIVE_MENU) return;
   if (!G.tossed || $('toss').style.display==='flex' || WD || !P || (P.phase!=='presnap' && P.phase!=='dead')) return;   // only between plays
   const g={}; for (const [k,v] of Object.entries(G)) if (k!=='rost' && k!=='pst' && typeof v!=='function') g[k]=v;
   const pst={}; for (const [id,st] of Object.entries(G.pst||{})){ const o={}; for (const k in st) if (k!=='ref') o[k]=st[k]; pst[id]=o; }
@@ -4119,7 +4120,10 @@ function liveSave(){ try{
   localStorage.setItem(LIVE_KEY, JSON.stringify({v:1, at:Date.now(), G:g, pst, season:!!S, slot:S?S.slot:null, week:S?S.week:null, po:!!(MATCH.game&&MATCH.game.po),
     us:MATCH.us, them:MATCH.them }));
 }catch(e){} }
-function liveBtn(){ const L=liveRead(); if (!L) return ''; const g=L.G, m=Math.floor(Math.max(0,g.clock)/60), sec=String(Math.floor(Math.max(0,g.clock)%60)).padStart(2,'0');
+function liveScore(L){ const g=L.G, c=Math.max(0,g.clock), m=Math.floor(c/60), sec=String(Math.floor(c%60)).padStart(2,'0');
+  return esc(L.us.ab)+' '+g.score+' – '+g.opp+' '+esc(L.them.ab)+' · '+(g.qtr>4?'OT':'Q'+g.qtr)+' '+m+':'+sec; }
+function liveLine(slot){ const L=liveRead(); return L && L.season && L.slot===slot ? 'In game · '+liveScore(L) : ''; }
+function liveBtn(){ const L=liveRead(); if (!L || L.season) return ''; const g=L.G, m=Math.floor(Math.max(0,g.clock)/60), sec=String(Math.floor(Math.max(0,g.clock)%60)).padStart(2,'0');
   return '<button class="jb inR gold shine breathe" data-a="resume" data-l="BACK IN!" style="display:flex;align-items:center;gap:12px;padding:11px 14px;text-align:left">'+chipH(L.us,44,44,13)
     +'<span style="display:flex;flex-direction:column;gap:1px"><span class="bung" style="font-size:21px;line-height:1">Resume game</span><span style="font-size:13px;font-weight:700">'
     +esc(L.us.ab)+' '+g.score+' – '+g.opp+' '+esc(L.them.ab)+' · '+(g.qtr>4?'OT':'Q'+g.qtr)+' '+m+':'+sec+'</span></span></button>'; }
@@ -4137,13 +4141,14 @@ function resumeLive(){ const L=liveRead(); if (!L) return szShow('home');
       const R=S.rosters[S.me], all=[...(R.list||[]),...(R.bench||[])]; G.pst={};
       for (const [id,st] of Object.entries(L.pst||{})){ const ref=all.find(p=>String(p.id)===id); if (ref) G.pst[id]=Object.assign({ref},st); } }
     else { G.rost=null; G.pst={}; }
-    $('toss').style.display='none'; $('help').style.display='none'; szHide(); afterOurPossession(); }, 60); }
+    $('toss').style.display='none'; $('help').style.display='none'; LIVE_MENU=false; szHide(); afterOurPossession(); }, 60); }
 { const _tp=toPresnap; toPresnap=function(){ const r=_tp.apply(this,arguments); setTimeout(liveSave,0); return r; };
-  const _ng=newGameReset; newGameReset=function(){ liveClear(); return _ng.apply(this,arguments); };
+  const _ng=newGameReset; newGameReset=function(){ liveClear(); LIVE_MENU=false; return _ng.apply(this,arguments); };
   const _sf=seasonFinal; seasonFinal=function(){ liveClear(); return _sf.apply(this,arguments); };
   document.addEventListener('visibilitychange',()=>{ if (document.hidden) liveSave(); });
+  $('menuBtn').onclick=()=>{ liveSave(); LIVE_MENU=!!liveRead(); szShow('home'); };
   addEventListener('pagehide',liveSave); setInterval(()=>{ if (!document.hidden) liveSave(); },4000); }
-if (/[?&]quick\b/.test(location.search)){ /* test hook: straight to a quick game */ } else { $('help').style.display='none'; szShow('home'); }
+if (/[?&]quick\b/.test(location.search)){ /* test hook: straight to a quick game */ } else { $('help').style.display='none'; if (liveRead() && !/[?&]home\b/.test(location.search)) resumeLive(); else szShow('home'); }
 
 </script>
 <script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');</script>
