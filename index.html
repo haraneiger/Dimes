@@ -5440,6 +5440,15 @@ function tutLock(s){
 cv.addEventListener('pointerdown',()=>{ if (TUT) TUT.touched=true; }, true);
 addEventListener('keydown',()=>{ if (TUT) TUT.touched=true; }, true);
 
+
+// ---- drills: nobody moves until you do. The runner stands until you steer and stops when you let go; the defender waits for your first step ----
+{ const _uc=updateCarrier; updateCarrier=function(P,dt){ const D=P.drill;
+    if (TUT && D && (D.kind==='move'||D.kind==='juke') && !P.input.steer && !(P.jk&&P.jk.t>0)){ const c=P.carrier; accelTo(c,0,0,CFG.carAccel*1.4,dt); return; }
+    return _uc.apply(this,arguments); }; }
+{ const _pu=pursue; pursue=function(P,d,dt){ const D=P.drill;
+    if (TUT && D && D.kind==='juke'){ if (P.input.steer) D.started=true; if (!D.started){ d.vx=0; d.vy=0; return; } }
+    return _pu.apply(this,arguments); }; }
+
 // ---- hooks into the game ----
 { const _ls=liveSave; liveSave=function(){ if (TUT) return; return _ls.apply(this,arguments); }; }
 { const _aop=afterOurPossession; afterOurPossession=function(){ if (TUT) return; return _aop.apply(this,arguments); }; }
@@ -5452,7 +5461,7 @@ $('helpBtn').onclick=()=>{ $('help').style.display='flex'; };
 
 </script>
 <script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');</script>
-<script>(function(){ var B='1797875335', pend=false;
+<script>(function(){ var B='1797875565', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';
