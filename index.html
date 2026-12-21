@@ -529,6 +529,24 @@
   #season .seg.zon{background:#ffd84a;color:#0f1424;border-color:#ffd84a}
   #season .body{flex:1;min-height:0;padding:10px 12px 12px;display:flex;gap:10px;overflow:auto}
   #season .zrow{display:flex;align-items:center;gap:8px}
+  #season .fdPost{display:flex;gap:8px;padding:9px 0;border-bottom:1px solid #ffffff12;font-size:12.5px;line-height:1.35}
+  #season .fdAv{flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;text-shadow:0 1px 2px #0008;box-shadow:inset 0 0 0 2px #ffffff22}
+  #season .fdName{font-weight:700;color:#fff}
+  #season .fdHead{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+  #season .fdText{margin:2px 0 4px;color:#e8eeff;word-wrap:break-word}
+  #season .fdImg{position:relative;border-radius:10px;overflow:hidden;margin:4px 0 6px;max-width:420px;border:1px solid #ffffff22}
+  #season .fdImg img{display:block;width:100%;height:auto}
+  #season .fdImg b{position:absolute;left:0;right:0;text-align:center;font:400 15px Bungee,sans-serif;color:#fff;letter-spacing:.02em;-webkit-text-stroke:1px #000;text-shadow:0 2px 0 #000,2px 0 0 #000,-2px 0 0 #000,0 -2px 0 #000;padding:0 8px}
+  #season .fdImg b.t{top:6px} #season .fdImg b.b{bottom:6px}
+  #season .fdQ{border:1px solid #ffffff22;border-radius:10px;padding:6px 8px;margin:4px 0 6px;font-size:11.5px;background:rgba(255,255,255,.03)}
+  #season .fdAct{display:flex;gap:18px;font-size:11px;color:#8f9bbd}
+  #season .fdAct button{background:none;border:0;padding:0;color:#8f9bbd;font-size:11px} #season .fdAct button.on{color:#ff5a7a}
+  #season .fdRs{margin-top:6px;display:flex;flex-direction:column;gap:6px;border-left:2px solid #ffffff14;padding-left:8px}
+  #season .fdR{display:flex;gap:6px;font-size:11.5px;line-height:1.3}
+  #season .fdMore{background:none;border:0;padding:0;color:#5fd3ff;font-size:11px;font-weight:700;text-align:left}
+  #season .fdTr{display:flex;flex-direction:column;font-size:12px;line-height:1.25}
+  #season .fdFo{display:flex;align-items:center;gap:6px}
+  #season .fdDot{display:inline-block;margin-left:4px;min-width:16px;padding:0 4px;border-radius:8px;background:#ff5a4a;color:#fff;font:700 10px/16px Rubik,sans-serif;font-style:normal;text-align:center}
   #season .mkList{display:flex;flex-direction:column;gap:2px}
   #season .mkRow{display:flex;align-items:center;gap:6px;padding:4px 4px;border-radius:8px;background:rgba(255,255,255,.03)}
   #season .mkRow.win{background:rgba(255,216,74,.14);box-shadow:inset 0 0 0 1px rgba(255,216,74,.5)}
@@ -4700,7 +4718,7 @@ function shineT(text,px,extra){ let i=0; const L=[...String(text)].map(c=>c===' 
   return '<span class="bung shineT'+(TITLE_FRESH?'':' noin')+'" style="font-size:'+px+'px;'+(extra||'')+'">'+L+'</span>'; }
 function navBar(){ const S=S_(), t=myTeam(), r=recordOf(S,S.me);
   const div=divStandings(S,t.conf,t.div), place=div.findIndex(x=>x.ab===t.ab)+1;
-  const tabs=[['hub','Hub'],['schedule','Schedule'],['standings','Standings'],['roster','Roster'],['playoffs','Playoffs'],['markets','Markets']];
+  const tabs=[['hub','Hub'],['feed','Feed'+(S.feedNew>0?'<i class="fdDot">'+Math.min(99,S.feedNew)+'</i>':'')],['schedule','Schedule'],['standings','Standings'],['roster','Roster'],['playoffs','Playoffs'],['markets','Markets']];
   return '<div class="nav"><button class="jb dark" data-a="home" aria-label="Home" style="width:44px;height:34px;border-radius:8px;box-shadow:none;border:0;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 8.5 9 3.5l6 5V15H11v-4H7v4H3z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg></button>'
     +chipH(t,32,30,10)+'<span style="display:flex;flex-direction:column;line-height:1.1;margin-right:4px"><span style="font-size:13px;font-weight:700">'+esc(teamShort(t))+'</span><span class="zlt" style="font-size:11px">'+wl(r)+' · '+['1st','2nd','3rd','4th'][place-1]+' '+t.div+'</span></span>'
     +'<span class="tabs" style="display:flex;gap:2px;flex:1;overflow-x:auto;position:relative">'+tabs.map(([k,n])=>'<button class="ztab jb'+(SZ.tab===k&&SZ.screen==='hub'?' zon':'')+'" data-a="tab" data-v="'+k+'">'+n+'</button>').join('')+'</span>'
@@ -4892,7 +4910,7 @@ function szRender(){ const el=$('season'); let html=''; const before=navSnap(); 
   if (SZ.screen==='home') html=scrHome();
   else if (SZ.screen==='teams') html=scrTeams();
   else if (SZ.screen==='card') html='<div class="scr">'+navBar()+cardScreen()+'</div>';
-  else { const t=SZ.tab; html='<div class="scr">'+navBar()+(t==='hub'?hubTab():t==='schedule'?scheduleTab():t==='standings'?standingsTab():t==='roster'?rosterTab():t==='markets'?marketsTab():playoffsTab())+'</div>'; }
+  else { const t=SZ.tab; html='<div class="scr">'+navBar()+(t==='hub'?hubTab():t==='schedule'?scheduleTab():t==='standings'?standingsTab():t==='roster'?rosterTab():t==='markets'?marketsTab():t==='feed'?feedTab():playoffsTab())+'</div>'; }
   el.innerHTML=html+modalHTML(); try{ szAfter(before); }catch(e){ console.error(e); } }
 // ======================= MENU FEEL =======================
 // What makes tapping compulsive, from game-feel practice: every input answered on every channel at once
@@ -4940,7 +4958,7 @@ function menuTap(x,y,big){ const now=performance.now(); tapN = now-tapT<700 ? ta
 // every tap in the menus goes through the hype engine
 $('season').addEventListener('pointerdown',e=>{ const b=e.target.closest('[data-a]'); const big=!!b && b.classList.contains('jb') && !b.classList.contains('ztab') && b.dataset.a!=='pick'; menuTap(e.clientX,e.clientY,big); },{passive:true});   // anywhere you touch answers back
 // ---- making the menus feel good to tap through ----
-const TAB_ORDER=['hub','schedule','standings','roster','playoffs','markets'], PENTA=[0,2,4,7,9,12];
+const TAB_ORDER=['hub','feed','schedule','standings','roster','playoffs','markets'], PENTA=[0,2,4,7,9,12,14];
 function navSnap(){ const z=document.querySelector('#season .ztab.zon'); return {screen:SZ.screen, tab:SZ.tab, key:TITLE_KEY, pill:z?z.getBoundingClientRect():null}; }
 function szAfter(b){ if (REDUCED) return; const root=$('season');
   // the gold pill slides from the old tab to the new one and lands with a wobble
@@ -5257,6 +5275,274 @@ function mkTradeModal(){ const S=S_(), T=SZ.trade; if (!T) return null; const M=
     +'<div class="zrow" style="justify-content:center"><button class="jb '+(side==='y'?'mkY on':'dark')+'" data-a="mkSide" data-v="y" style="min-height:36px;padding:0 16px;font-weight:700;width:auto;font-size:14px">Yes '+fmtC(p)+'</button><button class="jb '+(side==='n'?'mkNo on':'dark')+'" data-a="mkSide" data-v="n" style="min-height:36px;padding:0 16px;font-weight:700;width:auto;font-size:14px">No '+fmtC(1-p)+'</button></div>'
     +'<div class="zrow" style="justify-content:center;flex-wrap:wrap;gap:6px">'+chips+'</div>'+prev+'<div class="mut" style="font-size:11px">Cash '+fmtD(W.cash)+' · '+Math.round(price*100)+'¢ means the market gives it a '+fmtP(price)+' chance</div>',
     btns:[{t:amt>=1?'Buy '+(side==='y'?'Yes':'No')+' · D$'+amt:'Not enough cash', l:'BOUGHT!', f:()=>{ if (amt<1) return; const r=mkTrade(S,T.k,T.id,side,amt); SZ.trade=null; if (r) autosave(); }},{t:'Cancel', f:()=>{ SZ.trade=null; }}]}; }
+
+// ======================= THE FEED: the league's social media =======================
+// A cast of recurring accounts reacts to everything the season produces: scores, upsets, streaks, the stat leaders,
+// market swings, awards, and freeze-frames from the games you play. Accounts have memories (a pundit's weekly "lock"
+// gets dug up by the receipts account when it ages badly), replies argue with each other, follower counts drift,
+// and every team has its own fans and players posting. All of it is written from templates filled with real data.
+const FD_MAX=170, FD_IMG_MAX=14;
+const FD_ACC={
+  net:{n:'Dime Network', h:'DimeNetwork', c:'#d8392b', v:1, f:4.1e6, i:'DN'},
+  dfl:{n:'DFL Office', h:'DFL', c:'#1f3b7a', v:1, f:9.8e6, i:'DFL'},
+  skip:{n:'Skip Volume', h:'SkipVolumeTakes', c:'#ff8a2a', v:1, f:2.3e6, i:'SV'},
+  kev:{n:'Expected Yards Kevin', h:'xYdsKevin', c:'#5fd3ff', v:0, f:188e3, i:'xY'},
+  dana:{n:'Dana Sources', h:'DanaSources', c:'#9aa6c4', v:1, f:3.4e6, i:'DS'},
+  gob:{n:'Gridiron Goblin', h:'gridgoblin', c:'#7dff9a', v:0, f:912e3, i:'GG'},
+  pete:{n:'Parlay Pete', h:'ParlayPete', c:'#ffd84a', v:0, f:61e3, i:'PP'},
+  brick:{n:'Coach Brick Haldane', h:'CoachBrick', c:'#b07a4a', v:1, f:740e3, i:'CB'},
+  refs:{n:'refs are robots', h:'RefsAreRobots', c:'#c58cff', v:0, f:23e3, i:'RR'},
+  fred:{n:'Fantasy Freddie', h:'FantasyFred', c:'#ff6fae', v:0, f:44e3, i:'FF'},
+  mkt:{n:'Dime Markets', h:'DimeMarkets', c:'#2fae62', v:1, f:1.2e6, i:'DM'},
+  rcpt:{n:'Old Takes Exposed', h:'OldTakesExposed', c:'#e0443a', v:0, f:1.6e6, i:'OT'},
+};
+const FD_FIRST=['Marcy','Dev','Big Tony','Lou','Trish','Kev','Sal','Nina','Rob','Deshawn','Gabe','Patty','Mo','Jules','Hank','Rita','Omar','Bea','Carl','Steph'];
+const FD_FANH=[t=>t.name.toLowerCase().replace(/\s/g,'')+'4life',t=>t.ab+'_til_i_die',t=>'sad'+t.name.replace(/\s/g,'')+'fan',t=>t.name.replace(/\s/g,'')+'Szn',t=>'Big'+t.name.replace(/\s/g,'')+'Energy',t=>t.city.split(' ')[0].toLowerCase()+'_dad_'+(17+t.ab.charCodeAt(0)%70),t=>'season_ticket_'+t.ab.toLowerCase(),t=>'the'+t.name.replace(/\s/g,'').toLowerCase()+'guy'];
+function fdFan(S,ab,j){ const t=teamBy(ab); let x=0; for (const ch of ab+S.seed) x=(x*31+ch.charCodeAt(0))>>>0; x=(x+j*7919)>>>0;
+  const first=FD_FIRST[x%FD_FIRST.length], hf=FD_FANH[(x>>>5)%FD_FANH.length];
+  return {n:first+' ('+t.name+')', h:hf(t)+(j>0?j:''), c:t.c1, v:0, f:200+(x%4800), i:first.split(' ').map(w=>w[0]).join('').slice(0,2), team:ab}; }
+function fdPlayerAcc(p){ const t=teamBy(p.team); return {n:p.first+' '+p.last, h:(p.first[0]+p.last).toLowerCase().replace(/[^a-z]/g,'')+p.num, c:t.c1, v:p.ovr>=80?1:0, f:Math.round(8e3*Math.pow(1.09,p.ovr-60)), i:p.first[0]+p.last[0], team:p.team, pl:p.id}; }
+function fdAcc(S,a){ if (typeof a==='object') return a; if (FD_ACC[a]) return FD_ACC[a];
+  if (a.startsWith('fan:')){ const [,ab,j]=a.split(':'); return fdFan(S,ab,+j); }
+  if (a.startsWith('pl:')){ const p=mkFind(S,a.slice(3)); return p?fdPlayerAcc(p):FD_ACC.net; }
+  return FD_ACC.net; }
+// ---- little helpers for writing posts ----
+const fT=ab=>teamBy(ab), fN=ab=>teamBy(ab).name, fC=ab=>shortCity(teamBy(ab).city), fTag=ab=>'#'+teamBy(ab).name.replace(/[^A-Za-z]/g,'')+'Szn';
+const fP=p=>p?p.short:'somebody', fL=p=>p?p.last:'somebody';
+function fdRng(S,salt){ const R=lrng((S.seed^0x2545F491)+salt*2654435761);
+  const key=x=>Array.isArray(x)?x.join('|'):typeof x==='string'&&x.length>12?x:null;
+  R.pick=a=>{ const k0=key(a[0]); if (k0==null || a.length<2) return a[Math.floor(R()*a.length)];
+    const rec=S.fdRec||(S.fdRec=[]), fresh=a.filter(x=>!rec.includes(key(x))), c=(fresh.length?fresh:a)[Math.floor(R()*(fresh.length||a.length))];
+    rec.push(key(c)); if (rec.length>150) rec.splice(0,rec.length-150); return c; }; R.chance=x=>R()<x; R.int=(a,b)=>a+Math.floor(R()*(b-a+1)); return R; }
+const fdNum=n=>n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,'')+'M':n>=1e4?Math.round(n/1e3)+'K':n>=1e3?(n/1e3).toFixed(1).replace(/\.0$/,'')+'K':String(Math.round(n));
+
+// ======================= THE WRITERS' ROOM =======================
+// Every list is a set of takes on one situation. {W}/{L} winner/loser team names, {ws}/{ls} scores, {Wc}/{Lc} cities, {m} margin.
+const TX={
+  net_final:['FINAL: {W} {ws}, {L} {ls}.','FINAL: {W} beat the {L} {ws}–{ls}.','{W} {ws}, {L} {ls}. That\'s the ballgame.','It\'s over in {Wc}. {W} {ws}, {L} {ls}.'],
+  net_upset:['UPSET ALERT: the {W} take down the {L}, {ws}–{ls}.','Nobody had this one. {W} {ws}, {L} {ls}.','The {L} came in as heavy favorites. The {W} did not read the memo. {ws}–{ls}.'],
+  net_blowout:['{W} {ws}, {L} {ls}. The {L} would like to speak to the schedule-maker.','FINAL: {W} {ws}, {L} {ls}. Backups saw the field by the third quarter.','{W} {ws}, {L} {ls}. Mercy rule talks have begun.'],
+  net_close:['WOW. {W} survive the {L}, {ws}–{ls}.','{W} {ws}, {L} {ls}. Somebody check on the {Lc} fans.','Down to the wire: {W} {ws}, {L} {ls}.'],
+  skip_upset:['THE {LU} ARE FRAUDS. I HAVE BEEN SAYING THIS FOR {k} WEEKS. (I started saying it today.)','I said in August the {L} were a paper tiger. Pull the tape. Actually don\'t pull the tape.','The {W} just exposed the {L} and I\'m the only one brave enough to say it on a {day}.','Fire everybody in {Lc}. The coach. The GM. The guy who sings the anthem. Everybody.','The {W} are a {k}-win team in my heart and that\'s all that matters.'],
+  skip_blowout:['That wasn\'t a football game. That was a {L} intervention.','The {L} should forfeit next week out of respect for themselves.','{W} by {m}?? Somebody get the {L} a blanket and a juice box.','I\'m officially moving the {W} into my top 1. My top 1 now has three teams in it.'],
+  skip_close:['If the {L} had just scored more points they would have won. Simple game.','Heart. Grit. The {W} have it. The {L} have a nice stadium.','Won by {m}. Lucky? No. Destiny? Also no. Football? Yes.'],
+  skip_lock:['LOCK OF THE WEEK: {X} over {Y}. Write it down. Tattoo it. Name your kid after it.','{X} beat {Y} this week by double digits. If I\'m wrong I\'ll read the {Y} fight song on air.','My lock: {X}. My second lock: also {X}. I\'m locked in.','{Y} are going down this week. Book it. Frame it. Sell it as an NFT.'],
+  skip_wrong:['Never said that.','That was a parody account.','Context matters. The context is I was wrong.','I was hacked. By my own opinion.','The {Y} won because they read my tweet and got motivated. You\'re welcome, {Yc}.'],
+  skip_right:['CALLED IT. Where\'s my apology, timeline?','Another lock, another W. I\'m basically a prophet with a ring light.','{X} cover. Me? Undefeated. (This week.)'],
+  rcpt_wrong:['Aged like milk in a {Yc} parking lot.','Aged like a banana in a dishwasher.','He said lock. It was not locked.','This tweet is {k} days old and already a museum exhibit.','Screenshot taken. Framed. Hung in the hallway.'],
+  kev_upset:['Per my model, the {W} had a {pct}% chance to win this game. My model is now in therapy.','{W} won despite a 0.{d}% Vibes Advantage for the {L}. Updating the spreadsheet. Again.','The {W} won the game, which is the one stat my model forgot to include.'],
+  kev_blowout:['{W} +{m}. Adjusted for opponent, weather and moon phase, that\'s still a lot.','The {L} posted an Expected Points of 31.4 and an Actual Points of {ls}. Fascinating.','Historically, teams that lose by {m} go on to lose more often. Not causal. Probably causal.'],
+  kev_leader:['{P} is on pace for {proj} {stat}. The previous league record is "not that".','{P}: {val} {stat} through {gp} games. Graph attached (I lost the graph).','Fun fact: {P} has more {stat} ({val}) than {n} entire teams have touchdowns. That\'s not true but it felt true.','Quietly, {P} has {val} {stat}. Loudly, I made a chart about it.'],
+  dana_rumor:['Sources: the {T} are "exploring all options" after the loss. One option is practicing.','Sources: {P} was seen leaving the {T} facility at 2am. Sources add he forgot his water bottle.','Sources: the {T} have held a players-only meeting. Coaches held a coaches-only meeting. The mascot met alone.','Sources: {P} is "frustrated." Additional sources: {P} is "fine, actually." Developing.','Sources: the {T} will "look at everything" this week. Sources do not specify what everything is.','Sources: {P} has been added to the injury report with "vibes (questionable)."','Sources: the {T} considered benching {P}. Sources then reconsidered. Sources are tired.'],
+  dana_streak:['The {T} have now lost {k} straight. Sources say the locker room speaker is only playing sad songs.','The {T} have won {k} straight. Sources say nobody is allowed to mention it, which is why I\'m mentioning it.'],
+  brick:['In my day the {L} would have run the ball {k} times in a row and lost by more. That was football.','Kids today throw the ball like it owes them money. Run it. RUN IT.','I watched the {W} tape twice. Once forward, once backward. Backward they lost. Make of that what you will.','The {L} play soft. I played with a broken leg once. Not on purpose. Nobody told me.','That {W} offensive line moves people. In my day we moved people too. Mostly furniture, in the offseason.','Football is about three things: blocking, tackling, and the third one I forget but the {W} did it.'],
+  gob_cap:[['{LU} FANS','WATCHING THAT LAST DRIVE'],['NOBODY:','THE {WU}:'],['ME AT 1PM','ME AT 4PM ({LU} FAN)'],['DEFENSE','THE CONCEPT OF'],['HE\'S JUST','LIKE ME FR'],['POV:','YOU HAD THE {LU} IN YOUR PARLAY'],['THE {LU} SECONDARY','SEEING THE BALL FOR THE FIRST TIME'],['WHEN THE','PLAY ACTION HITS']],
+  gob:['{L} fans logging off for a week, see you in the replies at 2am','the {L} playbook is just a picture of a duck','the {W} are so back. the {L} are so not back. they are very far forward. somehow wrong direction','me explaining to my {L} fan uncle that the season isn\'t over (it is)','{W} fans tonight: insufferable. {W} fans tomorrow: still insufferable. consistency matters','{L} offense: 📉 {L} defense: 📉 {L} merch sales: 📈 somehow'],
+  pete_lose:['Had the {L} on the moneyline, a 4-leg parlay, and a separate small bet on my own happiness. All lost.','Parlay update: 5 of 6 legs hit. The 6th leg was the {L}. The {L} will be hearing from my lawyer (my cousin Dave).','Down another D$200. My wife asked how my week went. I said "educational."','I\'m not saying the {L} owe me money. I\'m saying it\'s strange they haven\'t offered.'],
+  pete_win:['{W} COVERED. I AM A GENIUS. I am also down D$4,000 on the year but tonight I am a genius.','Hit the {W}. Immediately put the winnings on {X} for next week. Generational wealth starts now.','Called the {W}. Calling my mom. Calling my landlord. Calling it a comeback.'],
+  pete_mkt:['Just loaded up on {X} at {c}¢. If this hits, dinner is on me. If it doesn\'t, dinner is on my credit card.','{X} at {c}¢ is the best value on the board. Source: I need it to be.','Sold my {X} shares at the bottom. Rebought at the top. Trading is easy.'],
+  mkt_move:['{X} {dir} {d} points this week to {p}% to win the title.','Big move: {X} now {p}% to win it all ({dir} {d}).','The market has spoken: {X} at {p}%, {dir} {d} this week.'],
+  mkt_mvp:['MVP market: {X} now the favorite at {p}%.','{X} {dir} {d} in the MVP market. Now {p}%.'],
+  refs:['The refs had money on the {W}. I have no evidence. I have a feeling, and a lot of free time.','Why did the {L} get exactly {ls} points?? {ls}. Think about it. (I have not thought about it.)','Every flag today went against the {L}. Every single one. I counted zero flags but that\'s what they want you to think.','Wake up. The {W} won. Who benefits? The {W}. Coincidence? Literally the scoreboard.'],
+  fred:['{P} put up {val} {stat} for me and I benched him for a guy on a bye. I am the problem.','My fantasy team is 1-{k}. My real team is also 1-{k}. I need a new hobby, ideally one without a scoreboard.','Started {P}. {P} did nothing. Benched {P} next week. {P} will score four touchdowns. This is the way of things.','Shoutout {P} for carrying my fantasy team and also my emotional state.'],
+  fan_win:['WE ARE SO BACK','called in sick to work tomorrow. sick of winning','I just hugged a stranger. we\'re engaged now','my therapist is going to hear about this, but in a good way','I\'m naming my next car after the left tackle','never doubted them once (doubted them every second)','{W} by {m} and I am taking tomorrow off. I\'m telling my boss it\'s spiritual.','I love this team. I love this city. I love the guy who sat next to me and spilled his nachos on me.','LETS GOOOO','I\'d run through a wall for this team. A small wall. Drywall.','Book the parade. Book two.','Tell my family I\'ll be late to everything forever. I\'m watching the replay.'],
+  fan_loss:['It\'s fine. Everything is fine. I\'m fine.','I\'ve been a fan for 31 years. I\'d like a refund for about 29 of them','turned the game off at halftime. turned it back on. that was a mistake','my kid asked why I\'m sad. I said "taxes." easier to explain','at least the hot dogs were warm (they were not)','I\'m switching teams. (I will not be switching teams.)','{ls} points. {ls}!!!','Fire the coordinator. Fire his coordinator. Coordinate a firing.','Taking a break from football. See you Sunday.','my dog watched that with me and left the room','I paid D$140 for that parking spot','We had a plan. The plan was bad.'],
+  fan_rival:['Ratio + {ws}–{ls} + you\'re the {L}','sending thoughts and prayers to {Lc}. mostly thoughts','the {L} are proof that money can\'t buy happiness or a pass rush','imagine being a {L} fan lol (I am one, help)','{L} fans quiet today for some reason','{L} fans when the game starts: 😤 {L} fans when the game ends: 🫥'],
+  pl_win:['W. 🙏','We keep going. 1-0 this week.','God is good. Blockers are better. Thank you big fellas 🫡','back to work tomorrow','{W} FAMILY 🔥🔥','They doubted. We didn\'t. (They were right to doubt. Not this week.)','film room at 6am. coffee at 5:55.'],
+  pl_loss:['.','On me. Back to work.','we gotta be better. I gotta be better.','🤐','Tough one. See y\'all next week.','Not the time for words. Time for film.'],
+  pl_big:['Told y\'all. {stat} 😤','{val} {stat}. Just doing my job.','the {Wc} air different 🌬️','dedicate that one to my high school coach who said I was "fine"','{val} {stat} and my mom still asked if I played today','my agent just texted me "👀" and nothing else','{val}. I\'m not done.','shoutout to whoever left the door open 🚪','they keep leaving me alone. I keep saying thank you.','{val} {stat}. back to the cold tub.'],
+  dfl:['The DFL has fined {P} D$5,000 for an excessive celebration that involved, quote, "a full interpretive dance."','Reminder: the DFL does not allow players to bring pets onto the field. This includes, but is not limited to, the parrot.','The DFL has reviewed the {L}–{W} game and confirms that yes, it was a football game.','The DFL announces that next week\'s games will be played. That is the announcement.','The DFL has fined {P} D$2,500 for wearing socks of "an unapproved level of yellow."'],
+  amb_skip:['New episode of the Skip Volume Pod is up. 3 hours. Mostly me disagreeing with a caller who agreed with me.','I don\'t do hot takes. I do correct takes at a high temperature.','People keep asking if I watch the games. I watch the highlights of the highlights.'],
+  amb_kev:['Finished my 214-tab spreadsheet. Tab 214 is just "why."','Expected Yards update: everything is going exactly as expected, except the games.','A thread on why passing yards are overrated (1/37)'],
+  amb_pete:['Placed a bet on whether I\'d place a bet today. Won. Lost it on the next bet.','My bookie sent me a "thinking of you" card.','Accountant says I need a "budget." I bet him I don\'t.'],
+  amb_brick:['Someone showed me a "tablet" on the sideline. In my day the tablet was a rock and we threw it at the quarterback.','Ran 4 miles this morning. Well. Walked. Well. Drove.'],
+  amb_gob:['every team is the {X} if you believe hard enough','punters are just quarterbacks who chose peace','nobody: absolutely nobody: offensive linemen after a 2-yard run: 🏃\u200d♂️🏃\u200d♂️🏃\u200d♂️','kickers have the same job as you except millions of people boo when they miss a spreadsheet','4th and 1 and we\'re punting? in this economy?','the best route in football is the one to the snack table'],
+  amb_refs:['The first down line is yellow. You know what else is yellow? Exactly. Exactly.','Why does every stadium have a roof except the ones that don\'t. Ask yourself.','The ball is not round. Why is the ball not round. Who decided this. Follow the money.','The coin toss is rigged. I\'ve lost 9 in a row (in my backyard, alone).'],
+  amb_fred:['Drafted a kicker in round 2. League chat has not let it go. Neither have I.','My lineup is set. My life is not. One out of two.','Waiver wire is a lifestyle. My lifestyle is the waiver wire.','Traded my best player for two kickers. Don\'t ask. I asked myself. No answer.'],
+  reply_gen:['this','not the {L} slander 😭','you cooked','print this','nobody tell the {L}','posting through it, I see','source: trust me','first','I knew it. I said nothing, but I knew it','real','👀','not him saying this','ratio','who asked (me, I asked)','correct','let him cook','delete this','he\'s right and I hate it','I was there 🙋','saving this for later','bro what','the tape doesn\'t lie','we been knew','facts','I need a lie down'],
+};
+// fill {slots}; unknown slots are left as they are
+function fx_(s,v){ return s.replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?v[k]:m); }
+
+// ======================= WRITING A WEEK =======================
+function fdWeek(S, label, games, w){
+  const R=fdRng(S,(w+1)*97+(S.playoffs?S.playoffs.round*13:0)), out=[];
+  const post=(a,text,o)=>{ const A=fdAcc(S,a), base=A.f; const vir=Math.pow(R(),2.2)*(o&&o.hot?3:1);
+    const p={id:'p'+(S.fdSeq=(S.fdSeq||0)+1), a, t:text, w:label, lk:Math.round(base*(0.0015+0.04*vir)+R()*40), rp:0, rr:[], ...(o||{})}; p.rp=Math.round(p.lk*(0.08+0.25*R())); out.push(p); return p; };
+  const reply=(p,a,text)=>{ const A=fdAcc(S,a); p.rr.push({a,t:text,lk:Math.round(A.f*0.002*R()+R()*30)}); };
+  const ovr=ab=>teamRatings(S.rosters[ab]).ovr, ws=[];
+  for (const g of games){ if (g.hs==null) continue; const hw=g.hs>g.as, W=hw?g.h:g.a, L=hw?g.a:g.h, sw=Math.max(g.hs,g.as), sl=Math.min(g.hs,g.as), m=sw-sl;
+    const v={W:fN(W),L:fN(L),WU:fN(W).toUpperCase(),LU:fN(L).toUpperCase(),Wc:fC(W),Lc:fC(L),ws:sw,ls:sl,m,k:R.int(3,9),day:['Tuesday','Wednesday','Thursday'][R.int(0,2)],pct:R.int(2,14),d:R.int(1,9),gW:W,gL:L, me:g.h===S.me||g.a===S.me};
+    v.kind= ovr(W)+4<=ovr(L) ? 'upset' : m>=21 ? 'blowout' : m<=3 ? 'close' : 'normal'; v.score=(v.kind==='upset'?3:v.kind==='blowout'?2:v.kind==='close'?2:0)+(v.me?10:0)+R(); ws.push(v); }
+  ws.sort((a,b)=>b.score-a.score);
+  // the network posts the headline games; pundits pile onto the interesting ones
+  for (const v of ws.slice(0,5)){ const key={upset:'net_upset',blowout:'net_blowout',close:'net_close'}[v.kind]||'net_final';
+    const p=post('net',fx_(R.pick(TX[key]),v),{tm:[v.gW,v.gL], hot:v.kind!=='normal'||v.me});
+    for (let j=0;j<R.int(1,3);j++){ const fanW='fan:'+v.gW+':'+R.int(0,2), fanL='fan:'+v.gL+':'+R.int(0,2);
+      const x=R(); if (x<0.38) reply(p,fanW,fx_(R.pick(TX.fan_win),v)); else if (x<0.72) reply(p,fanL,fx_(R.pick(TX.fan_loss),v)); else if (x<0.86) reply(p,fanW,fx_(R.pick(TX.fan_rival),v)); else reply(p,'fan:'+R.pick(TEAMS).ab+':0',fx_(R.pick(TX.reply_gen),v)); } }
+  for (const v of ws.filter(x=>x.kind!=='normal').slice(0,3)){
+    const who=R.pick(v.kind==='upset'?['skip','kev','refs','gob']:v.kind==='blowout'?['skip','kev','gob','brick']:['skip','refs','gob','brick']);
+    let p;
+    if (who==='skip') p=post('skip',fx_(R.pick(TX['skip_'+v.kind]),v),{hot:1,tm:[v.gW,v.gL]});
+    else if (who==='kev') p=post('kev',fx_(R.pick(TX['kev_'+(v.kind==='upset'?'upset':'blowout')]),v),{tm:[v.gW,v.gL]});
+    else if (who==='refs') p=post('refs',fx_(R.pick(TX.refs),v),{tm:[v.gW,v.gL]});
+    else if (who==='brick') p=post('brick',fx_(R.pick(TX.brick),v),{tm:[v.gW,v.gL]});
+    else { p=post('gob',fx_(R.pick(TX.gob),v),{hot:1,tm:[v.gW,v.gL]}); }
+    if (R.chance(0.6)) reply(p,'fan:'+v.gL+':'+R.int(0,2),R.pick(TX.reply_gen)); if (R.chance(0.4)) reply(p,R.pick(['skip','gob','pete','kev']),R.pick(TX.reply_gen)); }
+  // players post after their games
+  for (const v of ws.slice(0,6)) if (R.chance(0.55)){ const win=R.chance(0.6), ab=win?v.gW:v.gL, r=S.rosters[ab].by, p=R.pick([r.QB,r.RB,r.WR1,r.DE1,r.CB1,r.MIKE]);
+    const pp=post('pl:'+p.id, fx_(R.pick(win?TX.pl_win:TX.pl_loss),v),{tm:[ab]}); for (let j=0;j<R.int(1,2);j++) reply(pp,'fan:'+ab+':'+j,win?R.pick(['🐐🐐🐐','MY '+p.pos,'HIM','sign him forever','we love you '+p.last,p.last+' for president','name a street after him','the '+p.last+' jersey I bought: vindicated']):R.pick(['keep your head up '+p.last,'next week 💪','it\'s not your fault (it was a little your fault)','we ride with you','we still believe in you '+p.last+' (I need to)','delete the app for a week king'])); }
+  // betting
+  if (ws.length){ const v=R.pick(ws.slice(0,4)); post('pete', fx_(R.pick(R.chance(0.6)?TX.pete_lose:TX.pete_win),{...v,X:fN(R.pick(TEAMS).ab)})); }
+  return {out, ws, R, post, reply};
+}
+// stat-line stories: the week's best performers, measured against last week's snapshot
+function fdStats(S, ctx){ const {post, reply, R}=ctx, snap=S.fdSnap||{}, now={}, cand=[];
+  const keys=[['pyd','passing yards'],['ryd','rushing yards'],['recyd','receiving yards'],['sack','sacks'],['defint','picks'],['ptd','TD passes']];
+  for (const r of Object.values(S.rosters)) for (const p of r.list){ const o={}; for (const [k] of keys) if (p.st[k]) o[k]=p.st[k]; if (Object.keys(o).length) now[p.id]=o;
+    for (const [k,lab] of keys){ const d=(p.st[k]||0)-((snap[p.id]||{})[k]||0); if (d>0) cand.push({p,k,lab,d,tot:p.st[k]}); } }
+  S.fdSnap=now;
+  const big=k=>({pyd:300,ryd:120,recyd:120,sack:2,defint:2,ptd:3})[k];
+  const stars=cand.filter(c=>c.d>=big(c.k)).sort((a,b)=>b.d/big(b.k)-a.d/big(a.k)).slice(0,3);
+  for (const c of stars){ const v={P:fP(c.p),val:Math.round(c.d),stat:c.lab,Wc:fC(c.p.team)};
+    const pp=post('pl:'+c.p.id, fx_(R.pick(TX.pl_big),v),{tm:[c.p.team],hot:1}); reply(pp,'fan:'+c.p.team+':'+R.int(0,2),R.pick(['MVP MVP MVP','HIM.','that man is a problem','frame this']));
+    if (!ctx.fred && R.chance(0.5)){ ctx.fred=1; post('fred', fx_(R.pick(TX.fred),{...v,k:R.int(2,8)})); } }
+  const gp=ab=>Math.max(1,recordOf(S,ab).gp), L=leaders(S);
+  for (const [k,lab,arr] of [['pyd','passing yards',L.pyd],['ryd','rushing yards',L.ryd],['sack','sacks',L.sack]]) if (arr[0] && R.chance(0.45)){ const p=arr[0], g=gp(p.team);
+    post('kev', fx_(R.pick(TX.kev_leader),{P:fP(p),val:fmtN(p.st[k]),stat:lab,gp:g,proj:fmtN(p.st[k]/g*17),n:R.int(3,11)})); break; }
+  if (stars[0] && R.chance(0.35)) post('dana', fx_(R.pick(TX.dana_rumor),{P:fP(stars[0].p),T:fN(stars[0].p.team)})); }
+// the receipts: Skip makes a lock, and next week somebody checks it
+function fdLocks(S, ctx, games){ const {post, reply, R}=ctx, L=S.fdLock;
+  if (L){ const g=games.find(g=>(g.h===L.x||g.a===L.x)&&(g.h===L.y||g.a===L.y)&&g.hs!=null);
+    if (g){ const xw=(g.h===L.x?g.hs>g.as:g.as>g.hs), v={X:fN(L.x),Y:fN(L.y),Yc:fC(L.y),k:7};
+      if (!xw){ const q=post('rcpt', fx_(R.pick(TX.rcpt_wrong),v),{q:L.pid, hot:1}); reply(q,'skip',fx_(R.pick(TX.skip_wrong),v)); reply(q,'fan:'+L.y+':0','🤣🤣🤣'); reply(q,'gob','he\'s gonna say he was hacked'); }
+      else post('skip', fx_(R.pick(TX.skip_right),v),{q:L.pid}); }
+    S.fdLock=null; }
+  // next week's lock
+  let nw=null; if (S.phase==='reg' && S.weeks[S.week]) nw=S.weeks[S.week]; else if (S.phase==='post' && S.playoffs) nw=S.playoffs.rounds[S.playoffs.round];
+  if (nw && nw.length){ const g=R.pick(nw.filter(g=>g.hs==null)); if (g){ const x=R.chance(0.5)?g.h:g.a, y=x===g.h?g.a:g.h, v={X:fN(x),Y:fN(y)};
+      const p=post('skip', fx_(R.pick(TX.skip_lock),v),{hot:1,tm:[x,y]}); reply(p,'fan:'+y+':1','screenshotting this'); reply(p,'rcpt','👀 noted'); S.fdLock={x,y,pid:p.id}; } } }
+function fdMarkets(S, ctx){ const {post, reply, R}=ctx; if (!S.mkt) return;
+  for (const [k,key] of [['champ','mkt_move'],['mvp','mkt_mvp']]){ const M=S.mkt[k]; if (!M||M.res||M.hist.length<2) continue; const a=M.hist[M.hist.length-2].p, b=M.hist[M.hist.length-1].p;
+    let best=null, bd=0; for (const id in b){ const d=(b[id]-(a[id]||0))/10; if (Math.abs(d)>Math.abs(bd)){ bd=d; best=id; } }
+    if (best && Math.abs(bd)>=4){ const nm=mkName(S,k,best), v={X:nm,dir:bd>0?'up':'down',d:Math.abs(Math.round(bd)),p:Math.round(b[best]/10),c:Math.round(b[best]/10)};
+      const p=post('mkt', fx_(R.pick(TX[key]),v),{mk:k}); if (R.chance(0.6)) reply(p,'pete',fx_(R.pick(TX.pete_mkt),v)); } }
+  // the crowd notices your book
+  const W=S.wallet; if (W && W.log[0] && W.log[0].w===mkLabel(S) && W.log[0].t==='buy' && W.log[0].v>=100){ const e=W.log[0];
+    post('mkt','Whale alert: someone just bought D$'+Math.round(e.v)+' of '+(e.side==='y'?'YES':'NO')+' on '+mkName(S,e.m,e.id)+' ('+MK_LIST.find(x=>x[0]===e.m)[1]+').',{hot:1}); } }
+function fdStreaks(S, ctx){ const {post, R}=ctx; let n=0;
+  for (const t of TEAMS){ const r=recordOf(S,t.ab), m=/^([WL])(\d+)$/.exec(r.strk||''); if (!m || +m[2]<4 || n>=2) continue; if (!R.chance(0.5)) continue; n++;
+    const win=m[1]==='W', v={T:t.name,k:m[2],P:fP(S.rosters[t.ab].by.QB)};
+    if (win) post('dana', fx_(TX.dana_streak[1],v),{tm:[t.ab]}); else { post('dana', fx_(TX.dana_streak[0],v),{tm:[t.ab]}); post('fan:'+t.ab+':'+R.int(0,2), R.pick(['Week '+(S.week)+'. Still believe. Not sure in what.','At this point losing is just part of my personality','Tanking is a strategy (they are not tanking)','I\'ve started watching the games with my eyes closed. Results unchanged.']),{tm:[t.ab]}); } } }
+function fdAmbient(S, ctx){ const {post, R}=ctx; for (let i=0;i<R.int(1,3);i++){ const k=R.pick(['skip','kev','pete','brick','gob','refs','fred']);
+    post(k, fx_(R.pick(TX['amb_'+k]),{X:fN(R.pick(TEAMS).ab)})); }
+  if (R.chance(0.35)){ const t=R.pick(TEAMS), p=R.pick(S.rosters[t.ab].list); post('dfl', fx_(R.pick(TX.dfl),{P:fP(p),W:fN(t.ab),L:fN(R.pick(TEAMS).ab)})); } }
+// your games: the freeze-frames you made, turned into posts
+const HL_TXT={
+  td:['{P} TO THE HOUSE. {ab} {us}, {th} {them}.','TOUCHDOWN {ab}. {P} would like a word with the end zone.','{P} with the score. The {T} sideline has lost its mind.'],
+  long:['{P} for {y} yards. The defense is still looking for its contact lenses.','{y} yards on one play. {P} took the scenic route.','Someone tell the {O} secondary the play started. {P}, {y} yards.'],
+  int:['PICKED. {D} reads it the whole way.','{D} jumped that route like it was the last bus home.','Intercepted. {Q} would like that one back. So would his mom.'],
+  sack:['{D} gets home. {Q} sees a lot of turf.','Sack. {D} was in the backfield before the snap count finished.','{Q} goes down. {D} stands over him like a landlord.'],
+  ankles:['ANKLES. {P} just ended a man\'s career. The man is fine. His ankles are not.','{P} with the juke. Somebody call the tackler an Uber.','{P} made him miss so bad he\'s still tackling the air.'],
+  fg:['{K} from {y}. It\'s good. Kickers are people too.','Money. {K} drills it from {y}.'],
+  fgmiss:['{K} from {y}... no good. The uprights remain undefeated.','Wide. {K} will be taking questions never.'],
+};
+function fdHighlights(S, ctx, hl){ const {post, reply, R}=ctx; if (!hl||!hl.length) return;
+  const me=S.me, pick=hl.slice().sort((a,b)=>b.score-a.score).slice(0,4);
+  for (const h of pick){ const v={P:h.P||'',D:h.D||'',Q:h.Q||'',K:h.K||'',y:h.y,ab:fT(me).ab,us:h.us,them:h.them,th:h.oppAb,T:fN(me),O:fN(h.oppAb)};
+    const by=h.kind==='int'||h.kind==='sack' ? (h.bad?'gob':'net') : R.pick(['net','gob','net']);
+    const cap = by==='gob' ? R.pick(TX.gob_cap).map(s=>fx_(s,{WU:fN(me).toUpperCase(),LU:fN(h.oppAb).toUpperCase()})) : null;
+    const p=post(by, fx_(R.pick(HL_TXT[h.kind]),v),{img:h.img, cap, hot:1, tm:[me,h.oppAb]});
+    reply(p,'fan:'+me+':'+R.int(0,2), h.bad?R.pick(['why are we like this','I can\'t watch','delete the replay']):R.pick(['PLAY OF THE YEAR','I\'ve watched this 40 times','put it in a museum','my neighbors heard me']));
+    reply(p,'fan:'+h.oppAb+':'+R.int(0,2), h.bad?R.pick(['LMAOOO','thank you '+fN(me),'we take those']):R.pick(['holding','he stepped out (he did not step out)','our defense is on vacation apparently']));
+    if (h.who && R.chance(0.5)) reply(p,'pl:'+h.who, h.bad?'🤐':R.pick(['🔥','God is good','Thank you big fellas up front','just reading the D 📖'])); } }
+// a week of posts, newest first
+function fdGen(S, games, w){ try{
+  const ctx=fdWeek(S, mkLabel(S), games, w), hl=S.feedHL; S.feedHL=null;
+  fdHighlights(S, ctx, hl); fdStats(S, ctx); fdLocks(S, ctx, games); fdMarkets(S, ctx); fdStreaks(S, ctx); fdAmbient(S, ctx);
+  // shuffle within the week a little, so it reads like a timeline instead of a report
+  const out=ctx.out;
+  for (const p of out){ const seenT=new Set(), seenA=new Set(); p.rr=p.rr.filter(r=>{ if (seenT.has(r.t) || (seenA.has(r.a) && !String(r.a).startsWith('pl:'))) return false; seenT.add(r.t); seenA.add(r.a); return true; }); }   // one reply per account, no echoes
+  for (let i=out.length-1;i>0;i--){ const j=Math.floor(ctx.R()*(i+1)); if (Math.abs(i-j)<4) [out[i],out[j]]=[out[j],out[i]]; }
+  { const all=[...out.reverse(), ...(S.feed||[])], keep=all.slice(0,FD_MAX), clips=all.slice(FD_MAX).filter(p=>p.img).slice(0,FD_IMG_MAX); S.feed=[...keep,...clips]; }   // your clips outlive the scroll S.feedNew=(S.feedNew||0)+out.length;
+  fdImgGC(S);
+}catch(e){ console.error('feed',e); } }
+function fdPreseason(S){ const R=fdRng(S,1), out=[], add=(a,t,o)=>out.push({id:'p'+(S.fdSeq=(S.fdSeq||0)+1),a,t,w:'Pre',lk:Math.round(fdAcc(S,a).f*0.01*R()+50),rp:Math.round(200*R()),rr:[],...(o||{})});
+  const best=TEAMS.slice().sort((a,b)=>teamRatings(S.rosters[b.ab]).ovr-teamRatings(S.rosters[a.ab]).ovr), me=S.me;
+  add('dfl','The '+S.year+' DFL season kicks off this week. 32 teams. 17 games. One trophy. Zero excuses (some excuses).');
+  add('skip','My '+S.year+' title pick: the '+best[0].name+'. My backup title pick: also the '+best[0].name+'. My dark horse: the '+best[1].name+'. I have no other notes.',{hot:1});
+  add('kev','Preseason model has the '+best[0].name+' at the top and the '+best[31].name+' at the bottom. The '+best[31].name+' have asked me to "re-run it."');
+  add('dana','Sources: the '+fN(me)+' believe this is "their year." Sources say they have said this before.',{tm:[me]});
+  add('fan:'+me+':0','new season new me. same team. same me actually. LET\'S GO '+fN(me).toUpperCase(),{tm:[me]});
+  add('pete','Put D$50 on the '+best[30].name+' to win it all at 300-to-1. Already picked out the boat.');
+  add('gob','every fan base right now: "this is our year"\nthe '+best[31].name+':');
+  S.feed=out.reverse(); }
+// ---- freeze-frames from your games: a small JPEG of the field at the big moment, kept per save slot ----
+const FD_IMGKEY=()=>'dime.fimg.'+((SEASON&&SEASON.slot)||0);
+function fdImgs(){ try{ return JSON.parse(localStorage.getItem(FD_IMGKEY())||'{}'); }catch(e){ return {}; } }
+function fdImgSave(o){ try{ localStorage.setItem(FD_IMGKEY(), JSON.stringify(o)); }catch(e){ const k=Object.keys(o); if (k.length>2){ delete o[k[0]]; delete o[k[1]]; fdImgSave(o); } } }
+function fdImgGC(S){ const o=fdImgs(), used=new Set((S.feed||[]).map(p=>p.img).filter(Boolean)); let ch=false;
+  for (const k of Object.keys(o)) if (!used.has(k) && !(S.feedHL||[]).some(h=>h.img===k)){ delete o[k]; ch=true; }
+  const ks=Object.keys(o); while (ks.length>FD_IMG_MAX){ delete o[ks.shift()]; ch=true; } if (ch) fdImgSave(o); }
+function fdGrab(id){ try{ const W=320, H=Math.round(W*cv.height/cv.width), c=document.createElement('canvas'); c.width=W; c.height=H; c.getContext('2d').drawImage(cv,0,0,W,H);
+    const o=fdImgs(); o[id]=c.toDataURL('image/jpeg',0.62); fdImgSave(o); }catch(e){} }
+// watch your plays: a touchdown, a long gain, a pick, a sack, broken ankles, a kick
+{ const _st=seasonTally; seasonTally=function(G_,P_,r){ const out=_st.apply(this,arguments);
+  try{ if (!MATCH.season || !MATCH.game || G_.twoPt) return out;
+    const gain = r.type==='td' ? 100-G_.los : Number.isFinite(r.spot) ? Math.round(r.spot-G_.los) : 0;
+    const nm=o=>o&&o.who&&o.who.short?o.who.short:o&&o.who&&o.who.ref?o.who.ref.short:null, idOf=o=>o&&o.who&&o.who.ref?o.who.ref.id:o&&o.who&&o.who.id||null;
+    const car=P_.carrier, qb=P_.qb, d=P_.picker||P_.tackler; let h=null;
+    if (r.type==='td') h={kind:'td', P:nm(car)||nm(qb), who:idOf(car), score:5+gain/20};
+    else if (r.type==='int') h={kind:'int', D:nm(d)||'The defense', Q:nm(qb)||'The QB', bad:1, score:4};
+    else if (r.type==='sack') h={kind:'sack', D:nm(d)||'The rush', Q:nm(qb)||'The QB', bad:1, score:2.5};
+    else if (r.type==='fg') h={kind:r.good?'fg':'fgmiss', K:'The kicker', y:fgDist(G_), bad:!r.good, score:r.good?1.5:3};
+    else if (gain>=25) h={kind:'long', P:nm(car), who:idOf(car), y:gain, O:'', score:3+gain/25};
+    else if ((P_.ankles||0)>0 && gain>=8) h={kind:'ankles', P:nm(car), who:idOf(car), score:3.5};
+    if (h && (h.P!==null || h.kind!=='td')){ const S=SEASON, M=MATCH.game; h.y=h.y||gain; h.oppAb=M.g.h===S.me?M.g.a:M.g.h; h.us=G_.score+(r.type==='td'?6:r.type==='fg'&&r.good?3:0); h.them=G_.opp;
+      h.img='i'+Date.now().toString(36); (G_.hl=G_.hl||[]).push(h); if (G_.hl.length>10){ G_.hl.sort((a,b)=>b.score-a.score); G_.hl.length=10; }
+      requestAnimationFrame(()=>fdGrab(h.img)); } }catch(e){}
+  return out; }; }
+// hand the game's highlights to the season just before it's settled, then write the week
+{ const _sf=seasonFinal; seasonFinal=function(){ try{ if (SEASON && G.hl) SEASON.feedHL=G.hl.map(h=>({...h})); }catch(e){} return _sf.apply(this,arguments); };
+  const _adv=advance; advance=function(S){ const w=S?S.week:0, ph=S&&S.phase; const r=_adv.apply(this,arguments); try{ if (S && r && ph==='reg'){ fdEnsure(S); fdGen(S,S.weeks[w],w); } }catch(e){ console.error(e); } return r; };
+  const _ap=advancePlayoffs; advancePlayoffs=function(S){ const rd=S&&S.playoffs?S.playoffs.round:0, games=S&&S.playoffs?(S.playoffs.rounds[rd]||[]):[]; const r=_ap.apply(this,arguments);
+    try{ if (S && r){ fdEnsure(S); fdGen(S,games,100+rd); if (S.champion){ const c=S.champion, R=fdRng(S,999); S.feed.unshift({id:'p'+(S.fdSeq=(S.fdSeq||0)+1),a:'dfl',t:'Congratulations to the '+S.year+' DFL champion '+teamShort(fT(c))+'. 🏆',w:'Final',lk:412000,rp:88000,rr:[{a:'fan:'+c+':0',t:'CHAMPIONS. I\'M CRYING IN A CHILI\'S',lk:9100},{a:'skip',t:'I had them all along. Check my posts. Don\'t check my posts.',lk:22000},{a:'rcpt',t:'He did not have them all along.',lk:61000}]}); } } }catch(e){ console.error(e); } return r; };
+  const _ns=newSeason; newSeason=function(){ const S=_ns.apply(this,arguments); try{ fdPreseason(S); }catch(e){ console.error(e); } return S; }; }
+function fdEnsure(S){ if (S && S.feed==null){ S.feed=[]; fdPreseason(S); S.feed.unshift({id:'p'+(S.fdSeq=(S.fdSeq||0)+1),a:'dfl',t:'The DFL is now on social media. We have been told this is a mistake.',w:mkLabel(S),lk:120000,rp:30000,rr:[{a:'gob',t:'it is',lk:40000}]}); } }
+
+// ======================= THE FEED TAB =======================
+function fdAvatar(A,sz){ return '<span class="fdAv" style="width:'+sz+'px;height:'+sz+'px;background:'+A.c+';font-size:'+Math.round(sz*0.36)+'px">'+esc(A.i||'?')+'</span>'; }
+const FD_VER='<svg width="12" height="12" viewBox="0 0 12 12" style="vertical-align:-1px;margin-left:2px"><circle cx="6" cy="6" r="6" fill="#4aa8ff"/><path d="M3.3 6.2 5.2 8l3.5-4" fill="none" stroke="#fff" stroke-width="1.6"/></svg>';
+function fdPostHTML(S,p,imgs,top){ const A=fdAcc(S,p.a), liked=S.fdLiked&&S.fdLiked[p.id];
+  const q = p.q ? (S.feed||[]).find(x=>x.id===p.q) : null;
+  const img = p.img && imgs[p.img] ? '<div class="fdImg"><img src="'+imgs[p.img]+'" alt="">'+(p.cap?'<b class="t">'+esc(p.cap[0])+'</b><b class="b">'+esc(p.cap[1])+'</b>':'')+'</div>' : '';
+  const qh = q ? (()=>{ const QA=fdAcc(S,q.a); return '<div class="fdQ"><span class="fdName">'+esc(QA.n)+(QA.v?FD_VER:'')+'</span> <span class="mut">@'+esc(QA.h)+' · '+q.w+'</span><div>'+esc(q.t)+'</div></div>'; })() : '';
+  const rr=(p.rr||[]).slice(0,SZ.fdOpen===p.id?9:2).map(r=>{ const RA=fdAcc(S,r.a); return '<div class="fdR">'+fdAvatar(RA,22)+'<div style="min-width:0;flex:1"><span class="fdName">'+esc(RA.n)+(RA.v?FD_VER:'')+'</span> <span class="mut">@'+esc(RA.h)+'</span><div>'+esc(r.t)+'</div></div><span class="mut" style="font-size:10px">♥ '+fdNum(r.lk)+'</span></div>'; }).join('');
+  const more = (p.rr||[]).length>2 && SZ.fdOpen!==p.id ? '<button class="fdMore" data-a="fdOpen" data-v="'+p.id+'">Show '+((p.rr.length-2))+' more repl'+(p.rr.length-2===1?'y':'ies')+'</button>' : '';
+  return '<div class="fdPost">'+fdAvatar(A,34)+'<div style="min-width:0;flex:1"><div class="fdHead"><span class="fdName">'+esc(A.n)+(A.v?FD_VER:'')+'</span> <span class="mut">@'+esc(A.h)+' · '+(top&&p.w===mkLabel(S)?(1+(p.id.length*7+p.lk)%11)+'h':p.w)+'</span></div>'
+    +'<div class="fdText">'+esc(p.t).replace(/\n/g,'<br>').replace(/(#\w+)/g,'<b style="color:#5fd3ff">$1</b>')+'</div>'+img+qh
+    +'<div class="fdAct"><span>💬 '+fdNum((p.rr||[]).length+Math.round(p.rp*0.3))+'</span><span>🔁 '+fdNum(p.rp)+'</span><button class="'+(liked?'on':'')+'" data-a="fdLike" data-v="'+p.id+'">'+(liked?'♥':'♡')+' '+fdNum(p.lk+(liked?1:0))+'</button></div>'
+    +(rr?'<div class="fdRs">'+rr+more+'</div>':'')+'</div></div>'; }
+function feedTab(){ const S=S_(); fdEnsure(S); S.feedNew=0; const imgs=fdImgs(), F=S.feed||[], f=SZ.fdF||'all';
+  const me=S.me, list=F.filter(p=> f==='all' ? true : f==='me' ? (p.tm||[]).includes(me) || String(p.a).includes(':'+me+':') || (String(p.a).startsWith('pl:'+me+':')) : f==='clips' ? !!p.img : true).slice(0,SZ.fdN||40);
+  // trending: names and teams that came up most this week
+  const cnt={}, cur=F.filter(p=>p.w===(F[0]&&F[0].w)); for (const p of cur) for (const t of (p.tm||[])) cnt[t]=(cnt[t]||0)+1+(p.hot?1:0);
+  const trend=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([ab,n],i)=>'<div class="fdTr"><span class="mut" style="font-size:10px">'+(i+1)+' · Trending in DFL</span><b>'+esc(fTag(ab))+'</b><span class="mut" style="font-size:10px">'+fdNum(n*1830+((ab.charCodeAt(0)*97)%900))+' posts</span></div>').join('');
+  const follow=['skip','kev','dana','gob','pete','rcpt'].map(k=>{ const A=FD_ACC[k]; return '<div class="fdFo">'+fdAvatar(A,24)+'<span style="min-width:0;flex:1;display:flex;flex-direction:column"><span class="fdName" style="font-size:11px">'+esc(A.n)+(A.v?FD_VER:'')+'</span><span class="mut" style="font-size:10px">'+fdNum(A.f)+' followers</span></span></div>'; }).join('');
+  const tabs=[['all','For you'],['me',fN(me)],['clips','Clips']].map(([k,n])=>'<button class="seg jb'+(f===k?' zon':'')+'" data-a="fdF" data-v="'+k+'">'+esc(n)+'</button>').join('');
+  return '<div class="body" style="flex-direction:column;gap:8px">'
+    +'<div class="zrow" style="gap:4px">'+shineT('Feed',18,'margin-right:6px')+tabs+'</div>'
+    +'<div style="display:flex;gap:10px;flex:none;align-items:flex-start"><div class="zcard fdCol" style="flex:1;min-width:0;gap:0;padding:4px 10px">'
+    +(list.length?list.map((p,i)=>fdPostHTML(S,p,imgs,i<12)).join(''):'<div class="mut" style="padding:20px 0;text-align:center;font-size:12px">'+(f==='clips'?'Play a game and your big moments show up here.':'Nothing here yet. Play or sim a week.')+'</div>')
+    +(F.length>(SZ.fdN||40)&&f==='all'?'<button class="jb dark" data-a="fdMoreP" style="min-height:32px;margin:8px 0;font-size:12px;font-weight:700;box-shadow:none">Load older posts</button>':'')
+    +'</div><div style="width:210px;flex:none;display:flex;flex-direction:column;gap:8px;position:sticky;top:0"><div class="zcard" style="gap:6px"><div class="lbl">TRENDING</div>'+(trend||'<span class="mut" style="font-size:11px">Quiet week.</span>')+'</div>'
+    +'<div class="zcard" style="gap:6px"><div class="lbl">WHO TO FOLLOW</div>'+follow+'</div></div></div></div>'; }
+Object.assign(ACT,{
+  fdF:v=>{ SZ.fdF=v; SZ.fdN=40; szRender(); },
+  fdOpen:v=>{ SZ.fdOpen=v; szRender(); },
+  fdMoreP:()=>{ SZ.fdN=(SZ.fdN||40)+40; szRender(); },
+  fdLike:v=>{ const S=S_(); S.fdLiked=S.fdLiked||{}; if (S.fdLiked[v]) delete S.fdLiked[v]; else S.fdLiked[v]=1; autosave(); szRender(); }
+});
 // ---- simming skips your games: always ask first ----
 { const A={...ACT}, cnt=(S,to)=>{ let n=0; for (let w=S.week; w<Math.min(to,S.weeks.length); w++) if (myGame(S,w)) n++; return n; };
   const ask=(title,sub,go,lbl)=>{ SZ.modal={html:'<div class="lbl">ARE YOU SURE?</div><div class="bung" style="font-size:22px;color:#ffd84a">'+title+'</div><div class="zlt" style="font-size:13px">'+sub+'</div>',
@@ -5741,7 +6027,7 @@ $('helpBtn').onclick=()=>{ $('help').style.display='flex'; };
 
 </script>
 <script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');</script>
-<script>(function(){ var B='1797880893', pend=false;
+<script>(function(){ var B='1797882986', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';
