@@ -348,9 +348,18 @@
   #tut .tgest{position:absolute;inset:0}
   #tut .tgest i{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.28);border:3px solid rgba(255,255,255,.85);box-shadow:0 0 18px rgba(255,255,255,.5)}
   #tut .g-sling i{left:72%;top:52%;animation:gSling 1.6s ease-in-out infinite}
+  #tut.m-drill .tcard{top:4px;width:min(560px,60vw);padding:6px 12px 7px;font-size:12.5px;line-height:1.3}
+  #tut.m-drill .ttl{font-size:14px} #tut.m-drill .tdots{display:none}
+  #tut .tprog{display:flex;align-items:center;gap:5px;margin-top:5px;font:700 12px 'Rubik',sans-serif;color:#ffe680}
+  #tut .tprog i{width:11px;height:11px;border-radius:50%;border:2px solid #ffd84a;box-sizing:border-box} #tut .tprog i.on{background:#5ee08a;border-color:#5ee08a}
+  #tut .tprog span{margin-left:4px}
+  #tut .g-pad:before{content:'';position:absolute;left:87%;top:77%;width:92px;height:92px;margin:-46px 0 0 -46px;border:3px dashed rgba(255,216,74,.85);border-radius:50%;background:rgba(255,216,74,.08)}
+  #tut .g-pad:after{content:'thumb here';position:absolute;left:87%;top:77%;transform:translate(-50%,52px);font:700 11px 'Rubik',sans-serif;color:#ffd84a;text-shadow:0 1px 2px #000}
+  #tut .g-pad i{left:87%;top:77%;animation:gPad 2s ease-in-out infinite}
+  @keyframes gPad{0%,12%{transform:translate(0,0);opacity:0}22%{opacity:1;transform:translate(0,0)}70%{transform:translate(-64px,-8px);opacity:1}86%,100%{transform:translate(-64px,-8px);opacity:0}}
   @keyframes gSling{0%{transform:none;opacity:0}15%{opacity:1;transform:scale(.85)}60%{transform:translate(-90px,70px) scale(.85);opacity:1}70%{transform:translate(-90px,70px) scale(1.25);opacity:0}100%{opacity:0}}
   #tut .g-lob i{left:72%;top:52%;animation:gSling 3s ease-in-out infinite}
-  #tut .g-flick i{left:78%;top:55%;animation:gFlick .9s ease-in-out infinite}
+  #tut .g-flick i{left:86%;top:70%;animation:gFlick .9s ease-in-out infinite}
   @keyframes gFlick{0%,100%{transform:translateY(0);opacity:.2}30%{transform:translateY(-60px);opacity:1}60%{transform:translateY(0);opacity:.6}}
   #tut .g-stick i,#tut .g-steer i{left:22%;top:62%;animation:gStick 1.8s ease-in-out infinite}
   @keyframes gStick{0%,100%{transform:translate(0,0)}25%{transform:translate(-60px,0)}50%{transform:translate(0,-40px)}75%{transform:translate(60px,0)}}
@@ -4135,7 +4144,7 @@ function render_(){
   if (fgv){ drawKickView(); cx.restore(); V3=keep3; drawJuiceOverlay(); bugTick(); return; }
   if (V3){ cx.save(); cx.setTransform(1,0,0,1,0,0); cx.clearRect(0,0,cv.width,cv.height); cx.restore(); render3D(); } else drawField();
   if (P.kick){} else if (P.phase==='presnap' && !P.wd) drawRoutes(0.9); else if (P.phase==='live') drawRoutes(0.2);
-  pocketRing(); drawDebug();
+  pocketRing(); drawDebug(); if (typeof TUT!=='undefined' && TUT && typeof tutDraw==='function') tutDraw();
   // painter's order: far sideline first
   const list=[];
   for (const o of P.ol){ if (!o.walk && P.phase!=='dead'){ o.vx=0; o.vy=0; } list.push({p:o,t:'O'}); }
@@ -5191,24 +5200,32 @@ var TUT=null;
 function TUT_DONE(){ try{ return localStorage.getItem('dime.tutDone')==='1'; }catch(e){ return false; } }
 const isPass=k=>!!(PLAYS[k] && !PLAYS[k].run && !PLAYS[k].kneel);
 const TUT_STEPS=[
-  { id:'hi', title:'Welcome to Dime', text:'You run the offense: call the play, snap it, throw it, run it. This practice takes about three minutes.', btn:"Let's go",
+  { id:'hi', title:'Welcome to Dime', text:'First the basics on an empty field: <b>move</b>, <b>throw</b> and <b>juke</b>, at your own pace. Each drill moves on once you have done it. Then you run real plays against a defense.', btn:"Let's go",
     setup:{los:30,down:1,fd:40, book:false} },
+  { id:'move', title:'Move', drill:'move', need:3, play:'slants', gesture:'steer',
+    text:'Field to yourself. Slide your <b>left thumb</b> anywhere on the left side: that is your joystick. Push further to run faster. Touch the <b style="color:#ffa94d">cones</b>.',
+    sub:n=>'Cones: '+n+' of 3' },
+  { id:'still', title:'Throw to an open man', drill:'still', need:2, play:'slants', gesture:'pad',
+    text:'Rest your <b>right thumb</b> in the circle, bottom right. <b>Pull it left</b> like a slingshot and watch the <b>ring on the field</b>: it shows where the ball lands. Ring on your receiver, let go. Small pulls go far, so your thumb never covers the field.',
+    sub:n=>'Completions: '+n+' of 2' },
+  { id:'lead', title:'Lead the receiver', drill:'lead', need:2, play:'slants', gesture:'pad', slow:0.75,
+    text:'Now he runs across. The ball takes time to get there, so put the ring <b>in front of him</b>: where he is going, not where he is.',
+    sub:n=>'Completions: '+n+' of 2' },
+  { id:'juke', title:'Make a man miss', drill:'juke', need:2, play:'slants', gesture:'flick',
+    text:'One defender. Run at him with your <b>left thumb</b>. When his ring turns <b style="color:#ffd84a">gold</b>, <b>flick your right thumb</b> up or down to juke. Then cross the gold line.',
+    sub:n=>'Beat him: '+n+' of 2' },
+  { id:'basics', title:'Basics done', text:'You can move, throw and juke. Now the real thing: an 11-man defense, a pass rush, and you call the play.', btn:'Next' },
   { id:'call', title:'Call a play', text:'Every down starts in the playbook at the bottom. Pick a formation, then a play. Try <b>Gun Doubles</b> then <b>Slants</b>.',
     setup:{los:30,down:1,fd:40, book:true}, glow:()=>G.pbStep==='form'?cardByText('Gun Doubles'):cardByText('Slants'),
     done:()=>P.phase==='presnap' && !G.pbOpen && isPass(G.sel),
     nudge:()=>(!G.pbOpen && !isPass(G.sel)) ? 'That one is a run. For this drill pick a pass play, like <b>Slants</b>.' : null },
   { id:'snap', title:'Snap the ball', text:'Look at the defense, then tap <b>SNAP</b>. There is no play clock in practice.', glow:()=>$('snap'),
     done:()=>P.phase!=='presnap' },
-  { id:'throw', title:'Throw it', slow:0.35, gesture:'sling', keepPlay:true,
-    text:'Put your <b>right thumb</b> anywhere on the right half and <b>pull back</b> like a slingshot. The ring shows where it lands. Lead an open receiver and let go.',
+  { id:'throw', title:'Throw it', slow:0.35, gesture:'pad', keepPlay:true,
+    text:'Same throw as the drills: thumb in the bottom-right circle, <b>pull back</b>, watch the ring, lead an open receiver and let go. Now there are defenders, so find the man with space.',
     phase:{ run:'Caught! Now steer with your <b>left thumb</b> and get upfield.', air:'In the air...' },
     done:()=>P.phase==='dead', judge:r=>r.caught ? ['Completion. That is the whole passing game: pull, aim, release.',true] : r.tries>=3 ? ['Close enough. You will get plenty of reps in a game. Moving on.',true] : r.sack ? ['Sacked. Get the ball out a little sooner. Again.',false] : ['Incomplete. Lead him a bit more. Run it back.',false] },
-  { id:'yac', title:'Make a man miss', gesture:'flick', play:'slants', slow:0.6,
-    text:'Same play. After the catch, steer with your <b>left thumb</b>. When a defender is 1 to 4 yards away, <b>flick your right thumb</b> up or down to juke.',
-    phase:{ live:'Throw it first: pull back on the right side and release.', run:'Defender coming: <b>flick right thumb</b> up or down now!' },
-    needSnap:true, done:()=>P.phase==='dead',
-    judge:r=>r.juked ? ['Nice juke. Time it as he commits and he grabs air.',true] : r.caught ? ['Caught it. Next time try the juke when he closes in.',r.tries>=2] : ['No catch that time. Run it again.',false] },
-  { id:'lob', title:'Bullet or lob', play:'verts', gesture:'lob',
+  { id:'lob', title:'Bullet or lob', play:'verts', gesture:'pad',
     text:'How <b>fast</b> you pull sets the arc. A quick flick fires a flat <b style="color:#6fe7ff">bullet</b>. A slow, smooth pull floats a <b style="color:#ffa94d">lob</b> over the coverage. This is Four Verticals: drop a <b>slow</b> lob deep.',
     needSnap:true, done:()=>P.phase==='dead',
     judge:r=>r.lob ? [r.caught?'Dropped in the bucket. Lobs beat corners but give safeties time to close.':'Good lob. Deep balls are coin flips, that is fine.',true] : ['That one was a bullet. Pull back slower for a lob.',r.tries>=2] },
@@ -5232,6 +5249,70 @@ const TUT_STEPS=[
     btn:'Play a game', btn2:'Home' },
 ];
 function cardByText(t){ return [...document.querySelectorAll('#cards button')].find(b=>(b.textContent||'').toLowerCase().includes(t.toLowerCase())); }
+
+
+// ---- drills: an emptied field with only what the lesson needs (no line, no rush, no defense or one defender) ----
+const DRILL_TXT={
+  move:{ dead:'Out of bounds. Stay between the white lines. Again.' },
+  still:{ hit:'Caught!', inc:'Missed him. Watch the ring, not your thumb, and let go when it sits on him.', ran:'Throw it, do not run with it. Pull back with your right thumb.' },
+  lead:{ hit:'Right in stride!', inc:'Behind him. Lead him more: aim where he will be.', ran:'Throw it, do not run with it.' },
+  juke:{ hit:'Ankles! You beat him.', tackled:'Got you. Wait until his ring turns gold, then flick.', early:'Too early: flick only when the ring is gold.', out:'Out of bounds. Get past him, not around the sideline.' } };
+function drillSetup(s){
+  tutField({los:25,down:1,fd:35});
+  const k=s.drill, D=P.drill={kind:k, st:'go'}; const M=CFG.mid;
+  for (const o of P.ol) o.link=null;
+  snap(P); $('calls').style.display='none';
+  if (k==='move' || k==='juke'){
+    const rb=P.recs.find(r=>r.role==='RB')||P.recs[0], keep=k==='juke' ? (P.def.find(d=>d.role==='LB')||P.def[0]) : null;
+    P.recs=[rb]; P.ol=[]; P.def=keep?[keep]:[];
+    P.qb.hasBall=false; P.qb.x=M-6; P.qb.y=P.los-5; P.qb.vx=P.qb.vy=0;
+    rb.x=M; rb.y=P.los-1; rb.vx=0; rb.vy=0; rb.R=routeBuild(rb.x,rb.y,6,{pts:[[0,0]],end:'sit'});
+    P.carrier=rb; P.phase='run'; P.t=0; P.jk={t:0,cd:0,dir:1,vy:0};
+    if (k==='move') D.cones=[[M+9,P.los+7],[M-11,P.los+15],[M+3,P.los+25]].map(([x,y])=>({x,y,hit:false}));
+    else { const d=keep; d.x=M+(rand()<0.5?-1:1)*2; d.y=rb.y+15; d.vx=d.vy=0; d.stumble=0; d.missed=false; d.shedT=0; d.bite=null; d.mode='pursue'; D.goal=rb.y+22; D.jukes=0; }
+  } else {                                   // throwing drills: QB and one receiver
+    const rec=P.recs.find(r=>r.role==='X')||P.recs.find(r=>r.role!=='RB'); P.recs=[rec]; P.ol=[]; P.def=[];
+    rec.x=M+(rec.x<M?-9:9); rec.y=P.los; rec.vx=rec.vy=0;
+    rec.R = k==='still' ? routeBuild(rec.x,rec.y,6,{pts:[[2,10]],end:'sit'})
+                        : routeBuild(rec.x,rec.y,5.6,{pts:[[0,9],[40,12]]});      // runs across at about 10 yards
+    rec.hist=[]; rec.improv=false; P.qb.hasBall=true; }
+  P.slow=0; }
+function drillDone(ok,msg){ const D=P.drill; D.st='wait'; D.at=performance.now(); TUT.msg=msg; TUT.ok=ok;
+  if (ok) TUT.dn=(TUT.dn||0)+1; else TUT.dmiss=(TUT.dmiss||0)+1; tutRender(); }
+function drillTick(s){
+  const D=P.drill; if (!D) return; const now=performance.now(), T=DRILL_TXT[D.kind];
+  if (D.st==='go'){
+    if (D.kind==='move'){
+      const c=P.carrier; if (P.phase==='run') for (const q of D.cones) if (!q.hit && hyp(c.x-q.x,c.y-q.y)<2.3){ q.hit=true; fx(P,q.x,q.y+1.5,'\u2713','#5ee08a',22); buzz(12);
+        TUT.dn=D.cones.filter(z=>z.hit).length; tutRender(); }
+      if (D.cones.every(q=>q.hit)){ TUT.dn=2; endPlay(P,{type:'tackle',spot:c.y,big:'',sub:''}); bannerShown=true; return drillDone(true,'All three. That is your joystick: small pushes to steer, full push to sprint.'); }
+      if (P.phase==='dead'){ TUT.dn=0; bannerShown=true; return drillDone(false,T.dead); } }
+    else if (D.kind==='juke'){
+      const c=P.carrier, d=P.def[0];
+      if (d && P.phase==='run'){ const dist=hyp(c.x-d.x,c.y-d.y), cl=((c.x-d.x)*(d.vx-c.vx)+(c.y-d.y)*(d.vy-c.vy))/(dist||1);
+        D.inRange = d.stumble<=0 && dist>=CFG.jukeMin && dist<=CFG.jukeMax && cl>CFG.closingMin; D.near=dist<7 && d.stumble<=0;
+        if (P.jk.t>0 && !D.jkSeen){ D.jkSeen=true; D.early = d.stumble<=0 && !D.inRange; } if (P.jk.t<=0) D.jkSeen=false;
+        if (d.stumble>0) D.beat=true; }
+      if (P.phase==='run' && c.y>=D.goal){ endPlay(P,{type:'tackle',spot:c.y,big:'',sub:''}); bannerShown=true; return drillDone(true, D.beat?T.hit:'Past him! (A juke makes it a sure thing.)'); }
+      if (P.phase==='dead'){ bannerShown=true; const out=P.result&&/OUT/.test(P.result.big||''); return drillDone(false, out?T.out:(D.early&&!D.beat)?T.early:T.tackled); } }
+    else {
+      if (P.caught){ endPlay(P,{type:'tackle',spot:P.carrier.y,big:'',sub:''}); bannerShown=true; return drillDone(true,T.hit); }
+      if (P.phase==='run' && P.carrier===P.qb){ endPlay(P,{type:'tackle',spot:P.qb.y,big:'',sub:''}); bannerShown=true; return drillDone(false,T.ran); }
+      if (P.phase==='dead'){ bannerShown=true; return drillDone(false,T.inc); } }
+    return; }
+  if (D.st==='wait' && now-D.at>1500){
+    const need=s.need||1;
+    if (TUT.dn>=need || TUT.dmiss>=7){ TUT.msg=null; TUT.ok=null; return tutGo(TUT.i+1); }
+    TUT.msg=null; TUT.ok=null; drillSetup(s); if (D.kind==='move'){ TUT.dn=0; } tutRender(); } }
+function tutDraw(){
+  const D=P.drill, s=TUT_STEPS[TUT.i]; if (!D || !s || !s.drill) return; const now=performance.now()/1000;
+  if (D.cones) for (const [i,q] of D.cones.entries()){ if (q.hit) continue; const first=D.cones.findIndex(z=>!z.hit)===i, p=proj(q.y,q.x);
+    gcircle(q.y,q.x,2.3,first?'#ffa94dcc':'#ffa94d55',first?3:2);
+    cx.fillStyle=first?'#ff8a2a':'#ff8a2a88'; cx.strokeStyle='#fff'; cx.lineWidth=1.5; const h=1.1*p.s*(first?1+0.08*Math.sin(now*6):1), w=0.45*p.s;
+    cx.beginPath(); cx.moveTo(p.X,p.Y-h); cx.lineTo(p.X+w,p.Y); cx.lineTo(p.X-w,p.Y); cx.closePath(); cx.fill(); cx.stroke(); }
+  if (D.goal){ const a=proj(D.goal,0), b=proj(D.goal,CFG.fieldW); cx.strokeStyle='#ffd84a'; cx.lineWidth=4; cx.setLineDash([10,8]); cx.beginPath(); cx.moveTo(a.X,a.Y); cx.lineTo(b.X,b.Y); cx.stroke(); cx.setLineDash([]); }
+  if (D.kind==='juke' && P.def[0] && P.phase==='run'){ const d=P.def[0]; gcircle(d.y,d.x, D.inRange?2.2:3.2, D.inRange?'#ffd84a':'#ffffff66', D.inRange?4:2); }
+  if ((D.kind==='still'||D.kind==='lead') && P.recs[0] && P.phase==='live'){ const r=P.recs[0]; gcircle(r.y,r.x,1.3,'#6fe7ff88',2); } }
 
 function tutStart(){
   demoStop(); szHide(); $('help').style.display='none';
@@ -5258,8 +5339,9 @@ function tutField(S){ S=S||{};
   P.tutWatch={}; }
 function tutGo(i){
   TUT.i=i; TUT.r={tries:(TUT.r&&TUT.r.step===i)?TUT.r.tries:0, step:i}; TUT.st='run'; TUT.msg=null;
-  const s=TUT_STEPS[i];
-  if (s.setup || s.play || s.needSnap) tutField(s.setup||{los:30,down:1,fd:40});
+  const s=TUT_STEPS[i]; TUT.dn=0; TUT.dmiss=0; P.drill=null;
+  if (s.drill) drillSetup(s);
+  else if (s.setup || s.play || s.needSnap) tutField(s.setup||{los:30,down:1,fd:40});
   tutRender(); }
 function tutRender(extra){
   const el=$('tut'); if (!el) return; const s=TUT_STEPS[TUT.i], n=TUT_STEPS.length;
@@ -5267,9 +5349,12 @@ function tutRender(extra){
   if (snapNow && !TUT.msg && !(s.phase&&s.phase.presnapMoved&&P.motion)) text+='<div class="tsub">Tap <b>SNAP</b> when you are ready.</div>';
   if (TUT.msg) text=TUT.msg; else if (s.phase){ const k=(s.phase.presnapMoved && P.phase==='presnap' && P.motion)?'presnapMoved':P.phase; if (s.phase[k]) text=s.phase[k]; }
   if (TUT.st==='run' && s.nudge){ const nn=s.nudge(); if (nn) text=nn; }
-  const showG = TUT.st==='run' && s.gesture && !TUT.msg && (s.gesture!=='flick' || P.phase==='run') && (s.gesture!=='sling'&&s.gesture!=='lob' || P.phase==='live') && (s.gesture!=='stick' || P.phase==='live')
+  if (s.drill){ const D=P.drill||{}, need=s.need||1;
+    text=(TUT.msg||s.text)+'<div class="tprog">'+Array.from({length:need},(_,j)=>'<i class="'+(j<(TUT.dn||0)?'on':'')+'"></i>').join('')+'<span>'+s.sub(Math.min(TUT.dn||0,need))+'</span></div>'; }
+  const dg = s.drill ? (P.drill && P.drill.st==='go' && (s.gesture==='pad' ? P.phase==='live' : s.gesture==='flick' ? !!(P.drill.inRange||P.drill.near) : P.phase==='run')) : null;
+  const showG = s.drill ? dg : TUT.st==='run' && s.gesture && !TUT.msg && (s.gesture!=='flick' || P.phase==='run') && (s.gesture!=='sling'&&s.gesture!=='lob'&&s.gesture!=='pad' || P.phase==='live') && (s.gesture!=='stick' || P.phase==='live')
     && (s.gesture!=='steer' || P.phase==='run') && (s.gesture!=='tapRec' || (P.phase==='presnap'&&!P.motion)) && (s.gesture!=='meter' || P.kick);
-  const mode = G.pbOpen ? 'book' : (TUT.st==='run' && !s.btn && (P.phase==='live'||P.phase==='air'||P.phase==='run'||P.phase==='ret'||(P.kick&&P.phase!=='dead'&&P.phase!=='presnap'))) ? 'live' : 'full';
+  const mode = s.drill ? 'drill' : G.pbOpen ? 'book' : (TUT.st==='run' && !s.btn && (P.phase==='live'||P.phase==='air'||P.phase==='run'||P.phase==='ret'||(P.kick&&P.phase!=='dead'&&P.phase!=='presnap'))) ? 'live' : 'full';
   const side = (s.gesture==='stick'||s.gesture==='steer'||(P.phase==='run'&&s.gesture!=='flick')) ? 'l' : 'r';
   const fresh = TUT.drawn!==TUT.i; TUT.drawn=TUT.i;
   el.className='m-'+mode;
@@ -5296,6 +5381,8 @@ function tutTick(){
   if (P.phase==='run' && P.jk && P.jk.t>0) r.juked=true;
   if (P.motion) r.motioned=true;
   if (P.kick && P.kick.kind==='fg') P.tutKick=1;
+  if (s.drill){ drillTick(s); const D=P.drill, k='d|'+(TUT.msg||'')+'|'+P.phase+'|'+(D&&D.st)+'|'+!!(D&&(D.inRange||D.near))+'|'+TUT.dn+'|'+TUT.i;
+    if (TUT_STEPS[TUT.i]===s && k!==TUT.lastK){ TUT.lastK=k; tutRender(); } return; }
   if (TUT.st==='run' && s.done && s.done()){
     if (s.judge){ r.tries++; r.caught=!!(P.caught && P.result && P.result.type!=='int' && P.result.type!=='inc');
       r.sack=P.result&&/SACK/i.test(P.result.big||''); r.yds=(P.result&&Number.isFinite(P.result.spot))?P.result.spot-P.los:0;
@@ -5316,7 +5403,9 @@ function tutTick(){
   if (TUT.msg) text=TUT.msg; else if (TUT.st==='run' && s2.nudge){ const nn=s2.nudge(); if (nn) text=nn; }
   const gk=text+'|'+G.pbStep+'|'+G.pbOpen+'|'+TUT.st+'|'+P.phase+'|'+!!P.kick+'|'+!!P.motion;
   if (gk!==TUT.lastK){ TUT.lastK=gk; tutRender(); } }
-function tutSlow(){ if (!TUT || TUT.st!=='run') return 1; const s=TUT_STEPS[TUT.i]; if (!s.slow) return 1;
+function tutSlow(){ if (!TUT || TUT.st!=='run') return 1; const s=TUT_STEPS[TUT.i];
+  if (s.drill==='juke' && P.drill && P.drill.st==='go') return P.drill.inRange ? 0.4 : P.drill.near ? 0.65 : 1;
+  if (!s.slow) return 1;
   return (P.phase==='live' || P.phase==='run' || P.phase==='air') ? s.slow : 1; }
 
 // ---- hooks into the game ----
@@ -5331,7 +5420,7 @@ $('helpBtn').onclick=()=>{ $('help').style.display='flex'; };
 
 </script>
 <script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');</script>
-<script>(function(){ var B='1797868196', pend=false;
+<script>(function(){ var B='1797874468', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';
