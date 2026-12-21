@@ -599,7 +599,7 @@
     <p>The defense reads your personnel. Heavy sets draw an eighth man into the box, but your tight ends and fullback block for real on runs. Spread sets get two deep safeties and lighter boxes. A tight end runs a route when the play has one for him and stays in to block when it doesn't.</p>
     <h2>Special teams</h2>
     <p>The <b>Special teams</b> card has Punt and Field Goal. It lights up on 4th down.</p>
-    <p><b>The swing meter:</b> every kick works the same way. Pull back and hold. A needle climbs the bar and falls back. Let go while it's in the <b>green</b> for a pure kick. Red at the top is an overswing that hooks and shanks. Letting go on the way down is late and pushes it right. Low is safe but short.</p>
+    <p><b>The swing meter:</b> every kick works the same way. Tap <b>SNAP</b>, then once the ball is down, pull back and hold. A needle climbs the bar and falls back. Let go while it's in the <b>green</b> for a pure kick. Red at the top is an overswing that hooks and shanks. Letting go on the way down is late and pushes it right. Low is safe but short.</p>
     <p><b>Field goal:</b> the camera goes behind the kicker. The angle of your pull aims it; the meter is the power. The dotted line shows the start of the kick without wind, so check the flag. Get it off before the rush arrives.</p>
     <p><b>Punt:</b> the angle of your pull aims it, the meter sets the distance (watch the ring), and how fast you pull sets the hang. A high hang lets your coverage force a fair catch. Land it inside the 10 without reaching the end zone to pin them.</p>
     <p><b>After a touchdown:</b> kick the extra point from the 15 for 1, or pick any play from the 2 and go for two.</p>
@@ -1931,7 +1931,8 @@ function kickBlocked(P){
 // Green = pure contact. Red at the top = overswing, it hooks. Let go on the way down = late, it gets pushed. Low = weak.
 const KM={T:{fg:0.8,punt:0.76,ko:0.88}, lo:0.84, hi:0.95};
 function meterOf(s,kind,now){ if (!s || !s.tArm) return {p:0,down:false,on:false};
-  const u=((now??performance.now())-s.tArm)/1000/KM.T[kind||'fg'], c=u%2; return {p: c<1?c:2-c, down:c>=1, on:true}; }
+  const sl=(typeof tutSlow==='function'?tutSlow():1)||1;   // the tutorial's slow motion slows the needle too
+  const u=((now??performance.now())-s.tArm)/1000/(KM.T[kind||'fg']/sl), c=u%2; return {p: c<1?c:2-c, down:c>=1, on:true}; }
 function meterGrade(m){ if (m.down && m.p<KM.hi+0.03) return 'late'; if (m.p>KM.hi) return 'over'; if (m.p>=KM.lo) return 'perfect'; if (m.p>=0.6) return 'good'; return 'weak'; }
 const GRADE_TXT={perfect:['PURE','#7dff9a'], good:['SOLID','#ffe14a'], weak:['WEAK','#ffb86b'], over:['OVERSWUNG','#ff5a4a'], late:['LATE','#ff8a4a']};
 function kickError(g,big){ // extra side-to-side miss from the contact: angle for kicks (big=false), yards for punts (big=true)
@@ -5245,10 +5246,17 @@ const TUT_STEPS=[
     gesture:'tapRec', done:()=>P.phase==='dead', needSnap:false,
     phase:{ presnapMoved:'Watch who follows him. Now <b>SNAP</b> it.' },
     judge:r=>[r.motioned?'That is your pre-snap read. Use it to pick routes that beat what you see.':'Try the motion next game. It tells you the coverage.',true] },
-  { id:'fg', title:'Kick a field goal', setup:{los:78,down:4,fd:84, book:true, form:true},
-    text:'4th down at their 22. Open <b>Special teams</b> and pick <b>Field goal</b>. Then <b>pull back and hold</b>: let go while the needle is in the <b>green</b>. The angle of your pull aims it.',
-    glow:()=>G.pbStep==='special'?cardByText('Field goal'):cardByText('Special teams'), gesture:'meter',
-    done:()=>P.phase==='dead' && (P.kick||G.special==='fg'||P.tutKick), judge:r=>[r.fgGood?'It is good! Watch the wind flag on long ones.':'No good. Release in the green, not on the way down.',true] },
+  { id:'fg', title:'Kick a field goal', setup:{los:78,down:4,fd:84, book:true, form:true}, kickSlow:0.4,
+    text:'4th down at their 22. Open <b>Special teams</b> and pick <b>Field goal</b>.',
+    glow:()=>G.pbOpen ? (G.pbStep==='special'?cardByText('Field goal'):cardByText('Special teams')) : (P.phase==='presnap'&&P.kick ? $('snap') : null), gesture:'meter',
+    nudge:()=>{ if (G.pbOpen) return null; const k=P.kick;
+      if (P.phase==='presnap' && k) return 'Tap <b>SNAP</b> first. Do not touch the kick yet. The kick plays in <b>slow motion</b> so you can learn the timing.';
+      if (P.phase!=='kick' || !k) return null;
+      if (k.st==='snap') return 'Here comes the snap. Wait for the holder to put the ball down...';
+      if (k.st==='aim') return 'Now <b>pull back and hold</b>. Let go while the needle is in the <b>green</b>. The angle of your pull aims it. Hurry, the rush is coming.';
+      return 'Kick is away...'; },
+    done:()=>P.phase==='dead' && (P.kick||G.special==='fg'||P.tutKick),
+    judge:r=>r.fgGood ? ['It is good! Snap, then pull. Watch the wind flag on long ones.',true] : r.tries>=3 ? ['No good, but you have the idea. In a real game it runs at full speed.',true] : ['No good. Snap it again, then pull back once the ball is down and let go in the green.',false] },
   { id:'end', title:'You are ready', text:'Win the game: manage the clock, go for it on 4th when you have to, and watch for flags. You can replay this any time from How to play.',
     btn:'Play a game', btn2:'Home' },
 ];
@@ -5334,6 +5342,7 @@ function liveClearTut(){ G.final=false; G.after=null; G.pendDrive=null; }
 function tutField(S){ S=S||{};
   Object.assign(G,{score:0,opp:0,after:null,inTry:false,twoPt:false,special:null,pendDrive:null,final:false,qtr:1,clock:900,running:false,calling:false,callT:0});
   if (S.los!=null){ G.los=S.los; G.down=S.down; G.fd=S.fd; }
+  if (S.special) G.special=S.special;
   const step=TUT_STEPS[TUT.i];
   if (step.play){ G.form=Object.keys(FORMS).find(f=>FORMS[f].plays.includes(step.play))||G.form; G.sel=step.play; }
   P.phase='dead'; bannerShown=true; P.huddle=false; banner(null); toPresnap();
@@ -5357,7 +5366,7 @@ function tutRender(extra){
     text=(TUT.msg||s.text)+'<div class="tprog">'+Array.from({length:need},(_,j)=>'<i class="'+(j<(TUT.dn||0)?'on':'')+'"></i>').join('')+'<span>'+s.sub(Math.min(TUT.dn||0,need))+'</span></div>'; }
   const dg = s.drill ? (P.drill && P.drill.st==='go' && (s.gesture==='pad' ? P.phase==='live' : s.gesture==='flick' ? !!(P.drill.inRange||P.drill.near) : P.phase==='run')) : null;
   const showG = s.drill ? dg : TUT.st==='run' && s.gesture && !TUT.msg && (s.gesture!=='flick' || P.phase==='run') && (s.gesture!=='sling'&&s.gesture!=='lob'&&s.gesture!=='pad' || P.phase==='live') && (s.gesture!=='stick' || P.phase==='live')
-    && (s.gesture!=='steer' || P.phase==='run') && (s.gesture!=='tapRec' || (P.phase==='presnap'&&!P.motion)) && (s.gesture!=='meter' || P.kick);
+    && (s.gesture!=='steer' || P.phase==='run') && (s.gesture!=='tapRec' || (P.phase==='presnap'&&!P.motion)) && (s.gesture!=='meter' || (P.phase==='kick' && P.kick && P.kick.st==='aim'));
   const mode = s.drill ? 'drill' : G.pbOpen ? 'book' : (TUT.st==='run' && !s.btn && (P.phase==='live'||P.phase==='air'||P.phase==='run'||P.phase==='ret'||(P.kick&&P.phase!=='dead'&&P.phase!=='presnap'))) ? 'live' : 'full';
   const side = (s.gesture==='stick'||s.gesture==='steer'||(P.phase==='run'&&s.gesture!=='flick')) ? 'l' : 'r';
   const fresh = TUT.drawn!==TUT.i; TUT.drawn=TUT.i;
@@ -5403,7 +5412,8 @@ function tutTick(){
   if (TUT.st==='next' && now-TUT.at>250){ TUT.ok=null; tutGo(TUT.i+1); return; }
   if (TUT.st==='judge' && now-TUT.at>2300){ const ok=TUT.ok; TUT.ok=null; TUT.msg=null;
     if (ok) tutGo(TUT.i+1);
-    else { const back = TUT_STEPS[TUT.i].id==='throw' ? TUT.i-1 : TUT.i; TUT.r.step=back; TUT.i=back; tutField(TUT_STEPS[TUT.i].setup||{los:30,down:1,fd:40});
+    else { const back = TUT_STEPS[TUT.i].id==='throw' ? TUT.i-1 : TUT.i; TUT.r.step=back; TUT.i=back; const su=TUT_STEPS[TUT.i].setup||{los:30,down:1,fd:40};
+      tutField(TUT_STEPS[TUT.i].id==='fg' ? {...su, book:false, special:'fg'} : su);
       if (TUT_STEPS[TUT.i].id==='snap'){ G.pbOpen=false; buildCards(); } TUT.st='run'; tutRender(); }
     return; }
   const s2=TUT_STEPS[TUT.i]; let text=s2.text; if (s2.phase){ const k=(s2.phase.presnapMoved && P.phase==='presnap' && P.motion)?'presnapMoved':P.phase; if (s2.phase[k]) text=s2.phase[k]; }
@@ -5412,6 +5422,7 @@ function tutTick(){
   if (gk!==TUT.lastK){ TUT.lastK=gk; tutRender(); } }
 function tutSlow(){ if (!TUT || TUT.st!=='run') return 1; const s=TUT_STEPS[TUT.i];
   if (s.drill==='juke' && P.drill && P.drill.st==='go') return P.drill.inRange ? 0.4 : P.drill.near ? 0.65 : 1;
+  if (s.kickSlow && P.phase==='kick' && P.kick && (P.kick.st==='snap'||P.kick.st==='aim'||P.kick.st==='swing')) return s.kickSlow;
   if (!s.slow) return 1;
   return (P.phase==='live' || P.phase==='run' || P.phase==='air') ? s.slow : 1; }
 
@@ -5461,7 +5472,7 @@ $('helpBtn').onclick=()=>{ $('help').style.display='flex'; };
 
 </script>
 <script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');</script>
-<script>(function(){ var B='1797875565', pend=false;
+<script>(function(){ var B='1797876201', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';
