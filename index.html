@@ -5276,5 +5276,15 @@ $('helpBtn').onclick=()=>{ $('help').style.display='flex'; };
 
 </script>
 <script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');</script>
+<script>(function(){ var B='1797865400', pend=false;
+ function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
+ function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
+   t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';
+   t.onclick=function(){ try{ liveSave(); }catch(e){} location.reload(); }; document.body.appendChild(t); }
+ function check(){ fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(v){ v=(v||'').trim(); if (v && v!==B){ pend=true; if (atHome()) location.reload(); else toast(); } }).catch(function(){}); }
+ document.addEventListener('visibilitychange',function(){ if(!document.hidden) check(); });
+ setInterval(function(){ if (pend && atHome()) location.reload(); else if (!pend) check(); }, 60000);
+ setTimeout(check, 4000);
+})();</script>
 </body>
 </html>
