@@ -5241,10 +5241,10 @@ function marketsTab(){ const S=S_(); mkEnsure(S); const k=SZ.mk||'champ', M=S.mk
         +'<button class="jb dark" data-a="mkSellAsk" data-v="'+m+'|'+id+'|'+s+'" style="min-height:28px;padding:0 10px;font-size:11px;font-weight:700;box-shadow:none">Sell</button></div>'; }).join(''); }).join('');
   const log=W.log.slice(0,4).map(e=>'<div class="mut" style="font-size:10px">'+e.w+' · '+(e.t==='settle'?(e.v>0?'Paid '+fmtD(e.v)+' on ':'Lost on ')+esc(mkName(S,e.m,e.id)):(e.t==='buy'?'Bought ':'Sold ')+e.sh+' '+(e.side==='y'?'Yes':'No')+' '+esc(mkName(S,e.m,e.id))+' for '+fmtD(e.v))+'</div>').join('');
   const aw=S.awards?'<div class="zcard" style="gap:4px"><div class="lbl" style="color:#ffd84a">'+S.year+' AWARDS</div>'+['mvp','opoy','dpoy','roy'].filter(a=>S.awards[a]).map(a=>'<div style="display:flex;align-items:center;gap:6px;font-size:12px"><b style="width:34px;color:#bfe3ff;font-size:10px">'+({mvp:'MVP',opoy:'OPOY',dpoy:'DPOY',roy:'ROY'})[a]+'</b>'+mkWho(S,a,S.awards[a])+'</div>').join('')+'</div>':'';
-  const right='<div style="width:232px;flex:none;display:flex;flex-direction:column;gap:8px"><div class="zcard" style="gap:4px"><div class="lbl">YOUR BOOK</div>'
+  const right='<div style="width:232px;flex:none;display:flex;flex-direction:column;gap:8px;position:sticky;top:0"><div class="zcard" style="gap:4px"><div class="lbl">YOUR BOOK</div>'
     +'<div class="zrow" style="justify-content:space-between;align-items:baseline"><span class="bung" style="font-size:20px">'+fmtD(tot)+'</span><span style="font-size:12px;font-weight:700;color:'+(pnl>=0?'#5fd38a':'#ff7a6b')+'">'+(pnl>=0?'▲ ':'▼ ')+fmtD(Math.abs(pnl))+'</span></div>'
     +'<div class="mut" style="font-size:11px">Cash '+fmtD(W.cash)+' · in play '+fmtD(posV)+'</div>'+(pos||'<div class="mut" style="font-size:11px;padding:4px 0">No positions yet. Tap Yes or No on any line.</div>')+(log?'<div style="border-top:1px solid #ffffff14;padding-top:4px;display:flex;flex-direction:column;gap:2px">'+log+'</div>':'')+'</div>'+aw+'</div>';
-  return '<div class="body" style="flex-direction:column;gap:8px">'+head+'<div style="display:flex;gap:10px;min-height:0">'+left+right+'</div></div>'; }
+  return '<div class="body" style="flex-direction:column;gap:8px">'+head+'<div style="display:flex;gap:10px;flex:none;align-items:flex-start">'+left+right+'</div></div>'; }
 function mkTradeModal(){ const S=S_(), T=SZ.trade; if (!T) return null; const M=S.mkt[T.k], p=mkPrices(M)[T.id]||0, W=S.wallet, side=T.side;
   const amt=Math.min(T.amt, Math.floor(W.cash)), price=side==='y'?p:1-p; let prev='';
   if (amt>=1){ const sh=mkSharesFor(M,T.id,side,amt), c=mkCost(M,T.id,side,sh), fee=mkFee(c,sh); const q={...M.q}; const M2={b:M.b,q}; mkApply(M2,T.id,side,sh); const np=mkPrices(M2)[T.id]||0;
@@ -5728,7 +5728,7 @@ $('helpBtn').onclick=()=>{ $('help').style.display='flex'; };
 
 </script>
 <script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');</script>
-<script>(function(){ var B='1797879498', pend=false;
+<script>(function(){ var B='1797879912', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';
