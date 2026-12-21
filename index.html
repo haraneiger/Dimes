@@ -1573,6 +1573,8 @@ function clockRun(G,sec,between){ // run the game clock; between snaps it stops 
   if (G.clock<=0) ev.qEnd=true;
   return ev;
 }
+// after a score sets up a kickoff: if the clock already hit zero, end the quarter now (halftime or the final gun)
+function clockOutAfterScore(G){ if (G.final || G.clock>0 || !(G.after==='ko'||G.after==='kr')) return ''; return endQuarter(G); }
 function endQuarter(G){ // returns a message; handles halftime and the final gun
   if (G.qtr>=4){ G.final=true; G.clock=0; G.running=false; return 'FINAL'; }
   G.qtr++; G.clock=CFG.game.qtr; G.running=false; G.admin=true;
@@ -1687,8 +1689,8 @@ function oppPuntLand(yl){ const net=Math.round(clamp(42+gauss()*6,25,60)); let l
   if (land>=96){ land = rand()<0.86 ? Math.round(100-(5+rand()*12)) : 100+Math.round(rand()*8); land=Math.max(land, yl+20); }
   return land; }
 function applyDrive(G,D){ // settle the other side's drive: points, and where you get the ball back
-  const e=D.end; G.opp+=D.pts; if (D.pts>0 && !G.final && e!=='half') G.after='kr';
-  if (!G.final && e!=='half'){
+  const e=D.end, crossed=(G.driveQ0||G.qtr)<=2 && G.qtr>=3; G.driveQ0=null; G.opp+=D.pts; if (D.pts>0 && !G.final && e!=='half' && !crossed) G.after='kr';
+  if (!G.final && e!=='half' && !crossed){
     if (e==='punt'){ const l=D.land; if (l>=100) G.los=20; else { G.after='pr'; G.prLOS=clamp(Math.round(100-D.yl),1,99); G.prLand=l; G.los=G.prLOS; } }   // you field it and return it
     else if (e==='fgmiss') G.los=clamp(Math.round(107-D.yl),20,99);   // missed FG: ball at the spot of the kick, never inside the 20
     else if (e==='int'||e==='fumble'||e==='downs') G.los=clamp(Math.round(100-D.yl),1,99);
@@ -1699,6 +1701,8 @@ function applyDrive(G,D){ // settle the other side's drive: points, and where yo
 function changePossession(G, ourMsg, start){ start=start??25; G.special=null;
   newDrive(G); G.running=false; G.admin=true;
   if (G.final) return ourMsg;
+  if (G.clock<=0){ const q=G.qtr, m=endQuarter(G); ourMsg=[ourMsg,m].filter(Boolean).join(' · '); if (G.final || q===2){ G.pendDrive=null; return ourMsg; } }   // the half or the game is over: no drive
+  G.driveQ0=G.qtr;
   G.pendDrive={start:clamp(Math.round(start),1,99)};        // watched or simmed once you've seen this result
   return [ourMsg,THEM_N()+' ball at their '+Math.round(start)].filter(Boolean).join(' · ');
 }
@@ -1735,8 +1739,8 @@ function applyPlay(G,P,r,s){
   s.ankles+=(P.ankles||0);
   const tspot=Number.isFinite(r.spot)?clamp(r.spot,1,99):G.los;
   if (G.twoPt){ G.twoPt=false; G.after='ko'; G.special=null; G.running=false; G.admin=true;   // two-point try: in the end zone or nothing, then we kick off
-    if (r.type==='td'){ G.score+=2; return 'Two-point conversion good'; } if (r.type==='int') s.int++; return 'Two-point try fails'; }
-  if (r.type==='int' && r.six){ s.int++; newDrive(G); const pat=rand()<0.96; G.opp+=pat?7:6; G.after='kr'; G.running=false; G.admin=true; return THEM_N()+' score'+(pat?'':' · extra point no good'); }
+    if (r.type==='td') G.score+=2; else if (r.type==='int') s.int++; return [r.type==='td'?'Two-point conversion good':'Two-point try fails', clockOutAfterScore(G)].filter(Boolean).join(' · '); }
+  if (r.type==='int' && r.six){ s.int++; newDrive(G); const pat=rand()<0.96; G.opp+=pat?7:6; G.after='kr'; G.running=false; G.admin=true; return [THEM_N()+' score'+(pat?'':' · extra point no good'), clockOutAfterScore(G)].filter(Boolean).join(' · '); }
   if (r.type==='int'){ s.int++; return changePossession(G,'Turnover',100-tspot); }
   if (r.type==='fumble'){ return changePossession(G,'Turnover',100-tspot); }
   if (r.type==='td'){ if (P.caught) s.yds+=Math.round(100-P.los); G.score+=6; s.td++; G.after='try'; G.running=false; G.admin=true; return '+6'; }   // then the try
@@ -2224,15 +2228,15 @@ function endKick(P){
 }
 function applyKick(G,P){
   const r=P.result; G.special=null;
-  if (r.pat){ G.after='ko'; G.running=false; if (r.good){ G.score+=1; return 'Extra point good'; } return 'Extra point no good'; }   // tries are untimed
+  if (r.pat){ G.after='ko'; G.running=false; if (r.good) G.score+=1; return [r.good?'Extra point good':'Extra point no good', clockOutAfterScore(G)].filter(Boolean).join(' · '); }   // tries are untimed
   if (r.type==='kr'){ G.after=null; G.special=null; G.prLand=null; newDrive(G); G.running=false; G.admin=true;
     if (r.retTD){ G.score+=6; G.stats.td++; G.after='try'; return '+6 on the return'; }
     G.los=clamp(Math.round(r.spot),1,99); G.fd=Math.min(100,G.los+10); return 'Your ball at '+yardTxt(G.los); }
-  if (r.retTD){ G.after=null; G.opp+=7; newDrive(G); G.running=false; G.admin=true; return THEM_N()+' return it all the way · you get it back at your 25'; }
+  if (r.retTD){ G.after=null; G.opp+=7; newDrive(G); G.running=false; G.admin=true; clockRun(G,P.t||0,false); if (G.clock<=0){ const m=endQuarter(G); return [THEM_N()+' return it all the way',m].join(' · '); } return THEM_N()+' return it all the way · you get it back at your 25'; }
   if (r.type==='ko'){ G.after=null; const start=clamp(Math.round(100-r.spot),1,99); return changePossession(G,null,start); }
   const ev=clockRun(G,P.t,false);
   if (r.type==='fg'){
-    if (r.good){ G.score+=3; G.stats.fg=(G.stats.fg||0)+1; G.after='ko'; G.running=false; G.admin=true; return '+3'; }   // then we kick off
+    if (r.good){ G.score+=3; G.stats.fg=(G.stats.fg||0)+1; G.after='ko'; G.running=false; G.admin=true; return ['+3', clockOutAfterScore(G)].filter(Boolean).join(' · '); }   // then we kick off
     return changePossession(G, r.big==='BLOCKED'?'Blocked':'No good', clamp(100-(P.los-7),20,99));
   }
   if (r.muff){ G.los=clamp(Math.round(r.spot),1,99); G.down=1; G.fd=Math.min(100,G.los+10); G.running=false; G.admin=true; return 'First down, your ball'; }
@@ -6027,7 +6031,7 @@ $('helpBtn').onclick=()=>{ $('help').style.display='flex'; };
 
 </script>
 <script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');</script>
-<script>(function(){ var B='1797882986', pend=false;
+<script>(function(){ var B='1797883314', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';
