@@ -319,6 +319,45 @@
   @keyframes tIn{0%{opacity:0;transform:translateY(.45em) scale(.6)}60%{opacity:1;transform:translateY(-.12em) scale(1.12,.92)}100%{opacity:1;transform:none}}
 
 
+
+  /* ---- tutorial: the coach card, the ghost thumb, and whatever you should tap glowing ---- */
+  .tnew{display:inline-block;margin-right:6px;padding:1px 6px;border-radius:6px;background:#ffd84a;color:#3a2a00;font:700 10px 'Rubik',sans-serif;animation:tGlow 1.2s ease-in-out infinite}
+  #tut{position:absolute;inset:0;z-index:95;pointer-events:none;display:none}
+  #tut .tcard{pointer-events:auto;position:absolute;top:54px;left:50%;transform:translateX(-50%);width:min(460px,58vw);background:rgba(11,16,32,.94);border:2px solid #ffd84a;border-radius:14px;padding:10px 14px 9px;color:#e8ecf6;font:500 14px/1.35 'Rubik',sans-serif;box-shadow:0 8px 30px #0008;transition:border-color .2s}
+  #tut .tcard.enter{animation:tIn .35s cubic-bezier(.2,1.5,.4,1) both}
+  #tut .tcard.good{border-color:#5ee08a} #tut .tcard.miss{border-color:#ff8a6a}
+  @keyframes tIn{from{transform:translate(-50%,-14px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+  #tut.m-book .tcard{top:4px;width:min(520px,52vw);padding:6px 12px;font-size:12.5px;line-height:1.3}
+  #tut.m-book .ttl{font-size:14px} #tut.m-book .tdots{display:none}
+  #tut.m-live .tcard{display:none}
+  #tut .tpill{display:none;position:absolute;bottom:78px;max-width:40vw;padding:8px 12px;border-radius:12px;background:rgba(11,16,32,.88);border:2px solid #ffd84a;color:#e8ecf6;font:600 13px/1.3 'Rubik',sans-serif;box-shadow:0 6px 20px #0007}
+  #tut .tpill b{color:#ffd84a}
+  #tut.m-live .tpill{display:block} #tut .tpill.s-r{right:14px} #tut .tpill.s-l{left:14px}
+  #tut .ttop{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+  #tut .tstep{font:700 11px 'Rubik',sans-serif;color:#0b1020;background:#ffd84a;border-radius:6px;padding:2px 6px}
+  #tut .ttl{font:400 17px Bungee,sans-serif;color:#ffd84a;flex:1}
+  #tut .tskip{background:none;border:1px solid #4a5680;color:#aab3c8;border-radius:7px;font:600 12px 'Rubik',sans-serif;padding:3px 9px;cursor:pointer}
+  #tut .ttx b{color:#fff}
+  #tut .tsub{margin-top:5px;color:#ffe680;font-weight:700}
+  #tut .tbtns{display:flex;gap:8px;margin-top:9px}
+  #tut .tgo,#tut .tgo2{flex:1;padding:9px;border:0;border-radius:9px;font:400 16px Bungee,sans-serif;cursor:pointer}
+  #tut .tgo{background:#ffd84a;color:#3a2a00;box-shadow:0 3px 0 #a88a00} #tut .tgo2{background:#24305e;color:#e8ecf6}
+  #tut .tdots{display:flex;gap:4px;justify-content:center;margin-top:7px} #tut .tdots i{width:6px;height:6px;border-radius:50%;background:#2f3a66} #tut .tdots i.d{background:#ffd84a} #tut .tdots i.c{background:#fff;box-shadow:0 0 6px #ffd84a}
+  .tutGlow{position:relative;z-index:96!important;animation:tGlow 1s ease-in-out infinite!important;outline:3px solid #ffd84a!important;outline-offset:2px}
+  @keyframes tGlow{50%{box-shadow:0 0 0 6px rgba(255,216,74,.35),0 0 22px rgba(255,216,74,.7)}}
+  #tut .tgest{position:absolute;inset:0}
+  #tut .tgest i{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.28);border:3px solid rgba(255,255,255,.85);box-shadow:0 0 18px rgba(255,255,255,.5)}
+  #tut .g-sling i{left:72%;top:52%;animation:gSling 1.6s ease-in-out infinite}
+  @keyframes gSling{0%{transform:none;opacity:0}15%{opacity:1;transform:scale(.85)}60%{transform:translate(-90px,70px) scale(.85);opacity:1}70%{transform:translate(-90px,70px) scale(1.25);opacity:0}100%{opacity:0}}
+  #tut .g-lob i{left:72%;top:52%;animation:gSling 3s ease-in-out infinite}
+  #tut .g-flick i{left:78%;top:55%;animation:gFlick .9s ease-in-out infinite}
+  @keyframes gFlick{0%,100%{transform:translateY(0);opacity:.2}30%{transform:translateY(-60px);opacity:1}60%{transform:translateY(0);opacity:.6}}
+  #tut .g-stick i,#tut .g-steer i{left:22%;top:62%;animation:gStick 1.8s ease-in-out infinite}
+  @keyframes gStick{0%,100%{transform:translate(0,0)}25%{transform:translate(-60px,0)}50%{transform:translate(0,-40px)}75%{transform:translate(60px,0)}}
+  #tut .g-tapRec i{left:50%;top:58%;animation:gTap 1s ease-in-out infinite}
+  @keyframes gTap{0%,100%{transform:scale(1);opacity:.4}50%{transform:scale(.75);opacity:1}}
+  #tut .g-meter i{left:60%;top:55%;animation:gMeter 2.2s ease-in-out infinite}
+  @keyframes gMeter{0%{transform:none;opacity:0}10%{opacity:1}40%,75%{transform:translate(-70px,60px);opacity:1}85%{transform:translate(-70px,60px) scale(1.3);opacity:0}100%{opacity:0}}
   /* ---- penalty card: a yellow flag, what was called, accept or decline ---- */
   #penBox{position:absolute;inset:0;z-index:90;display:none;align-items:center;justify-content:center;background:rgba(5,8,20,.55);animation:penIn .3s ease both}
   @keyframes penIn{from{opacity:0}to{opacity:1}}
@@ -2874,7 +2913,7 @@ const PENS={
 };
 // per-snap rates, from recent NFL seasons (accepted + declined), before the matchup adjustment
 const PEN_RATE={FS:0.014, OFF:0.010, HOLD_P:0.019, HOLD_R:0.014, DH:0.010, IC:0.003, DPI_C:0.05, OPI_C:0.035, RTP:0.10, FM:0.004};
-const PEN_ON=()=>{ try{ return localStorage.getItem('dime.pen')!=='0'; }catch(e){ return true; } };
+const PEN_ON=()=>{ if (typeof TUT!=='undefined' && TUT) return false; try{ return localStorage.getItem('dime.pen')!=='0'; }catch(e){ return true; } };
 const ovrOf=p=>(p&&p.who&&p.who.ovr)||78;
 const mOf=(bad,good)=>clamp(1+(ovrOf(good)-ovrOf(bad))/28,0.55,1.9);   // 'bad' is the one who might foul, 'good' the man he's up against
 const penWho=p=>p&&p.who ? '#'+p.who.num+' '+p.who.short : '';
@@ -4451,7 +4490,7 @@ let last=performance.now(), acc=0, TS=1, camV=0;
 function frame(now){
   let dt=Math.min(0.05,(now-last)/1000); last=now;
   // time eases down into every ball contact (and stays slow for the big ones), then eases back - no hard speed jumps
-  const tsT = P.slow>0 ? 0.28 : (PC && PC.tt<0.16 ? 0.4+0.6*(PC.tt/0.16) : 1); if (P.slow>0) P.slow-=dt;
+  const tsT = (P.slow>0 ? 0.28 : (PC && PC.tt<0.16 ? 0.4+0.6*(PC.tt/0.16) : 1))*(typeof tutSlow==='function'?tutSlow():1); if (P.slow>0) P.slow-=dt;
   TS+=(tsT-TS)*Math.min(1,dt*(tsT<TS?30:6)); const ts=TS;
   const stop=JU.hitstop>0; if (stop) JU.hitstop-=dt;
   acc+=stop?0:dt*ts; rdt=stop?0:dt*ts; const h=1/120;
@@ -4501,6 +4540,7 @@ function frame(now){
   if (P.phase==='dead' && !bannerShown && !WD && !DEMO && P.flags && P.flags.length && !PEN && penWhistle(true)){ deadReal=performance.now(); }
   else if (P.phase==='dead' && !bannerShown && !WD && !DEMO){ deadReal=performance.now(); const did=G.driveId; const msg=applyResult(G,P); P.huddle = G.driveId===did && !G.final; banner(P.result,msg); endJuice(P.result,msg); updHUD(); }
   try{ penUITick(); offTick(); }catch(e){ console.error(e); PEN=null; }
+  try{ if (typeof TUT!=='undefined' && TUT) tutTick(); }catch(e){ console.error(e); }
   render();
   requestAnimationFrame(frame);
 }
@@ -4614,7 +4654,7 @@ const scrHome=()=>{ const slots=[1,2,3].map(n=>saveSummary(n)); const recent=slo
    +(recent ? '<button class="jb inR '+(liveBtn()?'dark glass':'gold shine breathe')+'" data-a="load" data-v="'+recent.slot+'" data-l="GO!" style="display:flex;align-items:center;gap:12px;padding:11px 14px;text-align:left">'+chipH(recent.team,44,44,13)+'<span style="display:flex;flex-direction:column;gap:1px"><span class="bung" style="font-size:21px;line-height:1">Continue</span><span style="font-size:13px;font-weight:700">'+(liveLine(recent.slot)||esc(teamShort(recent.team))+' · '+recent.rec+' · '+recent.when)+'</span></span></button>' : '')
    +'<button class="jb inR '+(recent||liveBtn()?'dark glass':'gold shine breathe')+'" data-a="newseason" data-l="NEW!" style="animation-delay:.1s;display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:0 16px"><span class="bung" style="font-size:18px">New season</span><span style="font-size:12px" class="'+(recent?'zlt':'')+'">32 teams · 17 games</span></button>'
    +'<button class="jb inR dark glass" data-a="quick" data-l="KICKOFF!" style="animation-delay:.18s;display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:0 16px"><span class="bung" style="font-size:18px">Quick game</span><span class="zlt" style="font-size:12px">Dime vs Hawks</span></button>'
-   +'<div style="display:flex;gap:10px"><button class="jb inR dark glass" data-a="sound" style="animation-delay:.26s;flex:1;min-height:44px;font-size:14px;font-weight:700">Sound '+(SND.on?'on':'off')+'</button><button class="jb inR dark glass" data-a="howto" style="animation-delay:.32s;flex:1;min-height:44px;font-size:14px;font-weight:700">How to play</button></div>'
+   +'<div style="display:flex;gap:10px"><button class="jb inR dark glass" data-a="sound" style="animation-delay:.26s;flex:1;min-height:44px;font-size:14px;font-weight:700">Sound '+(SND.on?'on':'off')+'</button><button class="jb inR dark glass" data-a="howto" style="animation-delay:.32s;flex:1;min-height:44px;font-size:14px;font-weight:700">'+(typeof TUT_DONE==='function'&&!TUT_DONE()?'<span class="tnew">NEW</span>':'')+'How to play</button></div>'
    +'</div></div>'
    +'<div class="ticker" aria-hidden="true"><div class="onair"><b></b>DIME NETWORK</div><div class="crawl"><div class="crawlIn">'+tickerItems(recent)+tickerItems(recent)+'</div></div></div>'
    +'</div>'; };
@@ -5066,6 +5106,152 @@ function resumeLive(){ demoStop(); const L=liveRead(); if (!L) return szShow('ho
   addEventListener('pagehide',liveSave); setInterval(()=>{ if (!document.hidden) liveSave(); },4000); }
 if (/[?&]quick\b/.test(location.search)){ $('help').style.display='flex'; /* test hook: straight to a quick game */ } else { $('help').style.display='none'; szShow('home'); }   // always open on the home screen: Continue or Resume takes you back in
 { const bt=$('boot'); if (bt){ bt.classList.add('out'); setTimeout(()=>bt.remove(),380); } }
+
+// ======================= TUTORIAL =======================
+// A guided practice on the real field: a coach card says what to do, a ghost thumb shows the gesture,
+// the thing to tap glows, and the next step only starts once you've actually done it.
+// No clock, no flags, no opponent drives - the ball comes back to the spot after every rep.
+var TUT=null;
+function TUT_DONE(){ try{ return localStorage.getItem('dime.tutDone')==='1'; }catch(e){ return false; } }
+const isPass=k=>!!(PLAYS[k] && !PLAYS[k].run && !PLAYS[k].kneel);
+const TUT_STEPS=[
+  { id:'hi', title:'Welcome to Dime', text:'You run the offense: call the play, snap it, throw it, run it. This practice takes about three minutes.', btn:"Let's go",
+    setup:{los:30,down:1,fd:40, book:false} },
+  { id:'call', title:'Call a play', text:'Every down starts in the playbook at the bottom. Pick a formation, then a play. Try <b>Gun Doubles</b> then <b>Slants</b>.',
+    setup:{los:30,down:1,fd:40, book:true}, glow:()=>G.pbStep==='form'?cardByText('Gun Doubles'):cardByText('Slants'),
+    done:()=>P.phase==='presnap' && !G.pbOpen && isPass(G.sel),
+    nudge:()=>(!G.pbOpen && !isPass(G.sel)) ? 'That one is a run. For this drill pick a pass play, like <b>Slants</b>.' : null },
+  { id:'snap', title:'Snap the ball', text:'Look at the defense, then tap <b>SNAP</b>. There is no play clock in practice.', glow:()=>$('snap'),
+    done:()=>P.phase!=='presnap' },
+  { id:'throw', title:'Throw it', slow:0.35, gesture:'sling', keepPlay:true,
+    text:'Put your <b>right thumb</b> anywhere on the right half and <b>pull back</b> like a slingshot. The ring shows where it lands. Lead an open receiver and let go.',
+    phase:{ run:'Caught! Now steer with your <b>left thumb</b> and get upfield.', air:'In the air...' },
+    done:()=>P.phase==='dead', judge:r=>r.caught ? ['Completion. That is the whole passing game: pull, aim, release.',true] : r.tries>=3 ? ['Close enough. You will get plenty of reps in a game. Moving on.',true] : r.sack ? ['Sacked. Get the ball out a little sooner. Again.',false] : ['Incomplete. Lead him a bit more. Run it back.',false] },
+  { id:'yac', title:'Make a man miss', gesture:'flick', play:'slants', slow:0.6,
+    text:'Same play. After the catch, steer with your <b>left thumb</b>. When a defender is 1 to 4 yards away, <b>flick your right thumb</b> up or down to juke.',
+    phase:{ live:'Throw it first: pull back on the right side and release.', run:'Defender coming: <b>flick right thumb</b> up or down now!' },
+    needSnap:true, done:()=>P.phase==='dead',
+    judge:r=>r.juked ? ['Nice juke. Time it as he commits and he grabs air.',true] : r.caught ? ['Caught it. Next time try the juke when he closes in.',r.tries>=2] : ['No catch that time. Run it again.',false] },
+  { id:'lob', title:'Bullet or lob', play:'verts', gesture:'lob',
+    text:'How <b>fast</b> you pull sets the arc. A quick flick fires a flat <b style="color:#6fe7ff">bullet</b>. A slow, smooth pull floats a <b style="color:#ffa94d">lob</b> over the coverage. This is Four Verticals: drop a <b>slow</b> lob deep.',
+    needSnap:true, done:()=>P.phase==='dead',
+    judge:r=>r.lob ? [r.caught?'Dropped in the bucket. Lobs beat corners but give safeties time to close.':'Good lob. Deep balls are coin flips, that is fine.',true] : ['That one was a bullet. Pull back slower for a lob.',r.tries>=2] },
+  { id:'pocket', title:'Move in the pocket', play:'curl', gesture:'stick',
+    text:'Drag on the <b>left half</b> to slide your QB away from pressure. Push the stick to the edge to break out and scramble. Slide first, then throw or run.',
+    needSnap:true, done:()=>P.phase==='dead',
+    judge:r=>r.moved ? ['Good feet. Sliding barely hurts accuracy, a full sprint does.',true] : ['Use your left thumb to move him before you throw.',r.tries>=2] },
+  { id:'run', title:'Run the ball', play:'izone', gesture:'steer',
+    text:'Inside Zone is a handoff. After the snap the back gets the ball: steer him with your <b>left thumb</b> into the gap your line opens.',
+    needSnap:true, done:()=>P.phase==='dead', judge:r=>[r.yds>=4?'Good run. Patience behind the blocks pays.':'Stuffed. Look for the crease before you cut.',true] },
+  { id:'motion', title:'Read the defense', play:'mesh',
+    text:'Before the snap, <b>tap a receiver</b> to send him in motion. If a defender runs across with him, it is man coverage. If they just shift over, it is zone. Then snap.',
+    gesture:'tapRec', done:()=>P.phase==='dead', needSnap:false,
+    phase:{ presnapMoved:'Watch who follows him. Now <b>SNAP</b> it.' },
+    judge:r=>[r.motioned?'That is your pre-snap read. Use it to pick routes that beat what you see.':'Try the motion next game. It tells you the coverage.',true] },
+  { id:'fg', title:'Kick a field goal', setup:{los:78,down:4,fd:84, book:true, form:true},
+    text:'4th down at their 22. Open <b>Special teams</b> and pick <b>Field goal</b>. Then <b>pull back and hold</b>: let go while the needle is in the <b>green</b>. The angle of your pull aims it.',
+    glow:()=>G.pbStep==='special'?cardByText('Field goal'):cardByText('Special teams'), gesture:'meter',
+    done:()=>P.phase==='dead' && (P.kick||G.special==='fg'||P.tutKick), judge:r=>[r.fgGood?'It is good! Watch the wind flag on long ones.':'No good. Release in the green, not on the way down.',true] },
+  { id:'end', title:'You are ready', text:'Win the game: manage the clock, go for it on 4th when you have to, and watch for flags. You can replay this any time from How to play.',
+    btn:'Play a game', btn2:'Home' },
+];
+function cardByText(t){ return [...document.querySelectorAll('#cards button')].find(b=>(b.textContent||'').toLowerCase().includes(t.toLowerCase())); }
+
+function tutStart(){
+  demoStop(); szHide(); $('help').style.display='none';
+  MATCH.season=false; MATCH.us={ab:'NYD',city:'New York',name:'Dime',c1:'#9a2020',c2:'#ffd84a'}; MATCH.them={ab:'CHI',city:'Chicago',name:'Hawks',c1:'#0f2448',c2:'#c0c6d6'};
+  G.rost=null; MATCH.game=null; if (CFG_BASE) tuneForMatch(false); setBugTeams(); applyMatchArt();
+  Object.assign(G,newGame()); G.tossed=true; $('toss').style.display='none';
+  TUT={i:0, st:'run', r:{tries:0}, tShow:0};
+  let el=$('tut'); if (!el){ el=document.createElement('div'); el.id='tut'; $('wrap').appendChild(el); }
+  tutGo(0); }
+function tutEnd(toGame){
+  const el=$('tut'); if (el) el.style.display='none'; document.querySelectorAll('.tutGlow').forEach(e=>e.classList.remove('tutGlow'));
+  TUT=null; try{ localStorage.setItem('dime.tutDone','1'); }catch(e){}
+  if (toGame) return ACT.quick(); liveClearTut(); szShow('home'); }
+function liveClearTut(){ G.final=false; G.after=null; G.pendDrive=null; }
+function tutField(S){ S=S||{};
+  Object.assign(G,{score:0,opp:0,after:null,inTry:false,twoPt:false,special:null,pendDrive:null,final:false,qtr:1,clock:900,running:false,calling:false,callT:0});
+  if (S.los!=null){ G.los=S.los; G.down=S.down; G.fd=S.fd; }
+  const step=TUT_STEPS[TUT.i];
+  if (step.play){ G.form=Object.keys(FORMS).find(f=>FORMS[f].plays.includes(step.play))||G.form; G.sel=step.play; }
+  P.phase='dead'; bannerShown=true; P.huddle=false; banner(null); toPresnap();
+  for (const q of [...P.recs,...P.ol,P.qb,...P.def]) q.walk=false;
+  if (step.play || S.book===false){ G.pbOpen=false; G.pbStep='form'; buildCards(); }
+  if (S.book){ G.pbOpen=true; G.pbStep='form'; buildCards(); }
+  P.tutWatch={}; }
+function tutGo(i){
+  TUT.i=i; TUT.r={tries:(TUT.r&&TUT.r.step===i)?TUT.r.tries:0, step:i}; TUT.st='run'; TUT.msg=null;
+  const s=TUT_STEPS[i];
+  if (s.setup || s.play || s.needSnap) tutField(s.setup||{los:30,down:1,fd:40});
+  tutRender(); }
+function tutRender(extra){
+  const el=$('tut'); if (!el) return; const s=TUT_STEPS[TUT.i], n=TUT_STEPS.length;
+  let text=s.text; const snapNow = TUT.st==='run' && P.phase==='presnap' && (s.needSnap || (s.id==='motion' && P.motion)) && !G.pbOpen;
+  if (snapNow && !TUT.msg && !(s.phase&&s.phase.presnapMoved&&P.motion)) text+='<div class="tsub">Tap <b>SNAP</b> when you are ready.</div>';
+  if (TUT.msg) text=TUT.msg; else if (s.phase){ const k=(s.phase.presnapMoved && P.phase==='presnap' && P.motion)?'presnapMoved':P.phase; if (s.phase[k]) text=s.phase[k]; }
+  if (TUT.st==='run' && s.nudge){ const nn=s.nudge(); if (nn) text=nn; }
+  const showG = TUT.st==='run' && s.gesture && !TUT.msg && (s.gesture!=='flick' || P.phase==='run') && (s.gesture!=='sling'&&s.gesture!=='lob' || P.phase==='live') && (s.gesture!=='stick' || P.phase==='live')
+    && (s.gesture!=='steer' || P.phase==='run') && (s.gesture!=='tapRec' || (P.phase==='presnap'&&!P.motion)) && (s.gesture!=='meter' || P.kick);
+  const mode = G.pbOpen ? 'book' : (TUT.st==='run' && !s.btn && (P.phase==='live'||P.phase==='air'||P.phase==='run'||P.phase==='ret'||(P.kick&&P.phase!=='dead'&&P.phase!=='presnap'))) ? 'live' : 'full';
+  const side = (s.gesture==='stick'||s.gesture==='steer'||(P.phase==='run'&&s.gesture!=='flick')) ? 'l' : 'r';
+  const fresh = TUT.drawn!==TUT.i; TUT.drawn=TUT.i;
+  el.className='m-'+mode;
+  el.innerHTML='<div class="tcard'+(fresh?' enter':'')+(TUT.ok===true?' good':TUT.ok===false?' miss':'')+'"><div class="ttop"><span class="tstep">'+(TUT.i+1)+' / '+n+'</span><span class="ttl">'+s.title+'</span><button class="tskip">Skip</button></div>'
+    +'<div class="ttx">'+text+'</div>'
+    +(s.btn&&TUT.st==='run'?'<div class="tbtns"><button class="tgo">'+s.btn+'</button>'+(s.btn2?'<button class="tgo2">'+s.btn2+'</button>':'')+'</div>':'')
+    +'<div class="tdots">'+TUT_STEPS.map((_,j)=>'<i class="'+(j<TUT.i?'d':j===TUT.i?'c':'')+'"></i>').join('')+'</div></div>'
+    +'<div class="tpill s-'+side+'">'+text+'</div>'
+    +(showG?'<div class="tgest g-'+s.gesture+'"><i></i></div>':'');
+  el.style.display='block';
+  el.querySelector('.tskip').onclick=()=>tutEnd(false);
+  const go=el.querySelector('.tgo'); if (go) go.onclick=()=>{ if (s.id==='end') return tutEnd(true); tutGo(TUT.i+1); };
+  const g2=el.querySelector('.tgo2'); if (g2) g2.onclick=()=>tutEnd(false);
+  document.querySelectorAll('.tutGlow').forEach(e=>e.classList.remove('tutGlow'));
+  if (s.glow && TUT.st==='run'){ const t=s.glow(); if (t) t.classList.add('tutGlow'); }
+  else if (snapNow) $('snap').classList.add('tutGlow');
+  TUT.key=text+'|'+showG+'|'+G.pbStep+'|'+G.pbOpen+'|'+TUT.st; }
+function tutTick(){
+  if (!TUT) return; const s=TUT_STEPS[TUT.i], r=TUT.r;
+  G.clock=900; G.running=false; if (P.phase==='presnap') P.pt=0;
+  // watch what the player does this rep
+  if (P.phase==='live' && P.qb){ if (P.tutQ0==null) P.tutQ0={x:P.qb.x,y:P.qb.y}; else if (hyp(P.qb.x-P.tutQ0.x,P.qb.y-P.tutQ0.y)>1.6) r.moved=true; }
+  if (P.ball && P.ball.arc!=null && !P.tutArc){ P.tutArc=1; r.lob = P.ball.arc>0.5; }
+  if (P.phase==='run' && P.jk && P.jk.t>0) r.juked=true;
+  if (P.motion) r.motioned=true;
+  if (P.kick && P.kick.kind==='fg') P.tutKick=1;
+  if (TUT.st==='run' && s.done && s.done()){
+    if (s.judge){ r.tries++; r.caught=!!(P.caught && P.result && P.result.type!=='int' && P.result.type!=='inc');
+      r.sack=P.result&&/SACK/i.test(P.result.big||''); r.yds=(P.result&&Number.isFinite(P.result.spot))?P.result.spot-P.los:0;
+      r.fgGood=!!(P.result&&/IT'S GOOD/i.test(P.result.big||''));
+      const [msg,ok]=s.judge(r); TUT.msg=msg; TUT.ok=ok; TUT.st='judge'; TUT.at=performance.now();
+    }
+    else { TUT.st='next'; TUT.at=performance.now(); TUT.ok=null; }
+    tutRender(); }
+  if (P.phase==='dead' && bannerShown) P.huddle=false;            // practice: no huddle, the ball comes back to the spot
+  const now=performance.now();
+  if (TUT.st==='next' && now-TUT.at>250){ TUT.ok=null; tutGo(TUT.i+1); return; }
+  if (TUT.st==='judge' && now-TUT.at>2300){ const ok=TUT.ok; TUT.ok=null; TUT.msg=null;
+    if (ok) tutGo(TUT.i+1);
+    else { const back = TUT_STEPS[TUT.i].id==='throw' ? TUT.i-1 : TUT.i; TUT.r.step=back; TUT.i=back; tutField(TUT_STEPS[TUT.i].setup||{los:30,down:1,fd:40});
+      if (TUT_STEPS[TUT.i].id==='snap'){ G.pbOpen=false; buildCards(); } TUT.st='run'; tutRender(); }
+    return; }
+  const s2=TUT_STEPS[TUT.i]; let text=s2.text; if (s2.phase){ const k=(s2.phase.presnapMoved && P.phase==='presnap' && P.motion)?'presnapMoved':P.phase; if (s2.phase[k]) text=s2.phase[k]; }
+  if (TUT.msg) text=TUT.msg; else if (TUT.st==='run' && s2.nudge){ const nn=s2.nudge(); if (nn) text=nn; }
+  const gk=text+'|'+G.pbStep+'|'+G.pbOpen+'|'+TUT.st+'|'+P.phase+'|'+!!P.kick+'|'+!!P.motion;
+  if (gk!==TUT.lastK){ TUT.lastK=gk; tutRender(); } }
+function tutSlow(){ if (!TUT || TUT.st!=='run') return 1; const s=TUT_STEPS[TUT.i]; if (!s.slow) return 1;
+  return (P.phase==='live' || P.phase==='run' || P.phase==='air') ? s.slow : 1; }
+
+// ---- hooks into the game ----
+{ const _ls=liveSave; liveSave=function(){ if (TUT) return; return _ls.apply(this,arguments); }; }
+{ const _aop=afterOurPossession; afterOurPossession=function(){ if (TUT) return; return _aop.apply(this,arguments); }; }
+ACT.howto=()=>tutStart();
+{ const mb=$('menuBtn'), _mb=mb.onclick; mb.onclick=function(){ if (TUT){ tutEnd(false); return; } return _mb.apply(this,arguments); }; }
+$('helpBtn').onclick=()=>{ $('help').style.display='flex'; };
+{ const box=$('help').querySelector('.box'); if (box && !$('helpTut')){ const b=document.createElement('button'); b.id='helpTut'; b.className='gold'; b.textContent='Play the tutorial';
+  b.style.cssText='display:block;margin:10px 0 14px;padding:12px 22px;font:400 18px Bungee,sans-serif;border-radius:10px;border:0;background:#ffd84a;color:#3a2a00;cursor:pointer';
+  b.onclick=()=>{ if (G && !G.final && G.tossed && !TUT) { try{ liveSave(); }catch(e){} } tutStart(); }; box.insertBefore(b, box.children[2]||null); } }
 
 </script>
 <script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');</script>
