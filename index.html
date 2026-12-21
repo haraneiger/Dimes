@@ -2301,10 +2301,11 @@ const KV={img:new Image(), cache:new Map()}; KV.img.src=KV_SRC;
 const KV_NUMY={back_stance:24,back_block:23,holder:34,kick0:24,kick1:25,kick2:24,kick3:23,front_stance:26,front_rush:27,front_jump:23};
 const DIG=['111101101101111','010110010010111','111001111100111','111001111001111','101101111001001','111100111001111','111100111101111','111001010010010','111101111101111','111101111001111'];
 function kvSprite(pose,team,tone,num){
-  const key=pose+team+tone+(num||''); let cv=KV.cache.get(key); if (cv) return cv;
+  const kit=MATCH.season&&MATCH.kitU&&MATCH.kitT, key=pose+team+tone+(num||'')+(kit?MATCH.us.ab+MATCH.them.ab:''); let cv=KV.cache.get(key); if (cv) return cv;
   if (!KV.img.complete || !KV.img.naturalWidth) return null;
   const m=KV_META, r=m.poses.indexOf(pose), col=(team==='O'?0:3)+tone; cv=document.createElement('canvas'); cv.width=m.cw; cv.height=m.ch;
   const g=cv.getContext('2d'); g.drawImage(KV.img,col*m.cw,r*m.ch,m.cw,m.ch,0,0,m.cw,m.ch);
+  if (kit){ try{ const d=g.getImageData(0,0,m.cw,m.ch); paintPixels(d.data,m.cw,kitOf(MATCH.kitU),kitOf(MATCH.kitT),team==='O'); g.putImageData(d,0,0); }catch(e){} }   // your kicking unit in your colors, their rush in theirs
   if (num){ const s=String(num), w=s.length*4-1, x0=Math.round(28-w/2), y0=KV_NUMY[pose]||24, out=team==='O'?'#7a1a1a':'#16203c';
     const px=(x,y,c)=>{ g.fillStyle=c; g.fillRect(x,y,1,1); };
     for (let n=0;n<s.length;n++){ const D=DIG[+s[n]]; for (let yy=0;yy<5;yy++) for (let xx=0;xx<3;xx++) if (D[yy*3+xx]==='1') px(x0+n*4+xx+1,y0+yy+1,out); }
@@ -3437,7 +3438,7 @@ function drawFans(edge,t){
   if (stand<=0.02){ return; }   // seated: the stadium art already shows them sitting
   cx.save(); cx.globalAlpha=Math.min(1,stand*1.4);
   for (const f of FANS.list){
-    const x=((f.u*W*1.15 - camY*4)%(W*1.15)+W*1.15)%(W*1.15)-W*0.07, rowY=base-f.row*9*s;
+    const x=((f.u*W*1.15 + (FANS.x0??-camY*4))%(W*1.15)+W*1.15)%(W*1.15)-W*0.07, rowY=base-f.row*9*s;
     const rise = stand*(6+2*Math.sin(f.ph))*s/2, jump = REDUCED?0 : wild*Math.max(0,Math.sin(t*(7+f.ph*0.4)+f.ph))*3*s;
     const y=rowY-rise-jump;                                          // feet are hidden behind the wall; we see head, shoulders, arms
     cx.fillStyle=f.c; cx.fillRect(x-2*s, y-5*s, 4*s, 5*s+rise+jump);      // torso
@@ -3483,6 +3484,20 @@ function drawGoalpost(y,dir){ // on the end line, gooseneck set back behind it
 }
 function drawPylons(){ for (const y of [0,-10,100,110]) for (const x of [0,CFG.fieldW]){ const a=proj(y,x,0), b=proj(y,x,0.5), w=Math.max(2,a.s*0.22);
   if (a.X<-20||a.X>W+20) continue; cx.fillStyle='#ff7a1a'; cx.fillRect(a.X-w/2,b.Y,w,a.Y-b.Y); cx.fillStyle='#ffffff90'; cx.fillRect(a.X-w/2,b.Y,w,(a.Y-b.Y)*0.2); } }
+function drawChains(){
+  let los, fd, dn, dir;
+  if (WD){ los=100-WD.yl; fd=WD.fd<100?100-WD.fd:null; dn=WD.down||null; dir=-1; }
+  else { if (G.special==='ko'||G.special==='kr'||G.special==='pr'||G.inTry||G.twoPt||(P.kick&&P.kick.kind!=='fg'&&P.kick.kind!=='punt')) return; los=P.los; fd=G.fd<100?G.fd:null; dn=G.down; dir=1; }
+  const x=CFG.fieldW+1.15, pole=(y,top)=>{ const a=proj(y,x,0), b=proj(y,x,3.1); if (a.behind||b.behind||a.X<-30||a.X>W+30) return null; const w=Math.max(2.5,a.s*0.16);
+      cx.fillStyle='#00000055'; cx.fillRect(a.X-w*0.5+2,a.Y-1,w*2.2,2);                                   // its shadow on the turf
+      cx.fillStyle='#1a1a1a'; cx.fillRect(a.X-w/2,b.Y,w,a.Y-b.Y);                                          // the rod
+      const bw=Math.max(10,a.s*0.95), bh=Math.max(11,a.s*0.85); cx.fillStyle='#ff6a10'; cx.fillRect(a.X-bw/2,b.Y-bh,bw,bh);   // the orange marker on top
+      cx.fillStyle='#ffffff55'; cx.fillRect(a.X-bw/2,b.Y-bh,bw,Math.max(1,bh*0.18)); if (top) top(a,b,bw,bh); return a; };
+  if (fd!=null){ const r=proj(fd-10*dir,x,0.9), f=proj(fd,x,0.9);   // the chain itself, ten yards, a little slack
+    if (!r.behind && !f.behind){ cx.strokeStyle='#d0d0d0aa'; cx.lineWidth=Math.max(1,r.s*0.05); cx.beginPath(); cx.moveTo(r.X,r.Y); cx.quadraticCurveTo((r.X+f.X)/2,(r.Y+f.Y)/2+Math.max(2,r.s*0.25),f.X,f.Y); cx.stroke(); }
+    pole(fd-10*dir); pole(fd); }
+  if (dn) pole(los,(a,b,bw,bh)=>{ cx.fillStyle='#fff'; cx.font='700 '+Math.max(7,Math.round(bh*0.82))+'px Rubik,sans-serif'; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText(String(Math.min(4,dn)),a.X,b.Y-bh/2+1); cx.textBaseline='alphabetic'; });   // the down box
+}
 function gline(y0,x0,y1,x1,col,w){ const a=proj(y0,x0), b=proj(y1,x1); if (QC && (a.behind||b.behind)) return; cx.strokeStyle=col; cx.lineWidth=w; cx.beginPath(); cx.moveTo(a.X,a.Y); cx.lineTo(b.X,b.Y); cx.stroke(); }
 function gcircle(y,x,r,col,w,a0,a1){ cx.strokeStyle=col; cx.lineWidth=w; cx.beginPath(); const n=40, A0=a0??0, A1=a1??Math.PI*2;
   for(let i=0;i<=n;i++){ const a=A0+(A1-A0)*i/n; const p=proj(y+Math.cos(a)*r, x+Math.sin(a)*r); i?cx.lineTo(p.X,p.Y):cx.moveTo(p.X,p.Y); } cx.stroke(); }
@@ -3494,7 +3509,7 @@ function drawField_(mir){
   cx.fillStyle='#141b26'; cx.fillRect(0,0,W, QC?H:farEdge);
   const st=ART.stands;
   if (st.complete && st.naturalWidth){ // key-art stadium, looping with parallax
-    const h=farEdge+2, w=st.naturalWidth*h/st.naturalHeight; let off=-(((camY*5)%w)+w)%w;
+    const h=farEdge+2, w=st.naturalWidth*h/st.naturalHeight, X0=QC?-camY*5:proj(0,CFG.fieldW+6).X; FANS.x0=X0; let off=((X0%w)+w)%w-w;   // pinned to the far sideline
     const jy = JU.hype>0.55 ? -Math.abs(Math.sin(performance.now()/90))*(JU.hype-0.55)*5 : 0;   // the stands bounce when the crowd is up
     const tN=performance.now()/1000, strips=REDUCED?1:18, sw=w/strips; FANS.edge=farEdge;
     for (let x=off; x<W; x+=w) for (let k=0;k<strips;k++){ const sx=x+k*sw; if (sx>W||sx+sw<0) continue;   // the wave rolls along the stands
@@ -3540,6 +3555,7 @@ function drawField_(mir){
   if (WD){ gline(100-WD.yl,0,100-WD.yl,CFG.fieldW,'#3d8bff',3); if (WD.fd<100) gline(100-WD.fd,0,100-WD.fd,CFG.fieldW,'#ffe14a',3.5); }
   else { gline(P.los,0,P.los,CFG.fieldW,'#3d8bff',3);
   if (G.fd<100 && G.special!=='ko' && G.special!=='kr' && G.special!=='pr' && !G.inTry) gline(G.fd,0,G.fd,CFG.fieldW,'#ffe14a',3.5); }
+  try{ drawChains(); }catch(e){}
 }
 
 function drawRoutes(alpha){
@@ -3614,11 +3630,11 @@ function kitOf(t){ const j=rgb2hsv(...hexRGB(t.jersey||t.c1).map(x=>x/255)), h=r
 // shade a target colour the way the source pixel was shaded: v/base keeps the highlights and folds
 function shadeTo(T, v, base, floor){ const V=Math.max(T[2],floor); return hsv2rgb(T[0], T[1], Math.min(1, V*v/base)); }
 function paintPixels(px, slot, offK, defK, forceOff){
-  let red=0, navy=0, top=slot, bot=-1;
-  for (let y=0;y<slot;y++) for (let x=0;x<slot;x++){ const i=(y*slot+x)*4; if (px[i+3]<150) continue; if (y<top) top=y; if (y>bot) bot=y;
+  const HH=Math.round(px.length/4/slot); let red=0, navy=0, top=HH, bot=-1;
+  for (let y=0;y<HH;y++) for (let x=0;x<slot;x++){ const i=(y*slot+x)*4; if (px[i+3]<150) continue; if (y<top) top=y; if (y>bot) bot=y;
     const [h,s,v]=rgb2hsv(px[i]/255,px[i+1]/255,px[i+2]/255); if ((h<9||h>345)&&s>0.5&&v>0.3) red++; else if (h>200&&h<250&&s>0.3&&v>0.12) navy++; }
   if (bot<0) return; const defSprite=!forceOff && navy>red, headB=top+0.3*(bot-top), memo=new Map();
-  for (let y=0;y<slot;y++) for (let x=0;x<slot;x++){ const i=(y*slot+x)*4; if (px[i+3]<150) continue;
+  for (let y=0;y<HH;y++) for (let x=0;x<slot;x++){ const i=(y*slot+x)*4; if (px[i+3]<150) continue;
     const key=(px[i]<<16|px[i+1]<<8|px[i+2])*2+(y<headB?1:0); let o=memo.get(key);
     if (o===undefined){ const [h,s,v]=rgb2hsv(px[i]/255,px[i+1]/255,px[i+2]/255); o=null;
       if (!defSprite){ const K=offK;
@@ -4318,6 +4334,8 @@ function pickPlay(fk,k){ if (G.calling){ G.special=null; G.form=fk; G.sel=k; ret
   G.pbOpen=false; buildCards(); }
 function buildCards(){
   const c=$('cards'), hd=$('pbTabs'), calls=$('calls'); c.innerHTML=''; hd.innerHTML='';
+  const forced = G.special==='ko'||G.special==='kr'||G.special==='pr';   // a kickoff or a return: there's no other call to make
+  if (forced && G.pbOpen){ if (G.special==='ko') G.pbStep='special'; else G.pbOpen=false; }
   if (!G.form) G.form='doubles';
   if (!G.pbStep) G.pbStep='form';
   calls.classList.toggle('mini', !G.pbOpen); calls.classList.toggle('book', !!G.pbOpen);
@@ -4326,11 +4344,11 @@ function buildCards(){
     hd.style.display='none';
     c.appendChild(btn('card cur', G.special ? '<div class="n">'+SPECIAL[G.special].name+' <span style="opacity:.6;font-weight:600">▴</span></div>'
       : '<div class="n"><span style="opacity:.6;font-weight:600">'+formOf(G).name+'</span> '+PLAYS[G.sel].name+' <span style="opacity:.6;font-weight:600">▴</span></div>',
-      ()=>{ G.pbOpen=true; G.pbStep='form'; buildCards(); }));
+      ()=>{ if (G.special==='kr'||G.special==='pr') return; G.pbOpen=true; G.pbStep=G.special==='ko'?'special':'form'; buildCards(); }));
   } else {
     hd.style.display='flex';
     const chosen = !!(G.special || G.sel);
-    if (G.pbStep!=='form') hd.appendChild(btn('pbBack','◀ Formations',()=>{ G.pbStep='form'; buildCards(); }));
+    if (G.pbStep!=='form' && !forced) hd.appendChild(btn('pbBack','◀ Formations',()=>{ G.pbStep='form'; buildCards(); }));
     const title=document.createElement('div'); title.className='pbTitle';
     title.innerHTML = G.pbStep==='form' ? 'Pick a formation' : G.pbStep==='special' ? 'Special teams' : FORMS[G.pbStep].name+' <small>'+persOf(G.pbStep).txt+'</small>';
     hd.appendChild(title);
@@ -6031,7 +6049,7 @@ $('helpBtn').onclick=()=>{ $('help').style.display='flex'; };
 
 </script>
 <script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');</script>
-<script>(function(){ var B='1797883314', pend=false;
+<script>(function(){ var B='1797884290', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';
