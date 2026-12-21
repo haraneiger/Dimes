@@ -366,6 +366,17 @@
   #qfin .qsc{display:flex;align-items:center;justify-content:center;gap:14px;margin:8px 0 14px;font-size:14px} #qfin .qsc span{display:flex;align-items:center;gap:6px} #qfin .qsc .bung{font-size:28px}
   #qfin .qbtns{display:flex;gap:10px} #qfin button{flex:1;padding:11px;border:0;border-radius:10px;font:400 17px Bungee,sans-serif;cursor:pointer}
   #qfin .qa{background:#ffd84a;color:#3a2a00;box-shadow:0 4px 0 #a88a00} #qfin .qb{background:#24305e;color:#e8ecf6}
+
+  .pbPause{min-width:40px;font-size:13px!important;letter-spacing:-2px}
+  #pauseBox{position:absolute;inset:0;z-index:94;display:none;align-items:center;justify-content:center;background:rgba(5,8,20,.72);backdrop-filter:blur(3px)}
+  #pauseBox .pcard{width:min(360px,80vw);display:flex;flex-direction:column;gap:9px;background:#0f1630;border:2px solid #ffd84a;border-radius:14px;padding:14px 16px 16px;text-align:center;color:#e8ecf6;font-family:'Rubik',sans-serif;animation:penPop .3s cubic-bezier(.2,1.6,.4,1) both}
+  #pauseBox .bung{font-family:Bungee,sans-serif} #pauseBox .pz{font-size:28px;color:#ffd84a;text-shadow:3px 3px 0 #9a2020}
+  #pauseBox .psc{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px} #pauseBox .psc .bung{font-size:24px;margin:0 6px}
+  #pauseBox .pq{font-size:12px;color:#aab3c8;margin-top:-4px}
+  #pauseBox button{padding:11px;border:0;border-radius:10px;font:400 16px Bungee,sans-serif;cursor:pointer}
+  #pauseBox .p1{background:#ffd84a;color:#3a2a00;box-shadow:0 4px 0 #a88a00} #pauseBox .p2{background:#24305e;color:#e8ecf6}
+  #pauseBox .p3{background:none;border:1.5px solid #5a3040;color:#ff9a8a;font:600 13px 'Rubik',sans-serif;padding:8px} #pauseBox .p3.sure{background:#7a2030;color:#fff;border-color:#ff9a8a}
+  #pauseBox .pnote{font-size:11.5px;color:#aab3c8;margin-top:-3px}
   /* ---- penalty card: a yellow flag, what was called, accept or decline ---- */
   #penBox{position:absolute;inset:0;z-index:90;display:none;align-items:center;justify-content:center;background:rgba(5,8,20,.55);animation:penIn .3s ease both}
   @keyframes penIn{from{opacity:0}to{opacity:1}}
@@ -4258,6 +4269,7 @@ function buildCards(){
     title.innerHTML = G.pbStep==='form' ? 'Pick a formation' : G.pbStep==='special' ? 'Special teams' : FORMS[G.pbStep].name+' <small>'+persOf(G.pbStep).txt+'</small>';
     hd.appendChild(title);
     { const ck=document.createElement('div'); ck.className='pbClock'; ck.id='pbClock'; hd.appendChild(ck); }
+    if (typeof openPause==='function' && !(typeof TUT!=='undefined' && TUT)) hd.appendChild(btn('pbBack pbPause','&#10074;&#10074;',()=>openPause()));   // pause from the playbook too
     if (chosen && (P.phase==='presnap'||G.calling)) hd.appendChild(btn('pbBack pbDone',(G.calling?'Run it back: ':'Keep ')+(G.special?SPECIAL[G.special].name:PLAYS[G.sel].name),()=>{ if (G.calling) return finishCall(); G.pbOpen=false; buildCards(); }));
     if (G.pbStep==='form'){
       for (const fk of FORM_ORDER){ const pe=persOf(fk);
@@ -4496,7 +4508,9 @@ $('sndBtn').onclick=()=>{ SND.on=!SND.on; audioInit(); if (master) master.gain.v
 for (const ev of ['pointerdown','keydown']) addEventListener(ev,()=>audioInit(),{capture:true});
 
 let last=performance.now(), acc=0, TS=1, camV=0;
+var PAUSED=false;   // the pause menu freezes everything: clocks, players, the ball
 function frame(now){
+  if (PAUSED){ last=now; requestAnimationFrame(frame); return; }
   let dt=Math.min(0.05,(now-last)/1000); last=now;
   // time eases down into every ball contact (and stays slow for the big ones), then eases back - no hard speed jumps
   const tsT = (P.slow>0 ? 0.28 : (PC && PC.tt<0.16 ? 0.4+0.6*(PC.tt/0.16) : 1))*(typeof tutSlow==='function'?tutSlow():1); if (P.slow>0) P.slow-=dt;
@@ -4962,7 +4976,11 @@ const ACT={
   pickteam:v=>{ SZ.sel=v; szRender(); },
   startseason:()=>{ const s=freeSlot(); if (s) return beginSeason(SZ.sel,s);
     SZ.modal={html:'<div class="bung" style="font-size:20px;color:#ffd84a">All three slots are full</div><div class="zlt" style="font-size:13px">Pick one to replace. That season is deleted.</div>', btns:[1,2,3].map(n=>({t:'Slot '+n, f:()=>beginSeason(SZ.sel,n)})).concat([{t:'Cancel',f:()=>{}}])}; szRender(); },
-  load:v=>{ { const L=liveRead(); if (L && L.season && L.slot===+v) return resumeLive(); } const S=loadSeason(+v); if (!S) return; SEASON=S; SEASON.slot=+v; SZ.tab='hub'; szShow('hub'); },
+  load:v=>{ const S=loadSeason(+v); if (!S) return; SEASON=S; SEASON.slot=+v; SZ.tab='hub';
+    { const L=liveRead(); if (L && L.season && L.slot===+v)   // a game is in progress: ask, don't drop you straight onto the field
+      SZ.modal={html:'<div class="lbl">GAME IN PROGRESS</div><div class="bung" style="font-size:22px;color:#ffd84a">'+liveScore(L)+'</div><div class="zlt" style="font-size:13px">Pick it back up at the same down, or look around your season first.</div>',
+        btns:[{t:'Resume game',l:'BACK IN!',f:()=>setTimeout(resumeLive,0)},{t:'Not now'}]}; }
+    szShow('hub'); },
   conf:v=>{ SZ.conf=v; szRender(); },
   rtab:v=>{ SZ.rtab=+v; szRender(); },
   pick:v=>{ SZ.pick=v; szRender(); },
@@ -5112,7 +5130,9 @@ function resumeLive(){ demoStop(); const L=liveRead(); if (!L) return szShow('ho
   const _ng=newGameReset; newGameReset=function(){ liveClear(); LIVE_MENU=false; return _ng.apply(this,arguments); };
   const _sf=seasonFinal; seasonFinal=function(){ liveClear(); SZ_GUARD=performance.now()+700; return _sf.apply(this,arguments); };
   document.addEventListener('visibilitychange',()=>{ if (document.hidden) liveSave(); });
-  $('menuBtn').onclick=()=>{ liveSave(); LIVE_MENU=!!liveRead(); szShow('home'); };
+  $('menuBtn').onclick=()=>openPause();
+  $('menuBtn').innerHTML='&#10074;&#10074; pause';
+  document.addEventListener('visibilitychange',()=>{ if (document.hidden && inGame()) openPause(); });   // phone locked or app switched: it waits for you
   addEventListener('pagehide',liveSave); setInterval(()=>{ if (!document.hidden) liveSave(); },4000); }
 if (/[?&]quick\b/.test(location.search)){ $('help').style.display='flex'; /* test hook: straight to a quick game */ } else { $('help').style.display='none'; szShow('home'); }   // always open on the home screen: Continue or Resume takes you back in
 { const bt=$('boot'); if (bt){ bt.classList.add('out'); setTimeout(()=>bt.remove(),380); } }
@@ -5127,6 +5147,27 @@ function quickFinal(){ liveClear(); SZ_GUARD=performance.now()+700; G.pbOpen=fal
   el.style.display='flex'; const armed=performance.now()+650;
   el.querySelector('.qa').onclick=()=>{ if (performance.now()<armed) return; el.style.display='none'; newGameReset(); };
   el.querySelector('.qb').onclick=()=>{ if (performance.now()<armed) return; el.style.display='none'; szShow('home'); }; }
+
+// ===== pause: stop the game any time, then resume, save and go home, or quit =====
+function inGame(){ return !DEMO && !TUT && $('season').style.display==='none' && G && G.tossed && !G.final && $('toss').style.display!=='flex'; }
+function openPause(){ if (!inGame() || PAUSED) return; PAUSED=true;
+  let el=$('pauseBox'); if (!el){ el=document.createElement('div'); el.id='pauseBox'; $('wrap').appendChild(el); }
+  const season=!!MATCH.game, c=Math.max(0,G.clock), m=Math.floor(c/60), sec=String(Math.floor(c%60)).padStart(2,'0');
+  const mid=!(P.phase==='presnap'||P.phase==='dead');
+  el.innerHTML='<div class="pcard"><div class="bung pz">PAUSED</div>'
+    +'<div class="psc">'+chipH(MATCH.us,34,34,11)+'<b>'+esc(MATCH.us.ab)+'</b><span class="bung">'+G.score+' – '+G.opp+'</span><b>'+esc(MATCH.them.ab)+'</b>'+chipH(MATCH.them,34,34,11)+'</div>'
+    +'<div class="pq">'+(G.qtr>4?'OT':['1st','2nd','3rd','4th'][G.qtr-1])+' quarter · '+m+':'+sec+'</div>'
+    +'<button class="p1">Resume</button>'
+    +'<button class="p2">Save &amp; go home</button>'
+    +'<div class="pnote">'+(mid?'Saved at the start of this down. ':'')+(season?'Pick it up from your season.':'Pick it up with Resume on the home screen.')+'</div>'
+    +(season?'':'<button class="p3">Quit game</button>')+'</div>';
+  el.style.display='flex';
+  el.querySelector('.p1').onclick=()=>closePause();
+  el.querySelector('.p2').onclick=()=>{ closePause(true); if (P.phase==='presnap'||P.phase==='dead') liveSave(); LIVE_MENU=!!liveRead(); G.pbOpen=false; $('calls').style.display='none'; szShow('home'); };
+  const q=el.querySelector('.p3'); if (q) q.onclick=()=>{ if (q.dataset.sure){ closePause(true); liveClear(); LIVE_MENU=false; G.final=true; G.finalDone=true; G.pbOpen=false; $('calls').style.display='none'; szShow('home'); }
+    else { q.dataset.sure=1; q.textContent='Tap again to quit - this game is lost'; q.classList.add('sure'); } };
+}
+function closePause(silent){ PAUSED=false; const el=$('pauseBox'); if (el) el.style.display='none'; }
 
 // ======================= TUTORIAL =======================
 // A guided practice on the real field: a coach card says what to do, a ghost thumb shows the gesture,
@@ -5276,7 +5317,7 @@ $('helpBtn').onclick=()=>{ $('help').style.display='flex'; };
 
 </script>
 <script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');</script>
-<script>(function(){ var B='1797865789', pend=false;
+<script>(function(){ var B='1797866312', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';
