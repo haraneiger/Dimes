@@ -783,7 +783,7 @@ function routeVel(R,t){ const a=routePos(R,t-0.05), b=routePos(R,t); return {x:(
 
 // ======================= GAME / DRIVE STATE =======================
 function newGame(){
-  const G={score:0, opp:0, qtr:1, clock:CFG.game.qtr, running:false, admin:true, to:{us:3,them:3}, final:false, tmw:{}, stats:{att:0,comp:0,yds:0,td:0,int:0,sacks:0,ankles:0,dimes:0,drives:1}, sel:'slants', calling:false, callT:0};
+  const G={score:0, opp:0, qtr:1, clock:CFG.game.qtr, running:false, admin:true, to:{us:3,them:3}, final:false, finalDone:false, tmw:{}, stats:{att:0,comp:0,yds:0,td:0,int:0,sacks:0,ankles:0,dimes:0,drives:1}, sel:'slants', calling:false, callT:0};
   newDrive(G, true); return G;
 }
 function newDrive(G, first){ G.driveId=(G.driveId||0)+1; G.los=25; G.down=1; G.fd=35; if(!first) G.stats.drives++; G.defCall=pickDef(G); }
@@ -2750,8 +2750,8 @@ function driveDD(p){ if (p.kind==='pat') return 'Extra point'; return ordinal(p.
 function afterOurPossession(){ // a tap after the banner: decide what happens next
   if (G.calling) return;
   if (G.pendDrive && !WD){ if (DRV.auto) return finishDrive(true); return showDriveChoice(); }
-  if (G.final){ if (performance.now()-deadReal<1100) return;   // let the FINAL sink in: a tap during it doesn't skip the result
-    return MATCH.game ? seasonFinal() : quickFinal(); }
+  if (G.final){ if (G.finalDone || performance.now()-deadReal<1100) return;   // let the FINAL sink in, and only ever settle a game once
+    G.finalDone=true; return MATCH.game ? seasonFinal() : quickFinal(); }
   if (callable()) return startCall();   // next down: into the huddle, the play gets called while they jog in
   toPresnap();
 }
@@ -3998,7 +3998,7 @@ cv.addEventListener('pointerdown',e=>{
   e.preventDefault(); try{ cv.setPointerCapture(e.pointerId); }catch(_){}
   const {x,y}=local(e), now=performance.now();
   if (WD) return;
-  if (P.phase==='dead'){ if (performance.now()-deadReal>450) afterOurPossession(); return; }
+  if (P.phase==='dead'){ if (performance.now()-deadReal>450 && now-(window.AOP_T||0)>350){ window.AOP_T=now; afterOurPossession(); } return; }   // both thumbs down at once count as one tap
   if (P.phase==='kick' && P.kick && P.kick.kind==='kr'){ ptrs.set(e.pointerId,{kind:leftZone(x)?'stick':'flick',x0:x,y0:y,x,y,t0:now,len:0,samples:[{t:now,len:0}],hist:[{x,y,t:now}],juked:false}); refreshSticks(); return; }
   if (P.phase==='kick'){ ptrs.set(e.pointerId,{kind:'kicksling',x0:x,y0:y,x,y,t0:now,len:0,samples:[{t:now,len:0}]}); return; }
   if (P.phase==='presnap' && P.kick) return;
@@ -5276,7 +5276,7 @@ $('helpBtn').onclick=()=>{ $('help').style.display='flex'; };
 
 </script>
 <script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');</script>
-<script>(function(){ var B='1797865400', pend=false;
+<script>(function(){ var B='1797865789', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';
