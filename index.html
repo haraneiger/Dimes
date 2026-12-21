@@ -1592,7 +1592,7 @@ function simDrive(G, start){
     if (down===4){ const call=oppFourth(G,yl,dist), fgd=100-yl+17;
       if (call==='fg'){ const good=fgMake(fgd); plays.push({...base, kind:'fg', good, yds:0, txt:nm('K')+' '+fgd+'-yard field goal '+(good?'is good':'is no good')}); end=tick(4,false)||(good?'fg':'fgmiss'); if (good) pts=3; break; }
       if (call==='punt'){ land=oppPuntLand(yl); const net=Math.min(100,land)-yl;
-        plays.push({...base, kind:'punt', yds:net, txt:nm('P')+' punts '+(land>=100?'into the end zone, touchback':net+' yards')}); end=tick(5,false)||'punt'; break; } }
+        plays.push({...base, kind:'punt', yds:net, txt:nm('P')+' punts '+(land>=100?'into the end zone, touchback':'it away · you field it')}); end=tick(5,false)||'punt'; break; } }
     const tempo=oppTempo(G), pass = rand() < oppPassP(G,dist);
     let pl={...base}, y=0, stop=false, to=null;
     if (pass){
@@ -1636,7 +1636,8 @@ function applyDrive(G,D){ // settle the other side's drive: points, and where yo
   const e=D.end; G.opp+=D.pts; if (D.pts>0 && !G.final && e!=='half') G.after='kr';
   if (!G.final && e!=='half'){
     if (e==='punt'){ const l=D.land; if (l>=100) G.los=20; else { G.after='pr'; G.prLOS=clamp(Math.round(100-D.yl),1,99); G.prLand=l; G.los=G.prLOS; } }   // you field it and return it
-    else if (e==='int'||e==='fumble'||e==='downs'||e==='fgmiss') G.los=clamp(Math.round(100-D.yl),1,99);
+    else if (e==='fgmiss') G.los=clamp(Math.round(107-D.yl),20,99);   // missed FG: ball at the spot of the kick, never inside the 20
+    else if (e==='int'||e==='fumble'||e==='downs') G.los=clamp(Math.round(100-D.yl),1,99);
     else if (e==='safety'){ G.score+=2; G.los=35; }
     else if (e==='pick6'){ G.score+=6; G.after='try'; G.los=25; }
     G.fd=Math.min(100,G.los+10); G.down=1; }
@@ -1806,8 +1807,9 @@ function krStep(P,dt){
 }
 function krJuke(P,dir){ // same feel as a juke from scrimmage: a hard cut; tacklers closing in bite on it
   const k=P.kick; if (!k || k.kind!=='kr' || k.st!=='ret' || (k.jcd||0)>P.t) return false;
-  k.jcd=P.t+0.55; k.jk={dir:Math.sign(dir)||1, t:0.18}; let ank=0;
-  for (const d of P.def){ const dist=hyp(d.x-k.ret.x,d.y-k.ret.y); if (dist>1.2 && dist<4.2 && !d.fight){ d.stumble=0.7; ank++; } }
+  k.jcd=P.t+0.9; k.jk={dir:Math.sign(dir)||1, t:0.18}; let ank=0;
+  for (const d of P.def){ const dist=hyp(d.x-k.ret.x,d.y-k.ret.y); if (d.fight || dist<1.2 || dist>3.6) continue;   // timed right, he bites - but these are cover men flying down, not every one buys it
+    const p = dist<1.8 ? 0.35 : dist<2.8 ? 0.6 : 0.4; if (rand()<p){ d.stumble=0.42; ank++; } }
   if (ank){ fx(P,k.ret.x,k.ret.y+1.5,ank>1?'ANKLES x'+ank+'!':'ANKLES!','#ffd84a',20); buzz(25); } else fx(P,k.ret.x,k.ret.y+1.2,'juke','#ffffffaa',12);
   return true;
 }
@@ -2009,7 +2011,7 @@ function fgFlight(P,dt){
   if (k.ft>6) { if (!k.crossed){ k.good=false; k.short=true; } endKick(P); }
 }
 function puntFlight(P,dt){
-  const k=P.kick, b=k.ball; k.ft+=dt; const u=Math.min(1,k.ft/k.T);
+  const k=P.kick, b=k.ball; if (!b||!k.from||!k.land) return; k.ft+=dt; const u=Math.min(1,k.ft/k.T);
   b.x=lerp(k.from.x,k.land.x,u); b.y=lerp(k.from.y,k.land.y,u); b.z=k.from.z*(1-u)+0.5*KK.g*k.T*k.T*u*(1-u);
   k.camY=b.y;
   if (k.kind!=='ko') coverMove(P,dt,1);
@@ -2094,7 +2096,7 @@ function retPursue(P,dt){
   const k=P.kick, R=k.carrier, free=freeCovers(P); if (!free.length) return;
   const byLane=[...free].sort((a,b)=>(a.lane||0)-(b.lane||0)), contain=[byLane[0],byLane[byLane.length-1]];
   for (const o of coversOf(P)) if (!free.includes(o)) o.blocked=true; else o.blocked=false;
-  for (const o of free){ const d0=hyp(R.x-o.x,R.y-o.y), sp=o===P.qb||o===P.def[10]?6.2:(k.user?8.3:8.0);
+  for (const o of free){ const d0=hyp(R.x-o.x,R.y-o.y), sp=o===P.qb||o===P.def[10]?6.2:(k.user?8.6:8.0);
     const lead=clamp(d0/sp*0.65,0,1.1); let tx=R.x+(R.vx||0)*lead, ty=R.y+(R.vy||0)*lead;      // pursuit angle: run to where he'll be
     const lane=clamp((o.lane||0)*0.35,-9,9)*clamp((d0-3)/18,0,1); tx+=lane;                // stay in your lane until you're close
     if (contain.includes(o) && d0>3.5 && free.length>2){ const out=o===contain[0]?-1:1; tx=Math.min(Math.max(tx, out>0?R.x+3.2:-1e9), out<0?R.x-3.2:1e9); }   // keep him inside
@@ -2107,7 +2109,7 @@ function returnerSteer(P,dt){ // run to daylight: away from free tacklers ahead,
   const k=P.kick, R=k.carrier, free=freeCovers(P); let ax=k.side*0.8, ay=0;
   for (const c of free){ const dx=R.x-c.x, dy=R.y-c.y, d=Math.hypot(dx,dy); if (d>14 || dy>3) continue; const w=1/Math.max(1.5,d*d)*24; ax+=dx/Math.max(0.5,d)*w; ay+=Math.max(0,dy)*0.02; }
   if (R.x<4) ax+=(4-R.x)*1.5; if (R.x>CFG.fieldW-4) ax-=(R.x-(CFG.fieldW-4))*1.5;
-  if (k.user){ const v=k.punt?7.3:7.7, st=P.input.steer;
+  if (k.user){ const v=(k.punt?6.8:6.9)*(k.rt2<0.5?0.62+0.76*k.rt2:1), st=P.input.steer;   // slower than the coverage, and he has to get going after the catch
     if (k.jk && k.jk.t>0){ k.jk.t-=dt; R.vx=k.jk.dir*(CFG.jukeSpeed||7); R.vy=-Math.max(2,Math.abs(R.vy||0)*0.6); }
     else if (st){ const tvx=st.x*v, tvy=-st.y*v; accelTo(R,tvx,tvy,CFG.carAccel||20,dt); }
     else { let hx=R.vx||0, hy=R.vy||-1; const m=Math.hypot(hx,hy)||1; hx/=m; hy/=m; hy-=1.2*dt; const n=Math.hypot(hx,hy); accelTo(R,hx/n*v,hy/n*v,CFG.carAccel||20,dt); }
@@ -2827,8 +2829,11 @@ function wdNext(){
   const W_=WD, R=rostersFor(G);
   if (W_.end){ return wdFinish(); }
   if (W_.down===4 && !oppKneel(G,4)){ const dist=W_.fd-W_.yl, call=oppFourth(G,W_.yl,dist), fgd=100-W_.yl+17;
-    if (call==='fg'){ const good=fgMake(fgd); W_.msg=R.them.by.K.short+' '+fgd+'-yard field goal '+(good?'is good':'is no good'); W_.end=good?'fg':'fgmiss'; if (good) W_.pts=3; wdKickClock(4); return; }
-    if (call==='punt'){ W_.land=oppPuntLand(W_.yl); const net=Math.min(100,W_.land)-W_.yl; W_.msg=R.them.by.P.short+' punts '+(W_.land>=100?'into the end zone, touchback':net+' yards'); W_.end='punt'; wdKickClock(5); return; }
+    if (call==='fg'){ const good=fgMake(fgd); W_.msg='4th & '+(W_.fd>=100?'Goal':dist)+' · '+R.them.by.K.short+' lines up a '+fgd+'-yard field goal...';   // the call first, the result once it's kicked
+      W_.msg2=R.them.by.K.short+' from '+fgd+' yards: '+(good?"it's GOOD":'NO GOOD'); W_.end=good?'fg':'fgmiss'; if (good) W_.pts=3; wdKickClock(4); return; }
+    if (call==='punt'){ W_.land=oppPuntLand(W_.yl); W_.msg='4th & '+(W_.fd>=100?'Goal':dist)+' at '+driveYard(W_.yl)+' · '+THEM_N()+' send out the punt team';
+      if (W_.land>=100) W_.msg2=R.them.by.P.short+' punts it into the end zone · touchback'; else W_.msg2=R.them.by.P.short+' punts · get ready to field it';
+      W_.end='punt'; wdKickClock(5); return; }
     W_.goFor=true; }
   const kneel=oppKneel(G,W_.down), [fk,k]=kneel?['doubles',FORMS.doubles.plays.find(x=>PLAYS[x].run)]:wdCall(), defs=['C1','C2','C3','BLITZ'], dk=defs[Math.floor(rand()*4)];
   P=makePlay({los:W_.yl}, k, dk, fk); P.wd=true; PREVPOS=null; staffOffense(P,R.them.by,'D'); staffDefense(P,R.us.by,'O'); P.pt=99;
@@ -2865,6 +2870,7 @@ function wdTick(dt){
     if (!W_.qPend && !G.final){ const ev=clockRun(G,dt,false); W_.used+=dt; if (ev.twoMin) W_.twoPend=true; if (G.clock<=0) W_.qPend=true; updHUD(); }
     if (P.phase==='dead' && P.result) wdResolve(); return; }
   if (W_.state==='post'){ if (W_.t>1.7) wdNext(); return; }
+  if (W_.state==='kick' && W_.msg2 && W_.t>1.3){ W_.msg=W_.msg2; W_.msg2=null; updHUD(); }
   if (W_.state==='kick'){ if (W_.rem>0){ const d=Math.min(W_.rem, W_.rate*dt); W_.rem-=d; const q=wdRun(d,false); updHUD(); if (q){ W_.rem=0; if (q==='final') W_.end=W_.end==='fg'?'fg':'final'; } }
     if (W_.t>2.2){ if (W_.rem>0){ const q=wdRun(W_.rem,false); W_.rem=0; if (q==='final' && W_.end!=='fg') W_.end='final'; } wdFinish(); } return; }
 }
@@ -5126,7 +5132,7 @@ function resumeLive(){ demoStop(); const L=liveRead(); if (!L) return szShow('ho
       const R=S.rosters[S.me], all=[...(R.list||[]),...(R.bench||[])]; G.pst={};
       for (const [id,st] of Object.entries(L.pst||{})){ const ref=all.find(p=>String(p.id)===id); if (ref) G.pst[id]=Object.assign({ref},st); } }
     else { G.rost=null; G.pst={}; }
-    $('toss').style.display='none'; $('help').style.display='none'; LIVE_MENU=false; G.pbStep='form'; szHide(); afterOurPossession(); if (P.phase==='presnap'){ G.pbOpen=true; buildCards(); $('calls').style.display='block'; } updHUD(); }, 60); }
+    $('toss').style.display='none'; $('help').style.display='none'; LIVE_MENU=false; G.pbStep='form'; szHide(); afterOurPossession(); if (P.phase==='presnap' && !P.kick && !G.special){ G.pbOpen=true; buildCards(); $('calls').style.display='block'; } else if (P.kick){ G.pbOpen=false; buildCards(); } updHUD(); }, 60); }   // a kick or return picks up as a kick, never with the playbook open
 { const _tp=toPresnap; toPresnap=function(){ const r=_tp.apply(this,arguments); setTimeout(liveSave,0); return r; };
   const _ng=newGameReset; newGameReset=function(){ liveClear(); LIVE_MENU=false; return _ng.apply(this,arguments); };
   const _sf=seasonFinal; seasonFinal=function(){ liveClear(); SZ_GUARD=performance.now()+700; return _sf.apply(this,arguments); };
@@ -5325,7 +5331,7 @@ $('helpBtn').onclick=()=>{ $('help').style.display='flex'; };
 
 </script>
 <script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');</script>
-<script>(function(){ var B='1797866625', pend=false;
+<script>(function(){ var B='1797868196', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';
