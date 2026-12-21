@@ -4714,7 +4714,8 @@ function hubTab(){ const S=S_(), me=myTeam(), nu=nextUp(), Lr=leaders(S);
       +'<div class="lbl" style="display:flex;justify-content:space-between"><span>'+(nu.kind==='po'?RNAME[S.playoffs.round].toUpperCase():'WEEK '+(S.week+1)+' · NEXT GAME')+'</span><span style="color:#ffd84a">'+(home?'HOME':'AWAY')+'</span></div>'
       +'<div class="zrow" style="justify-content:space-between">'+[me,opp].map((t,i)=>'<div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:110px">'+chipH(t,56,56,17)+'<span style="font-size:13px;font-weight:700;text-align:center">'+esc(teamShort(t))+'</span><span class="zlt" style="font-size:11px">'+wl(recordOf(S,t.ab))+' · OVR '+(i?oR.ovr:mR.ovr)+'</span></div>').join(''+shineT('VS',22)+'')+'</div>'
       +'<div class="zlt" style="font-size:12px;text-align:center">Watch out for: '+star.pos+' '+esc(star.short)+', '+star.ovr+' overall</div>'
-      +'<button class="jb gold" data-a="play" data-l="KICKOFF!" style="margin-top:auto;min-height:46px;font-family:Bungee,sans-serif;font-size:18px">Play game</button>'
+      +(()=>{ const L=liveRead(), on=L&&L.season&&S&&L.slot===S.slot&&L.week===S.week;   // a game you paused shows as resumable right here
+        return '<button class="jb gold" data-a="play" data-l="'+(on?'BACK IN!':'KICKOFF!')+'" style="margin-top:auto;min-height:46px;font-family:Bungee,sans-serif;font-size:18px">'+(on?'Resume game':'Play game')+'</button>'+(on?'<div class="zlt" style="font-size:12px;text-align:center;margin-top:4px">In progress · '+liveScore(L)+'</div>':''); })()
       +'<div class="zrow"><button class="jb dark" data-a="simgame" data-l="SIM" style="flex:1;min-height:42px;font-size:13px;font-weight:700">Sim this game</button>'+(nu.kind==='game'?'<button class="jb dark" data-a="tab" data-v="schedule" style="flex:1;min-height:42px;font-size:13px;font-weight:700">Sim to week…</button>':'')+'</div></div>'; }
   else if (nu.kind==='bye') next='<div class="zcard" style="width:300px;flex:none;border:2px solid #3a4563;justify-content:center;align-items:center;text-align:center;gap:10px"><div class="lbl">WEEK '+(S.week+1)+'</div><div class="bung" style="font-size:26px;color:#ffd84a">Bye week</div><div class="zlt" style="font-size:12px">Your team rests. The rest of the league plays.</div><button class="jb gold" data-a="simgame" data-l="NEXT!" style="min-height:46px;padding:0 24px;font-family:Bungee,sans-serif;font-size:16px">Sim the week</button></div>';
   else if (nu.kind==='out') next='<div class="zcard" style="width:300px;flex:none;border:2px solid #3a4563;justify-content:center;align-items:center;text-align:center;gap:10px"><div class="lbl">PLAYOFFS</div><div class="bung" style="font-size:22px">Your season is over</div><div class="zlt" style="font-size:12px">'+RNAME[S.playoffs.round]+' round is on.</div><button class="jb gold" data-a="simpo" style="min-height:46px;padding:0 20px;font-family:Bungee,sans-serif;font-size:15px">Sim the rest</button></div>';
@@ -5156,18 +5157,25 @@ function openPause(){ if (!inGame() || PAUSED) return; PAUSED=true;
   const mid=!(P.phase==='presnap'||P.phase==='dead');
   el.innerHTML='<div class="pcard"><div class="bung pz">PAUSED</div>'
     +'<div class="psc">'+chipH(MATCH.us,34,34,11)+'<b>'+esc(MATCH.us.ab)+'</b><span class="bung">'+G.score+' – '+G.opp+'</span><b>'+esc(MATCH.them.ab)+'</b>'+chipH(MATCH.them,34,34,11)+'</div>'
-    +'<div class="pq">'+(G.qtr>4?'OT':['1st','2nd','3rd','4th'][G.qtr-1])+' quarter · '+m+':'+sec+'</div>'
+    +'<div class="pq">'+(G.qtr>4?'OT':['1st','2nd','3rd','4th'][G.qtr-1])+' quarter · '+m+':'+sec+(season?' · Week '+(MATCH.game.week+1):' · Quick game')+'</div>'
     +'<button class="p1">Resume</button>'
-    +'<button class="p2">Save &amp; go home</button>'
-    +'<div class="pnote">'+(mid?'Saved at the start of this down. ':'')+(season?'Pick it up from your season.':'Pick it up with Resume on the home screen.')+'</div>'
-    +(season?'':'<button class="p3">Quit game</button>')+'</div>';
+    +'<button class="p2">'+(season?'Save &amp; go to season':'Save &amp; go home')+'</button>'
+    +'<div class="pnote">'+(mid?'Saved at the start of this down. ':'')+(season?'Your season, standings and roster are all there. Resume game from the season hub.':'Pick it up with Resume on the home screen.')+'</div>'
+    +'<button class="p3">Quit this game</button></div>';
   el.style.display='flex';
+  const leave=()=>{ closePause(true); G.pbOpen=false; $('calls').style.display='none'; };
+  const toSeason=()=>{ const sl=S_()&&S_().slot; MATCH.season=false; MATCH.game=null; if (sl){ const S=loadSeason(sl); if (S){ S.slot=sl; SEASON=S; } } SZ.tab='hub'; szShow('hub'); };
   el.querySelector('.p1').onclick=()=>closePause();
-  el.querySelector('.p2').onclick=()=>{ closePause(true); if (P.phase==='presnap'||P.phase==='dead') liveSave(); LIVE_MENU=!!liveRead(); G.pbOpen=false; $('calls').style.display='none'; szShow('home'); };
-  const q=el.querySelector('.p3'); if (q) q.onclick=()=>{ if (q.dataset.sure){ closePause(true); liveClear(); LIVE_MENU=false; G.final=true; G.finalDone=true; G.pbOpen=false; $('calls').style.display='none'; szShow('home'); }
-    else { q.dataset.sure=1; q.textContent='Tap again to quit - this game is lost'; q.classList.add('sure'); } };
+  el.querySelector('.p2').onclick=()=>{ leave(); if (P.phase==='presnap'||P.phase==='dead') liveSave(); LIVE_MENU=!!liveRead(); if (season) toSeason(); else szShow('home'); };
+  const q=el.querySelector('.p3');
+  q.onclick=()=>{ if (!q.dataset.sure){ q.dataset.sure=1; q.classList.add('sure');
+      q.textContent= season ? 'Tap again to quit - this game restarts from kickoff, your season is safe' : 'Tap again to quit - this game is lost'; return; }
+    leave(); liveClear(); LIVE_MENU=false; G.final=true; G.finalDone=true;   // only this game: the season slot, standings and roster are untouched
+    if (season) toSeason(); else szShow('home'); };
 }
 function closePause(silent){ PAUSED=false; const el=$('pauseBox'); if (el) el.style.display='none'; }
+// simming a week you had paused mid-game replaces that game: drop its save so it can't come back
+for (const k of ['simgame','simto']) if (ACT[k]){ const f=ACT[k]; ACT[k]=function(){ const L=liveRead(), S=S_(); if (L && L.season && S && L.slot===S.slot) liveClear(); return f.apply(this,arguments); }; }
 
 // ======================= TUTORIAL =======================
 // A guided practice on the real field: a coach card says what to do, a ghost thumb shows the gesture,
@@ -5317,7 +5325,7 @@ $('helpBtn').onclick=()=>{ $('help').style.display='flex'; };
 
 </script>
 <script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');</script>
-<script>(function(){ var B='1797866312', pend=false;
+<script>(function(){ var B='1797866625', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';
