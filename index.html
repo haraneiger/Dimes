@@ -358,6 +358,14 @@
   @keyframes gTap{0%,100%{transform:scale(1);opacity:.4}50%{transform:scale(.75);opacity:1}}
   #tut .g-meter i{left:60%;top:55%;animation:gMeter 2.2s ease-in-out infinite}
   @keyframes gMeter{0%{transform:none;opacity:0}10%{opacity:1}40%,75%{transform:translate(-70px,60px);opacity:1}85%{transform:translate(-70px,60px) scale(1.3);opacity:0}100%{opacity:0}}
+
+  #qfin{position:absolute;inset:0;z-index:92;display:none;align-items:center;justify-content:center;background:rgba(5,8,20,.6)}
+  #qfin .qcard{width:min(400px,80vw);background:#0f1630;border:2px solid #ffd84a;border-radius:14px;padding:14px 16px 16px;text-align:center;color:#e8ecf6;font-family:'Rubik',sans-serif;animation:penPop .35s cubic-bezier(.2,1.6,.4,1) both}
+  #qfin .bung{font-family:Bungee,sans-serif}
+  #qfin .lbl{font:700 12px 'Rubik',sans-serif;letter-spacing:.2em;color:#aab3c8}
+  #qfin .qsc{display:flex;align-items:center;justify-content:center;gap:14px;margin:8px 0 14px;font-size:14px} #qfin .qsc span{display:flex;align-items:center;gap:6px} #qfin .qsc .bung{font-size:28px}
+  #qfin .qbtns{display:flex;gap:10px} #qfin button{flex:1;padding:11px;border:0;border-radius:10px;font:400 17px Bungee,sans-serif;cursor:pointer}
+  #qfin .qa{background:#ffd84a;color:#3a2a00;box-shadow:0 4px 0 #a88a00} #qfin .qb{background:#24305e;color:#e8ecf6}
   /* ---- penalty card: a yellow flag, what was called, accept or decline ---- */
   #penBox{position:absolute;inset:0;z-index:90;display:none;align-items:center;justify-content:center;background:rgba(5,8,20,.55);animation:penIn .3s ease both}
   @keyframes penIn{from{opacity:0}to{opacity:1}}
@@ -2742,7 +2750,8 @@ function driveDD(p){ if (p.kind==='pat') return 'Extra point'; return ordinal(p.
 function afterOurPossession(){ // a tap after the banner: decide what happens next
   if (G.calling) return;
   if (G.pendDrive && !WD){ if (DRV.auto) return finishDrive(true); return showDriveChoice(); }
-  if (G.final) return MATCH.game ? seasonFinal() : newGameReset();
+  if (G.final){ if (performance.now()-deadReal<1100) return;   // let the FINAL sink in: a tap during it doesn't skip the result
+    return MATCH.game ? seasonFinal() : quickFinal(); }
   if (callable()) return startCall();   // next down: into the huddle, the play gets called while they jog in
   toPresnap();
 }
@@ -5025,7 +5034,8 @@ function seasonFinal(){ const S=S_(), M=MATCH.game; if (!S||!M) return;
   if (M.po){ const rd=M.round; advancePlayoffs(S); autosave(); showPoResult(g,rd); }
   else { advance(S); autosave(); showResult(M.week,true); } }
 
-$('season').addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if (!b) return; const a=b.dataset.a, v=b.dataset.v;
+let SZ_GUARD=0;   // the tap that ended the game must not land on the screen that appears under the finger
+$('season').addEventListener('click',e=>{ if (performance.now()<SZ_GUARD) return; const b=e.target.closest('[data-a]'); if (!b) return; const a=b.dataset.a, v=b.dataset.v;
   if (!ACT[a]) return; const big=(b.classList.contains('jb')&&a!=='tab')||a==='logo'; if (big) juice(b, b.dataset.l||''); if (a==='tab'){ const j=TAB_ORDER.indexOf(v); if (j>=0 && v!==SZ.tab) tabNote(j); }
   const delay = (a==='play'||a==='load'||a==='startseason'||a==='newseason'||a==='nextseason'||a==='quick'||a==='simgame') && !REDUCED ? 240 : 0;
   if (delay) setTimeout(()=>ACT[a](v),delay); else ACT[a](v); });
@@ -5100,12 +5110,23 @@ function resumeLive(){ demoStop(); const L=liveRead(); if (!L) return szShow('ho
     $('toss').style.display='none'; $('help').style.display='none'; LIVE_MENU=false; G.pbStep='form'; szHide(); afterOurPossession(); if (P.phase==='presnap'){ G.pbOpen=true; buildCards(); $('calls').style.display='block'; } updHUD(); }, 60); }
 { const _tp=toPresnap; toPresnap=function(){ const r=_tp.apply(this,arguments); setTimeout(liveSave,0); return r; };
   const _ng=newGameReset; newGameReset=function(){ liveClear(); LIVE_MENU=false; return _ng.apply(this,arguments); };
-  const _sf=seasonFinal; seasonFinal=function(){ liveClear(); return _sf.apply(this,arguments); };
+  const _sf=seasonFinal; seasonFinal=function(){ liveClear(); SZ_GUARD=performance.now()+700; return _sf.apply(this,arguments); };
   document.addEventListener('visibilitychange',()=>{ if (document.hidden) liveSave(); });
   $('menuBtn').onclick=()=>{ liveSave(); LIVE_MENU=!!liveRead(); szShow('home'); };
   addEventListener('pagehide',liveSave); setInterval(()=>{ if (!document.hidden) liveSave(); },4000); }
 if (/[?&]quick\b/.test(location.search)){ $('help').style.display='flex'; /* test hook: straight to a quick game */ } else { $('help').style.display='none'; szShow('home'); }   // always open on the home screen: Continue or Resume takes you back in
 { const bt=$('boot'); if (bt){ bt.classList.add('out'); setTimeout(()=>bt.remove(),380); } }
+
+// ===== a quick game's final: the score, then you choose - never straight into another coin toss =====
+function quickFinal(){ liveClear(); SZ_GUARD=performance.now()+700; G.pbOpen=false; $('calls').style.display='none';
+  let el=$('qfin'); if (!el){ el=document.createElement('div'); el.id='qfin'; $('wrap').appendChild(el); }
+  const us=G.score, th=G.opp, res=us>th?'WIN':us<th?'LOSS':'TIE', col=res==='WIN'?'#5fd38a':res==='LOSS'?'#ff7a6b':'#fff';
+  el.innerHTML='<div class="qcard"><div class="lbl">FINAL</div><div class="bung" style="font-size:36px;color:'+col+'">'+res+'</div>'
+    +'<div class="qsc"><span>'+chipH(MATCH.us,40,40,12)+'<b>'+esc(MATCH.us.ab)+'</b></span><span class="bung">'+us+' – '+th+'</span><span><b>'+esc(MATCH.them.ab)+'</b>'+chipH(MATCH.them,40,40,12)+'</span></div>'
+    +'<div class="qbtns"><button class="qa">Rematch</button><button class="qb">Home</button></div></div>';
+  el.style.display='flex'; const armed=performance.now()+650;
+  el.querySelector('.qa').onclick=()=>{ if (performance.now()<armed) return; el.style.display='none'; newGameReset(); };
+  el.querySelector('.qb').onclick=()=>{ if (performance.now()<armed) return; el.style.display='none'; szShow('home'); }; }
 
 // ======================= TUTORIAL =======================
 // A guided practice on the real field: a coach card says what to do, a ghost thumb shows the gesture,
