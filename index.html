@@ -2229,9 +2229,11 @@ function endKick(P){
 function applyKick(G,P){
   const r=P.result; G.special=null;
   if (r.pat){ G.after='ko'; G.running=false; if (r.good) G.score+=1; return [r.good?'Extra point good':'Extra point no good', clockOutAfterScore(G)].filter(Boolean).join(' · '); }   // tries are untimed
+  const kt = r.tb ? 0 : Math.max(3,((P.kick&&P.kick.rt2)||0)-1.1+2);   // a kickoff runs the clock from the catch: the return itself (a touchback takes none)
+  if ((r.type==='kr'||r.type==='ko') && kt>0) clockRun(G,kt,false);
   if (r.type==='kr'){ G.after=null; G.special=null; G.prLand=null; newDrive(G); G.running=false; G.admin=true;
     if (r.retTD){ G.score+=6; G.stats.td++; G.after='try'; return '+6 on the return'; }
-    G.los=clamp(Math.round(r.spot),1,99); G.fd=Math.min(100,G.los+10); return 'Your ball at '+yardTxt(G.los); }
+    G.los=clamp(Math.round(r.spot),1,99); G.fd=Math.min(100,G.los+10); const qm = G.clock<=0 ? endQuarter(G) : ''; return ['Your ball at '+yardTxt(G.los), qm].filter(Boolean).join(' · '); }
   if (r.retTD){ G.after=null; G.opp+=7; newDrive(G); G.running=false; G.admin=true; clockRun(G,P.t||0,false); if (G.clock<=0){ const m=endQuarter(G); return [THEM_N()+' return it all the way',m].join(' · '); } return THEM_N()+' return it all the way · you get it back at your 25'; }
   if (r.type==='ko'){ G.after=null; const start=clamp(Math.round(100-r.spot),1,99); return changePossession(G,null,start); }
   const ev=clockRun(G,P.t,false);
@@ -3488,15 +3490,39 @@ function drawChains(){
   let los, fd, dn, dir;
   if (WD){ los=100-WD.yl; fd=WD.fd<100?100-WD.fd:null; dn=WD.down||null; dir=-1; }
   else { if (G.special==='ko'||G.special==='kr'||G.special==='pr'||G.inTry||G.twoPt||(P.kick&&P.kick.kind!=='fg'&&P.kick.kind!=='punt')) return; los=P.los; fd=G.fd<100?G.fd:null; dn=G.down; dir=1; }
-  const x=CFG.fieldW+1.15, pole=(y,top)=>{ const a=proj(y,x,0), b=proj(y,x,3.1); if (a.behind||b.behind||a.X<-30||a.X>W+30) return null; const w=Math.max(2.5,a.s*0.16);
-      cx.fillStyle='#00000055'; cx.fillRect(a.X-w*0.5+2,a.Y-1,w*2.2,2);                                   // its shadow on the turf
-      cx.fillStyle='#1a1a1a'; cx.fillRect(a.X-w/2,b.Y,w,a.Y-b.Y);                                          // the rod
-      const bw=Math.max(10,a.s*0.95), bh=Math.max(11,a.s*0.85); cx.fillStyle='#ff6a10'; cx.fillRect(a.X-bw/2,b.Y-bh,bw,bh);   // the orange marker on top
-      cx.fillStyle='#ffffff55'; cx.fillRect(a.X-bw/2,b.Y-bh,bw,Math.max(1,bh*0.18)); if (top) top(a,b,bw,bh); return a; };
-  if (fd!=null){ const r=proj(fd-10*dir,x,0.9), f=proj(fd,x,0.9);   // the chain itself, ten yards, a little slack
-    if (!r.behind && !f.behind){ cx.strokeStyle='#d0d0d0aa'; cx.lineWidth=Math.max(1,r.s*0.05); cx.beginPath(); cx.moveTo(r.X,r.Y); cx.quadraticCurveTo((r.X+f.X)/2,(r.Y+f.Y)/2+Math.max(2,r.s*0.25),f.X,f.Y); cx.stroke(); }
-    pole(fd-10*dir); pole(fd); }
-  if (dn) pole(los,(a,b,bw,bh)=>{ cx.fillStyle='#fff'; cx.font='700 '+Math.max(7,Math.round(bh*0.82))+'px Rubik,sans-serif'; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText(String(Math.min(4,dn)),a.X,b.Y-bh/2+1); cx.textBaseline='alphabetic'; });   // the down box
+  const x=CFG.fieldW+1.25, xc=x+0.35, t=performance.now()/1000;
+  const vis=q=>!(q.behind||q.X<-40||q.X>W+40);
+  // a crew member: dark pants, a hi-vis vest over a black shirt, a cap, holding the pole in front of him
+  const crew=(y,k)=>{ const g=proj(y-0.75,xc,0), s=g.s*1.15; if (!vis(g)) return; const u=Math.max(1,s*0.06), sway=Math.sin(t*1.3+k*2.1)*u*0.6;
+    const hy=g.Y, legH=s*0.9, bodyH=s*0.7, w=s*0.34;
+    cx.fillStyle='#00000040'; cx.beginPath(); cx.ellipse(g.X,hy,w*0.9,s*0.1,0,0,7); cx.fill();
+    cx.fillStyle='#1c1f26'; cx.fillRect(g.X-w*0.45,hy-legH,w*0.38,legH); cx.fillRect(g.X+w*0.07,hy-legH,w*0.38,legH);       // legs
+    cx.fillStyle='#2a2d35'; cx.fillRect(g.X-w*0.5+sway,hy-legH-bodyH,w,bodyH);                                              // shirt
+    cx.fillStyle='#d8f03a'; cx.fillRect(g.X-w*0.42+sway,hy-legH-bodyH*0.92,w*0.84,bodyH*0.78);                              // the vest
+    cx.fillStyle='#c0c4cc'; cx.fillRect(g.X-w*0.42+sway,hy-legH-bodyH*0.45,w*0.84,Math.max(1,u*0.8));                       // reflective stripe
+    const hr=s*0.17; cx.fillStyle=['#e7b98f','#b27c52','#7a4e30'][k%3]; cx.fillRect(g.X-hr*0.8+sway,hy-legH-bodyH-hr*1.5,hr*1.6,hr*1.5);   // head
+    cx.fillStyle='#111'; cx.fillRect(g.X-hr*0.95+sway,hy-legH-bodyH-hr*1.7,hr*1.9,hr*0.55); cx.fillRect(g.X+sway,hy-legH-bodyH-hr*1.35,hr*1.1,hr*0.22); };
+  // the pole: a tall black rod topped with an orange marker; the down box carries a flip card with the down
+  const pole=(y,kind)=>{ const a=proj(y,x,0), b=proj(y,x,2.7); if (!vis(a)) return; const s=a.s, w=Math.max(2,s*0.07);
+    cx.fillStyle='#00000055'; cx.beginPath(); cx.ellipse(a.X+s*0.25,a.Y,s*0.35,s*0.06,0,0,7); cx.fill();
+    cx.fillStyle='#16181d'; cx.fillRect(a.X-w/2,b.Y,w,a.Y-b.Y); cx.fillStyle='#ffffff30'; cx.fillRect(a.X-w/2,b.Y,Math.max(1,w*0.35),a.Y-b.Y);
+    if (kind==='rod'){ const mw=Math.max(7,s*0.34), mh=Math.max(14,s*0.72), my=b.Y-mh*0.15;   // the tall padded marker
+      cx.fillStyle='#ff5a14'; cx.fillRect(a.X-mw/2,my-mh*0.85,mw,mh);
+      cx.fillStyle='#c93d0a'; cx.fillRect(a.X+mw*0.18,my-mh*0.85,mw*0.32,mh);
+      cx.fillStyle='#ffffff'; cx.fillRect(a.X-mw/2,my-mh*0.85+mh*0.12,mw,Math.max(2,mh*0.1)); cx.fillRect(a.X-mw/2,my-mh*0.85+mh*0.78,mw,Math.max(2,mh*0.1));
+      cx.fillStyle='#00000066'; cx.fillRect(a.X-mw/2,my+mh*0.15,mw,Math.max(1,s*0.03)); }
+    else { const bw=Math.max(14,s*0.62), bh=Math.max(14,s*0.6), by=b.Y-bh*0.9;                // the down box
+      cx.fillStyle='#ff5a14'; cx.fillRect(a.X-bw/2,by,bw,bh); cx.fillStyle='#c93d0a'; cx.fillRect(a.X-bw/2,by+bh*0.78,bw,bh*0.22);
+      cx.strokeStyle='#ffffffaa'; cx.lineWidth=Math.max(1,s*0.03); cx.strokeRect(a.X-bw/2+0.5,by+0.5,bw-1,bh-1);
+      cx.fillStyle='#fff'; cx.font='700 '+Math.max(10,Math.round(bh*0.8))+'px Rubik,sans-serif'; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText(String(Math.min(4,dn)),a.X,by+bh*0.44); cx.textBaseline='alphabetic';
+      cx.fillStyle='#16181d'; cx.fillRect(a.X-bw*0.55,by+bh,bw*1.1,Math.max(1.5,s*0.05)); } };   // the crossbar the card hangs from
+  // order matters for overlap: the further-right things sit on top
+  const items=[]; if (fd!=null){ items.push([fd-10*dir,'rod',0],[fd,'rod',1]); } if (dn) items.push([los,'box',2]);
+  if (fd!=null){ const r=proj(fd-10*dir,x,0.95), f=proj(fd,x,0.95), n=24;   // ten yards of chain: a sagging run of links
+    if (vis(r)||vis(f)){ const sag=Math.max(4,r.s*0.55); cx.fillStyle='#b8bcc4';
+      for (let i=0;i<=n;i++){ const u=i/n, X=r.X+(f.X-r.X)*u, Y=r.Y+(f.Y-r.Y)*u+sag*4*u*(1-u), sz=Math.max(1.5,r.s*0.045); cx.fillRect(X-sz/2,Y-sz/2,sz,sz*(i%2?0.6:1)); } } }
+  for (const [y,kind,k] of items) crew(y,k);
+  for (const [y,kind] of items) pole(y,kind);
 }
 function gline(y0,x0,y1,x1,col,w){ const a=proj(y0,x0), b=proj(y1,x1); if (QC && (a.behind||b.behind)) return; cx.strokeStyle=col; cx.lineWidth=w; cx.beginPath(); cx.moveTo(a.X,a.Y); cx.lineTo(b.X,b.Y); cx.stroke(); }
 function gcircle(y,x,r,col,w,a0,a1){ cx.strokeStyle=col; cx.lineWidth=w; cx.beginPath(); const n=40, A0=a0??0, A1=a1??Math.PI*2;
@@ -3555,7 +3581,6 @@ function drawField_(mir){
   if (WD){ gline(100-WD.yl,0,100-WD.yl,CFG.fieldW,'#3d8bff',3); if (WD.fd<100) gline(100-WD.fd,0,100-WD.fd,CFG.fieldW,'#ffe14a',3.5); }
   else { gline(P.los,0,P.los,CFG.fieldW,'#3d8bff',3);
   if (G.fd<100 && G.special!=='ko' && G.special!=='kr' && G.special!=='pr' && !G.inTry) gline(G.fd,0,G.fd,CFG.fieldW,'#ffe14a',3.5); }
-  try{ drawChains(); }catch(e){}
 }
 
 function drawRoutes(alpha){
@@ -4221,8 +4246,9 @@ function render_(){
   list.push({p:P.qb,t:'O',o:{ring:P.carrier===P.qb?'#ffe14a':(P.qb.hasBall?'#ffe14a70':null),ball:P.qb.hasBall||P.carrier===P.qb}});
   if (P.kick && P.kick.ret && P.kick.st==='ret'){ /* returner carries it: drawn by drawKickSide */ }
   if (!V3) for (const o of OFFS) if (o.x!=null) list.push({p:o,t:'R'});
+  list.push({chain:1, p:{x:CFG.fieldW+1.25, y:P.los}});   // the chain crew stands between the bench and the field
   if (QC) list.sort((a,b)=>depthQ(b.p)-depthQ(a.p)); else list.sort((a,b)=>b.p.x-a.p.x);
-  for (const it of list){ if (V3) drawMarks3D(it.p,it.o); else drawPlayer(it.p,it.t,it.o); }
+  for (const it of list){ if (it.chain){ try{ drawChains(); }catch(e){} continue; } if (V3) drawMarks3D(it.p,it.o); else drawPlayer(it.p,it.t,it.o); }
   if (P.phase==='run'&&P.carrier){ const c=P.carrier, q=proj(c.y,c.x); // juke recharge
     cx.fillStyle='#00000090'; cx.fillRect(q.X-12,q.Y+5,24,4);
     cx.fillStyle=P.jk.cd>0?'#ff8a4a':'#7dff9a'; cx.fillRect(q.X-12,q.Y+5,24*(1-Math.max(0,P.jk.cd)/CFG.jukeCD),4); }
@@ -6049,7 +6075,7 @@ $('helpBtn').onclick=()=>{ $('help').style.display='flex'; };
 
 </script>
 <script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');</script>
-<script>(function(){ var B='1797884290', pend=false;
+<script>(function(){ var B='1797885294', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';
