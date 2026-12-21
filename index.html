@@ -5255,6 +5255,17 @@ function mkTradeModal(){ const S=S_(), T=SZ.trade; if (!T) return null; const M=
     +'<div class="zrow" style="justify-content:center"><button class="jb '+(side==='y'?'mkY on':'dark')+'" data-a="mkSide" data-v="y" style="min-height:36px;padding:0 16px;font-weight:700;width:auto;font-size:14px">Yes '+fmtC(p)+'</button><button class="jb '+(side==='n'?'mkNo on':'dark')+'" data-a="mkSide" data-v="n" style="min-height:36px;padding:0 16px;font-weight:700;width:auto;font-size:14px">No '+fmtC(1-p)+'</button></div>'
     +'<div class="zrow" style="justify-content:center;flex-wrap:wrap;gap:6px">'+chips+'</div>'+prev+'<div class="mut" style="font-size:11px">Cash '+fmtD(W.cash)+' · '+Math.round(price*100)+'¢ means the market gives it a '+fmtP(price)+' chance</div>',
     btns:[{t:amt>=1?'Buy '+(side==='y'?'Yes':'No')+' · D$'+amt:'Not enough cash', l:'BOUGHT!', f:()=>{ if (amt<1) return; const r=mkTrade(S,T.k,T.id,side,amt); SZ.trade=null; if (r) autosave(); }},{t:'Cancel', f:()=>{ SZ.trade=null; }}]}; }
+// ---- simming skips your games: always ask first ----
+{ const A={...ACT}, cnt=(S,to)=>{ let n=0; for (let w=S.week; w<Math.min(to,S.weeks.length); w++) if (myGame(S,w)) n++; return n; };
+  const ask=(title,sub,go,lbl)=>{ SZ.modal={html:'<div class="lbl">ARE YOU SURE?</div><div class="bung" style="font-size:22px;color:#ffd84a">'+title+'</div><div class="zlt" style="font-size:13px">'+sub+'</div>',
+      btns:[{t:'Keep playing',l:''},{t:lbl||'Sim it',l:'SIM',f:()=>setTimeout(go,0)}]}; szRender(); };
+  ACT.simto=v=>{ const S=S_(), to=+v, n=cnt(S,to);
+    if (n<=0) return A.simto(v);
+    ask(to>=S.weeks.length?'Sim to the playoffs?':'Sim to week '+(to+1)+'?', 'This skips <b>'+n+'</b> of your game'+(n===1?'':'s')+'. The results are final and can\'t be undone.', ()=>A.simto(v), 'Sim '+n+' game'+(n===1?'':'s')); };
+  ACT.simgame=v=>{ const S=S_(), nu=nextUp();
+    if (nu.kind==='bye') return A.simgame(v);
+    ask('Sim this game?', 'You won\'t play it. The result is final and can\'t be undone.', ()=>A.simgame(v), 'Sim game'); };
+  ACT.simpo=v=>ask('Sim the rest of the playoffs?', 'Every remaining playoff game is simmed. The results are final and can\'t be undone.', ()=>A.simpo(v), 'Sim playoffs'); }
 // when a market settles, the next time you're in the hub it's announced: the winners and what your book got paid
 { const _r=szRender; szRender=function(){ const S=SEASON;
     if (S && S.mkNews && S.mkNews.length && SZ.screen==='hub' && !SZ.modal){ const N=S.mkNews; S.mkNews=[]; try{ autosave(); }catch(e){}
@@ -5728,7 +5739,7 @@ $('helpBtn').onclick=()=>{ $('help').style.display='flex'; };
 
 </script>
 <script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');</script>
-<script>(function(){ var B='1797879912', pend=false;
+<script>(function(){ var B='1797880238', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';
