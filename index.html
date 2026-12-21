@@ -348,6 +348,10 @@
   #tut .tgest{position:absolute;inset:0}
   #tut .tgest i{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.28);border:3px solid rgba(255,255,255,.85);box-shadow:0 0 18px rgba(255,255,255,.5)}
   #tut .g-sling i{left:72%;top:52%;animation:gSling 1.6s ease-in-out infinite}
+  #tut .tcard,#tut .tpill{transition:opacity .35s ease}
+  #tut.playing .tcard,#tut.playing .tpill{opacity:.1!important;pointer-events:none}
+  #cards .card.tLock{opacity:.28;filter:grayscale(1);pointer-events:none}
+  #cards .card.tPick{outline:3px solid #ffd84a;outline-offset:-3px}
   #tut.m-drill .tcard{top:4px;width:min(560px,60vw);padding:6px 12px 7px;font-size:12.5px;line-height:1.3}
   #tut.m-drill .ttl{font-size:14px} #tut.m-drill .tdots{display:none}
   #tut .tprog{display:flex;align-items:center;gap:5px;margin-top:5px;font:700 12px 'Rubik',sans-serif;color:#ffe680}
@@ -5339,7 +5343,7 @@ function tutField(S){ S=S||{};
   P.tutWatch={}; }
 function tutGo(i){
   TUT.i=i; TUT.r={tries:(TUT.r&&TUT.r.step===i)?TUT.r.tries:0, step:i}; TUT.st='run'; TUT.msg=null;
-  const s=TUT_STEPS[i]; TUT.dn=0; TUT.dmiss=0; P.drill=null;
+  const s=TUT_STEPS[i]; TUT.dn=0; TUT.dmiss=0; TUT.touched=false; P.drill=null;
   if (s.drill) drillSetup(s);
   else if (s.setup || s.play || s.needSnap) tutField(s.setup||{los:30,down:1,fd:40});
   tutRender(); }
@@ -5374,6 +5378,9 @@ function tutRender(extra){
   TUT.key=text+'|'+showG+'|'+G.pbStep+'|'+G.pbOpen+'|'+TUT.st; }
 function tutTick(){
   if (!TUT) return; const s=TUT_STEPS[TUT.i], r=TUT.r;
+  { const el=$('tut'), act=P.phase==='live'||P.phase==='run'||P.phase==='air'||P.phase==='ret'||(P.kick&&P.phase==='kick');
+    const play=!!(el && TUT.touched && !TUT.msg && !s.btn && !G.pbOpen && act && (!s.drill || (P.drill&&P.drill.st==='go')));
+    if (el && el.classList.contains('playing')!==play) el.classList.toggle('playing',play); }
   G.clock=900; G.running=false; if (P.phase==='presnap') P.pt=0;
   // watch what the player does this rep
   if (P.phase==='live' && P.qb){ if (P.tutQ0==null) P.tutQ0={x:P.qb.x,y:P.qb.y}; else if (hyp(P.qb.x-P.tutQ0.x,P.qb.y-P.tutQ0.y)>1.6) r.moved=true; }
@@ -5408,6 +5415,31 @@ function tutSlow(){ if (!TUT || TUT.st!=='run') return 1; const s=TUT_STEPS[TUT.
   if (!s.slow) return 1;
   return (P.phase==='live' || P.phase==='run' || P.phase==='air') ? s.slow : 1; }
 
+
+// ---- in the tutorial the playbook only offers the call being taught ----
+function tutLock(s){
+  if (!s) return null;
+  const formOfPlay=k=>{ const g=Object.keys(FORMS).find(f=>FORMS[f].name==='Gun Doubles' && FORMS[f].plays.includes(k)); return g||Object.keys(FORMS).find(f=>FORMS[f].plays.includes(k)); };
+  if (s.id==='fg') return {forms:[], plays:[], special:true, sp:['fg']};
+  const k = s.play || ((s.id==='call'||s.id==='snap'||s.id==='throw') ? 'slants' : null);
+  if (k) return {forms:[formOfPlay(k)].concat(G.form&&FORMS[G.form]&&FORMS[G.form].plays.includes(k)?[G.form]:[]), plays:[k], special:false, sp:[]};
+  return {forms:[], plays:[], special:false, sp:[]}; }
+{ const _bc=buildCards; buildCards=function(){ const out=_bc.apply(this,arguments); if (!TUT || !G.pbOpen) return out;
+    const L=tutLock(TUT_STEPS[TUT.i]); if (!L) return out;
+    const fn=Object.fromEntries(Object.keys(FORMS).map(f=>[FORMS[f].name,f])), pn=Object.fromEntries(Object.keys(PLAYS).map(p=>[PLAYS[p].name,p])), sn=Object.fromEntries(Object.keys(SPECIAL).map(p=>[SPECIAL[p].name,p]));
+    for (const b of document.querySelectorAll('#cards button.card')){ if (b.classList.contains('cur')) continue;
+      const nEl=b.querySelector('.n'); const name=nEl ? (nEl.firstChild&&nEl.firstChild.textContent||'').trim() : '';
+      let ok;
+      if (G.pbStep==='form') ok = name==='Special teams' ? L.special : L.forms.includes(fn[name]);
+      else if (G.pbStep==='special') ok = L.sp.includes(sn[name]);
+      else ok = L.plays.includes(pn[name]) && L.forms.includes(G.pbStep);
+      if (!ok){ b.classList.add('tLock'); b.disabled=true; b.onclick=null; } else b.classList.add('tPick'); }
+    const keepOk = L.sp.length ? L.sp.includes(G.special) : (L.plays.includes(G.sel) && !G.special);
+    const dn=document.querySelector('#pbTabs .pbDone'); if (dn && !keepOk) dn.remove();
+    return out; }; }
+cv.addEventListener('pointerdown',()=>{ if (TUT) TUT.touched=true; }, true);
+addEventListener('keydown',()=>{ if (TUT) TUT.touched=true; }, true);
+
 // ---- hooks into the game ----
 { const _ls=liveSave; liveSave=function(){ if (TUT) return; return _ls.apply(this,arguments); }; }
 { const _aop=afterOurPossession; afterOurPossession=function(){ if (TUT) return; return _aop.apply(this,arguments); }; }
@@ -5420,7 +5452,7 @@ $('helpBtn').onclick=()=>{ $('help').style.display='flex'; };
 
 </script>
 <script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');</script>
-<script>(function(){ var B='1797874468', pend=false;
+<script>(function(){ var B='1797875335', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';
