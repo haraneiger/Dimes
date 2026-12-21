@@ -3730,9 +3730,10 @@ function pickPose(p,team){
   const a=animOf(p,team);
   // speed as drawn: some movers (kick coverage, the return wall, scripted walk-ons) change x/y without setting vx/vy,
   // so measure the step actually taken this frame and use it when the velocity field is empty -> they run, never glide
-  const mdx=p.x-(a.mx??p.x), mdy=p.y-(a.my??p.y), md=hyp(mdx,mdy); a.mx=p.x; a.my=p.y;
-  const mv = md>2.5 || rdt<=0 ? 0 : md/Math.max(rdt,1/120); a.mv=(a.mv||0)*0.55+Math.min(11,mv)*0.45; if (a.mv<0.05) a.mv=0;
-  const fs=hyp(p.vx||0,p.vy||0), spd = fs>0.3 ? fs : a.mv;
+  // measured against the simulation steps actually taken (slow motion runs 0 or 1 step a frame, so per-frame speed would flicker)
+  const mdx=p.x-(a.mx??p.x), mdy=p.y-(a.my??p.y), md=hyp(mdx,mdy), dS=SIMT-(a.mt??SIMT);
+  if (dS>0 || a.mt==null){ a.mx=p.x; a.my=p.y; a.mt=SIMT; if (dS>0){ const mv = md>2.5 ? 0 : md/dS; a.mv=(a.mv||0)*0.55+Math.min(11,mv)*0.45; if (a.mv<0.05) a.mv=0; } }
+  const fs=hyp(p.vx||0,p.vy||0), spd = fs>0.3 ? Math.min(fs, (a.mv||0)*1.6+0.45) : (a.mv||0);
   const vyD = Math.abs(p.vy||0)>0.6 ? p.vy : (fs<=0.3 && a.mv>0.8 && Math.abs(mdy)>Math.abs(mdx)*0.5 ? mdy : 0);
   if (Math.abs(p.vy||0)>0.6) a.face=(p.vy>0)?1:-1; else if (vyD) a.face=vyD>0?1:-1; // downfield = screen right
   a.ph+=cadence(spd,tierOf(a,spd))*8*rdt;   // 16 frames per stride pair; short quick steps when slow, long strides at full speed
@@ -4551,7 +4552,7 @@ $('sndBtn').onclick=()=>{ SND.on=!SND.on; audioInit(); if (master) master.gain.v
 for (const ev of ['pointerdown','keydown']) addEventListener(ev,()=>audioInit(),{capture:true});
 
 let last=performance.now(), acc=0, TS=1, camV=0;
-var PAUSED=false;   // the pause menu freezes everything: clocks, players, the ball
+var PAUSED=false, SIMT=0;   // the pause menu freezes everything: clocks, players, the ball
 function frame(now){
   if (PAUSED){ last=now; requestAnimationFrame(frame); return; }
   let dt=Math.min(0.05,(now-last)/1000); last=now;
@@ -4563,7 +4564,8 @@ function frame(now){
   P.vt=(P.vt||0)+rdt;
   sidelineTick(Math.min(0.05,rdt||1/60)); snapReady();
   if (P.phase==='presnap' && !WD && !DEMO && !P.kick && JU.hype>0.38 && SND.on){ JU.stompT=(JU.stompT||0)+(rdt||1/60); if (JU.stompT>1.25){ JU.stompT=0; const l=Math.min(1,JU.hype); SFX.thud(0.35*l); setTimeout(()=>SFX.thud(0.35*l),210); setTimeout(()=>SFX.slap(),420); } } else JU.stompT=0;
-  while (acc>=h){ if (P.kick && P.phase==='kick') (P.kick.kind==='kr'?krStep:kickStep)(P,h); else step(P,h); acc-=h; }
+  while (acc>=h){ if (P.kick && P.phase==='kick') (P.kick.kind==='kr'?krStep:kickStep)(P,h); else step(P,h); acc-=h; if (P.phase!=='dead') SIMT+=h; }
+  if (P.phase==='dead' && !stop) SIMT+=dt;   // after the whistle the field coasts on real time
   if (WD){ wdTick(dt); wdAI(dt); }
   if (DEMO) demoTick(dt);
   if (P.catchInfo && P.catchInfo.vt==null) P.catchInfo.vt=P.vt; updateLoose(rdt); PC=predictContact(); juiceEvents(); juiceTick(dt);   // stamp events the moment they happen
@@ -4594,7 +4596,7 @@ function frame(now){
     const k=9, d=2*Math.sqrt(k); camV+=((tf-camY)*k-camV*d)*dt; camY+=camV*dt; if (camY>hi){ camY=hi; camV=Math.min(camV,0); } if (camY<lo){ camY=lo; camV=Math.max(camV,0); } }   // critically damped: no pops when the camera's target changes at the catch
   if (QC) updateQC(dt);
   if (P.phase==='dead'){ const k=Math.exp(-2.8*dt);
-    for (const p of (P.kick&&P.kick.view==='fg')?[]:[...P.recs,...P.def,P.qb]){ if (p===P.carrier||p===P.tackler||p===P.picker||p.stumble>0) continue; p.x+=(p.vx||0)*dt; p.y+=(p.vy||0)*dt; p.vx=(p.vx||0)*k; p.vy=(p.vy||0)*k; } }
+    for (const p of (P.kick&&P.kick.view==='fg')?[]:[...P.recs,...P.def,...P.ol,P.qb]){ if (p===P.carrier||p===P.tackler||p===P.picker||p.stumble>0) continue; p.x+=(p.vx||0)*dt; p.y+=(p.vy||0)*dt; p.vx=(p.vx||0)*k; p.vy=(p.vy||0)*k; } }
   if (P.phase==='dead' && bannerShown && performance.now()-deadReal>1100 && P.huddle && !WD) huddleTick(dt);
   if (P.phase==='dead' && bannerShown && P.huddle && !G.final && !WD){
     if (!G.calling && callable() && performance.now()-deadReal>1500) startCall();
@@ -5739,7 +5741,7 @@ $('helpBtn').onclick=()=>{ $('help').style.display='flex'; };
 
 </script>
 <script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');</script>
-<script>(function(){ var B='1797880238', pend=false;
+<script>(function(){ var B='1797880893', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';
