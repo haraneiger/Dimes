@@ -117,6 +117,7 @@
   /* open playbook: a full screen of choices in a grid, formation first, then the play */
   #calls.book{top:0;display:flex!important;flex-direction:column;background:rgba(7,18,12,0.7);padding-top:calc(8px + env(safe-area-inset-top))}
   #calls.book #row{flex:1;min-height:0} #calls.book #snap{display:none}
+  #cards .pbSec{grid-column:1/-1;font:800 12px Rubik,sans-serif;color:#ffd84a;letter-spacing:.3px;padding:6px 2px 0} #cards .pbSec small{font-weight:600;color:#9fb0d0;margin-left:6px}
   #calls.book #cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:7px;overflow-y:auto;align-content:start;padding-bottom:4px}
   #calls.book .card{width:auto;flex:none;padding:4px 5px 5px}
   #calls.book .card svg{height:auto}
@@ -4488,6 +4489,10 @@ function formArt(fk){ // the alignment only: who's where, coloured by position
     s+='<circle cx="'+x2(x)+'" cy="'+y2(y)+'" r="3.4" fill="'+col+'"/>'; }
   return s+'</svg>';
 }
+// ---- the playbook by type of play (formations are a detail of each play card) ----
+const PB_CAT={run:{name:'Run',sub:'Handoffs',t:['Run']}, short:{name:'Short pass',sub:'Quick throws',t:['Quick','Medium']}, long:{name:'Long pass',sub:'Deep shots',t:['Deep']}, pa:{name:'Play action',sub:'Fake, then throw',t:['Play Action']}};
+const pbCatOf=k=>Object.keys(PB_CAT).find(c=>PB_CAT[c].t.includes(playType(k)));
+function pbPlays(ck){ const out=[], cur=G&&G.form; for (const fk of [cur,...FORM_ORDER.filter(f=>f!==cur)]) if (FORMS[fk]) for (const k of FORMS[fk].plays) if (pbCatOf(k)===ck) out.push([fk,k]); return out; }
 function pickPlay(fk,k){ if (G.calling){ G.special=null; G.form=fk; G.sel=k; return finishCall(); }
   if (G.inTry && !G.twoPt){ setTry('two'); G.special=null; G.form=fk; G.sel=k; reform(); G.pbOpen=false; buildCards(); return; }
   const F_=FORMS[fk], tR=(PLAYS[k].routes.T&&!F_.fb)||!!F_.tRoute;
@@ -4513,18 +4518,18 @@ function buildCards(){
   } else {
     hd.style.display='flex';
     const chosen = !!(G.special || G.sel);
-    if (G.pbStep!=='form' && !forced) hd.appendChild(btn('pbBack','◀ Formations',()=>{ G.pbStep='form'; buildCards(); }));
+    if (G.pbStep!=='form' && !forced) hd.appendChild(btn('pbBack','◀ Play types',()=>{ G.pbStep='form'; buildCards(); }));
     const title=document.createElement('div'); title.className='pbTitle';
-    title.innerHTML = G.pbStep==='form' ? 'Pick a formation' : G.pbStep==='special' ? 'Special teams' : FORMS[G.pbStep].name+' <small>'+persOf(G.pbStep).txt+'</small>';
+    title.innerHTML = G.pbStep==='form' ? 'Pick a play type' : G.pbStep==='special' ? 'Special teams' : G.pbStep.startsWith('cat:') ? PB_CAT[G.pbStep.slice(4)].name : FORMS[G.pbStep].name+' <small>'+persOf(G.pbStep).txt+'</small>';
     hd.appendChild(title);
     { const ck=document.createElement('div'); ck.className='pbClock'; ck.id='pbClock'; hd.appendChild(ck); }
     if (typeof openPause==='function' && !(typeof TUT!=='undefined' && TUT)) hd.appendChild(btn('pbBack pbPause','&#10074;&#10074;',()=>openPause()));
     if (!(typeof TUT!=='undefined' && TUT) && G.to.us>0 && G.running && !G.final && !P.kick && (P.phase==='presnap'||G.calling)) hd.appendChild(btn('pbBack pbTO','T/O <small>'+G.to.us+'</small>',()=>{ $('toBtn').onclick(); buildCards(); }));   // stop the clock while you pick the play   // pause from the playbook too
     if (chosen && (P.phase==='presnap'||G.calling)) hd.appendChild(btn('pbBack pbDone',(G.calling?'Run it back: ':'Keep ')+(G.special?SPECIAL[G.special].name:PLAYS[G.sel].name),()=>{ if (G.calling) return finishCall(); G.pbOpen=false; buildCards(); }));
     if (G.pbStep==='form'){
-      for (const fk of FORM_ORDER){ const pe=persOf(fk);
-        c.appendChild(btn('card fcard'+(G.form===fk&&!G.special?' sel':''), formArt(fk)+'<div class="n">'+FORMS[fk].name+' <small class="ty">'+FORMS[fk].pers+'</small></div><div class="d">'+pe.txt+'</div>',
-          ()=>{ G.pbStep=fk; buildCards(); })); }
+      for (const ck of Object.keys(PB_CAT)){ const C=PB_CAT[ck], all=pbPlays(ck), ex=all.find(([f])=>f===G.form)||all[0];   // run / short pass / long pass / play action
+        const b=btn('card fcard pcat'+(!G.special && G.sel && pbCatOf(G.sel)===ck?' sel':''), (ex?playArt(ex[1],ex[0]):'')+'<div class="n">'+C.name+'</div><div class="d">'+C.sub+' · '+new Set(all.map(x=>x[1])).size+' plays</div>', ()=>{ G.pbStep='cat:'+ck; buildCards(); });
+        b.dataset.cat=ck; c.appendChild(b); }
       c.appendChild(btn('card fcard'+(G.special?' sel':'')+(G.down===4?' hint':''), specialArt('punt')+'<div class="n">Special teams</div><div class="d">'+(G.inTry?'Extra point':G.special==='ko'?'Kickoff':'Punt, field goal')+'</div>', ()=>{ G.pbStep='special'; buildCards(); }));
     } else if (G.pbStep==='special'){
       if (G.special==='ko'){ c.appendChild(btn('card sel', specialArt('punt')+'<div class="n">Kickoff</div><div class="d">From your 35</div>', ()=>{ G.pbOpen=false; buildCards(); })); }
@@ -4533,6 +4538,16 @@ function buildCards(){
       else for (const k of ['punt','fg']){ const far = k==='fg' && fgDist(G)>66;
         c.appendChild(btn('card'+(G.special===k?' sel':''), specialArt(k)+'<div class="n">'+SPECIAL[k].name+'</div><div class="d">'+(k==='fg'?fgDist(G)+' yards'+(far?', out of range':''):'From '+yardTxt(G.los))+'</div>',
           ()=>{ G.special=k; G.pbOpen=false; if (G.calling) return finishCall(); try{ reform(); }catch(e){ console.error(e); P.phase='dead'; P.huddle=false; toPresnap(); G.pbOpen=false; } buildCards(); })); }
+    } else if (G.pbStep.startsWith('cat:')){ const ck=G.pbStep.slice(4), all=pbPlays(ck);
+      // changing a call at the line: plays that keep the same players on the field come first; the rest need a substitution (and the clock keeps running while they swap)
+      const atLine = P.phase==='presnap' && !G.calling && !G.special && !!G.sel && !G.inTry, myP=persOf(G.form).txt;
+      const card=([fk,k])=>{ const b=btn('card'+(G.sel===k&&G.form===fk&&!G.special?' sel':''), playArt(k,fk)+'<div class="n">'+PLAYS[k].name+'</div><div class="d"><b>'+FORMS[fk].name+'</b> · '+(PLAYS[k].beats?'beats '+PLAYS[k].beats:'')+'</div>', ()=>pickPlay(fk,k)); b.dataset.fk=fk; b.dataset.pk=k; return b; };
+      const sec=t=>{ const d=document.createElement('div'); d.className='pbSec'; d.innerHTML=t; return d; };
+      const uniq=arr=>{ const seen=new Set(); return arr.filter(([fk,k])=>!seen.has(k)&&seen.add(k)); };   // each play once: from your formation if it has it
+      if (atLine){ const same=uniq(all.filter(([fk])=>persOf(fk).txt===myP)), have=new Set(same.map(x=>x[1])), sub=uniq(all.filter(([fk,k])=>persOf(fk).txt!==myP && !have.has(k)));
+        c.appendChild(sec('No sub needed <small>same players · '+esc(myP)+'</small>')); if (!same.length) c.appendChild(sec('<small>None from this personnel</small>')); for (const x of same) c.appendChild(card(x));
+        if (sub.length){ c.appendChild(sec('Needs a substitution <small>players run on and off</small>')); for (const x of sub) c.appendChild(card(x)); } }
+      else for (const x of uniq(all)) c.appendChild(card(x));
     } else { const fk=G.pbStep;
       const order=['Run','Quick','Medium','Deep','Play Action'], plays=[...FORMS[fk].plays].sort((a,b)=>order.indexOf(playType(a))-order.indexOf(playType(b)));
       for (const k of plays) c.appendChild(btn('card'+(G.sel===k&&G.form===fk&&!G.special?' sel':''), playArt(k,fk)+'<div class="n">'+PLAYS[k].name+' <small class="ty">'+playType(k)+'</small></div><div class="d">Beats: '+(PLAYS[k].beats||'')+'</div>',
@@ -6009,8 +6024,8 @@ const TUT_STEPS=[
     text:'One defender. Run at him with your <b>left thumb</b>. When his ring turns <b style="color:#ffd84a">gold</b>, <b>flick your right thumb</b> up or down to juke. Then cross the gold line.',
     sub:n=>'Beat him: '+n+' of 2' },
   { id:'basics', title:'Basics done', text:'You can move, throw and juke. Now the real thing: an 11-man defense, a pass rush, and you call the play.', btn:'Next' },
-  { id:'call', title:'Call a play', text:'Every down starts in the playbook at the bottom. Pick a formation, then a play. Try <b>Gun Doubles</b> then <b>Slants</b>.',
-    setup:{los:30,down:1,fd:40, book:true}, glow:()=>G.pbStep==='form'?cardByText('Gun Doubles'):cardByText('Slants'),
+  { id:'call', title:'Call a play', text:'Every down starts in the playbook. Pick the <b>type</b> of play, then the play. Try <b>Short pass</b>, then <b>Slants</b>.',
+    setup:{los:30,down:1,fd:40, book:true}, glow:()=>G.pbStep==='form'?document.querySelector('#cards [data-cat="short"]'):document.querySelector('#cards [data-pk="slants"][data-fk="doubles"]')||cardByText('Slants'),
     done:()=>P.phase==='presnap' && !G.pbOpen && isPass(G.sel),
     nudge:()=>(!G.pbOpen && !isPass(G.sel)) ? 'That one is a run. For this drill pick a pass play, like <b>Slants</b>.' : null },
   { id:'snap', title:'Snap the ball', text:'Look at the defense, then tap <b>SNAP</b>. There is no play clock in practice.', glow:()=>$('snap'),
@@ -6254,8 +6269,9 @@ function tutLock(s){
     for (const b of document.querySelectorAll('#cards button.card')){ if (b.classList.contains('cur')) continue;
       const nEl=b.querySelector('.n'); const name=nEl ? (nEl.firstChild&&nEl.firstChild.textContent||'').trim() : '';
       let ok;
-      if (G.pbStep==='form') ok = name==='Special teams' ? L.special : L.forms.includes(fn[name]);
+      if (G.pbStep==='form') ok = name==='Special teams' ? L.special : (b.dataset.cat ? L.plays.some(k=>pbCatOf(k)===b.dataset.cat) : L.forms.includes(fn[name]));
       else if (G.pbStep==='special') ok = L.sp.includes(sn[name]);
+      else if (b.dataset.pk) ok = L.plays.includes(b.dataset.pk) && L.forms.includes(b.dataset.fk);
       else ok = L.plays.includes(pn[name]) && L.forms.includes(G.pbStep);
       if (!ok){ b.classList.add('tLock'); b.disabled=true; b.onclick=null; } else b.classList.add('tPick'); }
     const keepOk = L.sp.length ? L.sp.includes(G.special) : (L.plays.includes(G.sel) && !G.special);
@@ -6391,7 +6407,7 @@ function hlTab(){ const o=hlLoad(), list=Object.values(o).sort((a,b)=>b.at-a.at)
 </script>
 <button id="krBtn" style="display:none;position:fixed;right:18px;bottom:34%;z-index:30;padding:12px 18px;border-radius:14px;border:3px solid #ffd84a;background:#0b1020e6;color:#fff;font:700 16px Rubik,sans-serif;letter-spacing:.3px;box-shadow:0 4px 14px #0008"></button>
 <script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');</script>
-<script>(function(){ var B='1797949903', pend=false;
+<script>(function(){ var B='1797950809', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';
