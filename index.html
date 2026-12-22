@@ -1773,7 +1773,7 @@ function applyPlay(G,P,r,s){
   if (r.type==='int' && r.six){ s.int++; newDrive(G); const pat=rand()<0.96; G.opp+=pat?7:6; G.after='kr'; G.running=false; G.admin=true; return [THEM_N()+' score'+(pat?'':' · extra point no good'), clockOutAfterScore(G)].filter(Boolean).join(' · '); }
   if (r.type==='int'){ s.int++; return changePossession(G,'Turnover',100-tspot); }
   if (r.type==='fumble'){ return changePossession(G,'Turnover',100-tspot); }
-  if (r.type==='td'){ if (P.caught) s.yds+=Math.round(100-P.los); G.score+=6; s.td++; G.after='try'; G.running=false; G.admin=true; return '+6'; }   // then the try
+  if (r.type==='td'){ if (P.caught) s.yds+=Math.round(100-P.los); G.score+=6; s.td++; if (P.caught) s.ptd=(s.ptd||0)+1; else s.rushtd=(s.rushtd||0)+1;   /* the QB is only credited with the ones he threw */ G.after='try'; G.running=false; G.admin=true; return '+6'; }   // then the try
   if ((r.type==='tackle'||r.type==='sack') && Number.isFinite(r.spot) && r.spot<=0){ if (r.type==='sack') s.sacks++; G.opp+=2; r.big='SAFETY'; r.sub=(r.sub?r.sub+' · ':'')+'2 points '+THEM_N();
     return changePossession(G,'Safety · you free-kick from the 20', Math.round(rr(32,42))); }
   let spot = (r.type==='tackle'||r.type==='sack') ? clamp(r.spot,1,99) : G.los;
@@ -1954,8 +1954,8 @@ function kneel(P){ const k=P.kick; if (!k || k.kind!=='kr' || k.st!=='ret' || !k
 function fairCatch(P){ const k=P.kick; if (!k || k.kind!=='kr' || k.st==='ret' || k.st==='done' || k.fair || k.st==='set') return false;
   k.fair=true; fx(P,k.ret.x,k.ret.y+1.8,'FAIR CATCH','#ffffff',15); buzz(12); return true; }
 function krButton(){ const k=P.kick; if (P.phase!=='kick' || !k || k.kind!=='kr' || WD) return null;
-  if (!k.fair && (k.st==='psnap'||k.st==='pcatch'||k.st==='approach'||(k.st==='flight' && (k.land.y>0 || !k.punt)))) return {txt:'\u270B Fair catch', fn:()=>fairCatch(P)};
-  if (k.st==='ret' && k.ez) return {txt:'Take a knee', fn:()=>kneel(P)};
+  if (!k.fair && (k.st==='psnap'||k.st==='pcatch'||k.st==='approach'||(k.st==='flight' && (k.land.y>0 || !k.punt)))) return {txt:'FAIR CATCH', fn:()=>fairCatch(P)};
+  if (k.st==='ret' && k.ez) return {txt:'TAKE A KNEE', fn:()=>kneel(P)};
   return null; }
 function krJuke(P,dir){ // same feel as a juke from scrimmage: a hard cut; tacklers closing in bite on it
   const k=P.kick; if (!k || k.kind!=='kr' || k.st!=='ret' || (k.jcd||0)>P.t) return false;
@@ -2340,7 +2340,9 @@ function applyKick(G,P){
   const kev = kt>0 ? clockRun(G,kt,false) : {};
   if (r.type==='kr' && r.lost){ G.after=null; G.special=null; G.prLand=null; return changePossession(G, THEM_N()+' recover at your '+Math.round(r.spot), clamp(Math.round(100-r.spot),1,99)); }   // gave it away on the return
   if (r.type==='kr'){ G.after=null; G.special=null; G.prLand=null; newDrive(G); G.running=false; G.admin=true;
-    if (r.retTD){ G.score+=6; G.stats.td++; G.after='try'; return '+6 on the return'; }
+    if (r.retTD){ G.score+=6; G.stats.td++; G.stats.rettd=(G.stats.rettd||0)+1; G.stats.retBy=P.kick&&P.kick.ret&&P.kick.ret.who?P.kick.ret.who.short:null; G.after='try';   // the returner's touchdown, not the quarterback's
+      const R=P.kick&&P.kick.ret; if (MATCH.season && R && R.who && R.who.ref && !G.twoPt){ const T=G.pst||(G.pst={}), id=R.who.ref.id, st=T[id]||(T[id]={ref:R.who.ref}); st.rettd=(st.rettd||0)+1; }
+      return '+6 on the return'+(R&&R.who&&R.who.short?' · '+R.who.short:''); }
     G.los=clamp(Math.round(r.spot),1,99); G.fd=Math.min(100,G.los+10); const qm = G.clock<=0 ? endQuarter(G) : ''; return ['Your ball at '+yardTxt(G.los), kev.twoMin&&!qm?'Two-minute warning':'', qm].filter(Boolean).join(' · '); }
   if (r.retTD){ G.after=null; G.opp+=7; newDrive(G); G.running=false; G.admin=true;  if (G.clock<=0){ const m=endQuarter(G); return [THEM_N()+' return it all the way',m].join(' · '); } return THEM_N()+' return it all the way · you get it back at your 25'; }
   if (r.type==='ko'){ G.after=null; const start=clamp(Math.round(100-r.spot),1,99); return changePossession(G,null,start); }
@@ -2373,11 +2375,11 @@ function kickPose(p,team,a,spd){
   if (team==='O'){
     if (p===P.qb && k.kind==='punt'){ if (k.st==='snap') return {...base,k:'e1'}; if (k.st==='aim') return {...base,k:'e0'}; if (k.st==='swing') return {...base,k: k.sw<0.24?(spd>0.5?runKey('O',a,4):'e0') : k.sw<0.36?'e4':'e5'}; if (k.st==='flight'&&k.ft<0.45) return {...base,k:'f0'}; if (k.st==='blocked') return {...base,k:'e4'}; return {...base,k:'00'}; }
     if ((P.ol.includes(p) || (k.pairs&&k.pairs.some(q=>q.b===p&&!q.edge)) || p.fight) && (k.st==='snap'||k.st==='aim'||k.st==='swing')){ const bt=Math.floor((performance.now()/1000*2.4+(p.x0||p.x||0)*0.37)*8)%8; return {...base,k: HAS_RIG2() && (spd>0.4||p.fight) ? DRIVE8.O[bt] : '62'}; }
-    return {...base,k: spd>0.6 ? runKey(team,a,spd) : '00'};
+    return {...base,k: spd>0.6 ? runKey(team,a,spd) : '00', face: spd>0.6 ? a.face : base.face};
   }
   if (p===k.ret && k.st==='ret') return {...base,k:carryKeyD(a,Math.max(spd,1)),face:-1};   // ball tucked away
   if ((k.st==='snap'||k.st==='aim'||k.st==='swing') && p!==k.ret && (spd<3 || p.fight)){ const bt=Math.floor((performance.now()/1000*2.6+(p.x||0)*0.53)*8)%8; return {...base,k: HAS_RIG2() && (spd>0.4||p.fight) ? DRIVE8.D[bt] : '32'}; }
-  return {...base,k: spd>0.6 ? runKey(team,a,spd) : '20'};
+  return {...base,k: spd>0.6 ? runKey(team,a,spd) : '20', face: spd>0.6 ? a.face : base.face};   // beaten cover men turn and chase - they never run backwards
 }
 
 // ---------- drawing ----------
@@ -3955,6 +3957,11 @@ const chopKey=(team,a)=>CHOP8[team][Math.floor((a.chop||0)*8)%8];
 // (and anything else that ends a play) get stamped here the first time we see the new result
 const DEADT={res:null,t:0};
 function deadAt(){ if (P.phase==='dead' && DEADT.res!==P.result){ DEADT.res=P.result; DEADT.t=performance.now(); } return Math.max(deadReal||0, DEADT.t); }
+// a receiver has already run by this defender: he has to turn and chase, not keep backpedalling
+function beatenBy(d){ const m = d.mode==='man' && d.ri!=null ? P.recs[d.ri] : null;
+  if (m && m.y>d.y+0.4) return true;
+  for (const r of P.recs){ if (r.y>d.y+0.4 && hyp(r.x-d.x,r.y-d.y)<4.5 && (r.vy||0)>2) return true; }
+  return false; }
 function pickPose(p,team){
   const a=animOf(p,team);
   // speed as drawn: some movers (kick coverage, the return wall, scripted walk-ons) change x/y without setting vx/vy,
@@ -4058,7 +4065,7 @@ function pickPose(p,team){
     else if (P.phase==='live' && HAS_A() && isDB(p) && p.mode==='man' && P.t<SNAP_T+0.55 && spd<3.2 && P.recs[p.ri] && hyp(P.recs[p.ri].x-p.x,P.recs[p.ri].y-p.y)<1.9){ k=MD4[Math.floor((P.t||0)*9)%4]; face=-1; }   // press: hands in his chest at the line
     else if (P.phase==='air' && HAS_A() && isDB(p) && p.mode!=='rush' && spd>4 && (p.vy||0)>3 && P.ball && P.ball.t/P.ball.T<0.8 && P.ball.ty>p.y-2){ k=YD8[CYC(a)>>1]; face=1; }   // running with the receiver, head turned to find the ball
     else if ((P.phase==='live'||P.phase==='air') && HAS_A() && isDB(p) && a.turnT!=null && (P.vt||0)-a.turnT<0.2){ const i=Math.min(3,Math.floor(((P.vt||0)-a.turnT)/0.05)); k=TD4[i]; face=i<2?-1:1; }   // opens the hips and turns to run
-    else if (P.phase==='live' && p.mode!=='rush' && (p.vy||0)>0.4 && spd<6.5 && P.t<2.6){ k=pedalKey(a); face=-1; a.pedT=P.vt||0; }                // backpedal
+    else if (P.phase==='live' && p.mode!=='rush' && (p.vy||0)>0.4 && spd<6.5 && P.t<2.6 && !beatenBy(p)){ k=pedalKey(a); face=-1; a.pedT=P.vt||0; }                // backpedal
     else if (braking){ k=chopKey('D',a); }                                                                                       // mirrors a stop: chops his feet
     else if (P.phase==='presnap' && spd>0.6){ k= (p.vy||0)>0.5 ? pedalKey(a) : runKey(team,a,spd); face=-1; } // walking to a new spot, eyes on the QB
     else if (P.phase==='presnap'){ k='20'; face=-1; br=0.007*Math.sin(P.pt*2.4+(p.ph||0)); }  // breathing, weight shifting
@@ -4536,7 +4543,7 @@ function updHUD(){
   $('toBtn').textContent='T/O'; $('toBtn').style.opacity = (G.to.us>0 && G.running && !G.final) ? 1 : 0.35;
   const pct=s.att?Math.round(100*s.comp/s.att):0;
   { const lead = G.score>G.opp ? US_N().toUpperCase()+' LEAD'+(US_N().endsWith('s')?'':'S')+' '+G.score+'–'+G.opp : G.score<G.opp ? THEM_N().toUpperCase()+' LEAD'+(THEM_N().endsWith('s')?'':'S')+' '+G.opp+'–'+G.score : 'TIED '+G.score+'–'+G.opp;
-    const qb=rostersFor(G).us.by.QB.short.toUpperCase(), items=[lead, qb+': '+s.comp+'/'+s.att+' · '+Math.round(s.yds)+' YDS · '+s.td+' TD'+(s.int?' · '+s.int+' INT':''), 'DIMES '+s.dimes+' · ANKLES BROKEN '+s.ankles, ['1ST','2ND','3RD','4TH'][G.qtr-1]+' QUARTER AT DIME NETWORK'];
+    const qb=rostersFor(G).us.by.QB.short.toUpperCase(), items=[lead, qb+': '+s.comp+'/'+s.att+' · '+Math.round(s.yds)+' YDS · '+(s.ptd||0)+' TD'+(s.int?' · '+s.int+' INT':''), ...(s.rettd?[(s.retBy?s.retBy.toUpperCase()+': ':'')+s.rettd+' RETURN TD']:[]), 'DIMES '+s.dimes+' · ANKLES BROKEN '+s.ankles, ['1ST','2ND','3RD','4TH'][G.qtr-1]+' QUARTER AT DIME NETWORK'];
     const key=items.join('|'); if ($('stats').dataset.k!==key){ $('stats').dataset.k=key; const half=items.map(x=>'<span>'+x+'</span>').join(''); $('stats').innerHTML='<div class="tk">'+half+half+'</div>'; } }
 }
 // ---- playbook: Madden-style tabs by play type, each card with its play art ----
@@ -5171,7 +5178,7 @@ function statLine(p){ const s=p.st||{}, out=[];
   if (s.att) out.push(s.comp+'/'+s.att+', '+fmtN(s.pyd||0)+' yds, '+(s.ptd||0)+' TD, '+(s.int||0)+' INT');
   if (s.car) out.push(s.car+' car, '+fmtN(s.ryd||0)+' yds, '+(s.rtd||0)+' TD');
   if (s.rec) out.push(s.rec+' rec, '+fmtN(s.recyd||0)+' yds, '+(s.rectd||0)+' TD');
-  if (s.sack) out.push(s.sack+' sacks'); if (s.defint) out.push(s.defint+' INT'); if (s.tkl) out.push(s.tkl+' tackles');
+  if (s.rettd) out.push(s.rettd+' return TD'); if (s.sack) out.push(s.sack+' sacks'); if (s.defint) out.push(s.defint+' INT'); if (s.tkl) out.push(s.tkl+' tackles');
   return out.length ? 'This season: '+out.join(' · ') : 'This season: no stats yet'; }
 function rosterTab(){ const S=S_(), r=S.rosters[S.me], key=['O','D','S'][SZ.rtab], J=RPOS[key];
   if (!J.some(([j])=>j===SZ.pick)) SZ.pick=J[0][0];
@@ -6536,9 +6543,9 @@ function hlTab(){ const o=hlLoad(), list=Object.values(o).sort((a,b)=>b.at-a.at)
   return '<div class="hlGrid">'+list.map(c=>'<button class="hlCard" data-a="hlplay" data-v="'+c.id+'"><span class="hlPlay">&#9654;</span><span class="hlK '+esc(c.kind)+'">'+esc(({td:'TD',int:'INT',sack:'SACK',fg:'FG',fgmiss:'FG',ankles:'ANKLES',long:'BIG PLAY',kr:'RETURN'})[c.kind]||'PLAY')+'</span><b>'+esc(c.title)+'</b><small>'+esc(c.sub)+'</small></button>').join('')+'</div>'; }
 
 </script>
-<button id="krBtn" style="display:none;position:fixed;right:18px;bottom:34%;z-index:30;padding:12px 18px;border-radius:14px;border:3px solid #ffd84a;background:#0b1020e6;color:#fff;font:700 16px Rubik,sans-serif;letter-spacing:.3px;box-shadow:0 4px 14px #0008"></button>
+<button id="krBtn" style="display:none;position:fixed;right:18px;bottom:34%;z-index:30;padding:12px 20px 10px;border-radius:12px;border:0;background:#ffd84a;color:#111;font:400 19px Bungee,'Arial Black',sans-serif;letter-spacing:.5px;box-shadow:0 5px 0 #b8901a,0 9px 18px #0009"></button>
 <script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');</script>
-<script>(function(){ var B='1797972875', pend=false;
+<script>(function(){ var B='1797974062', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';
