@@ -352,6 +352,10 @@
   #tut.playing .tcard,#tut.playing .tpill{opacity:.1!important;pointer-events:none}
   #cards .card.tLock{opacity:.28;filter:grayscale(1);pointer-events:none}
   #cards .card.tPick{outline:3px solid #ffd84a;outline-offset:-3px}
+  #tut .tstyle{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;pointer-events:auto}
+  #tut .tstyle span{font:700 11px 'Rubik',sans-serif;color:#9fb0d0;margin-right:2px}
+  #tut .tstyle button{font:700 12px 'Rubik',sans-serif;padding:5px 10px;border-radius:8px;border:2px solid #3a4a72;background:#141c34;color:#dfe6f5}
+  #tut .tstyle button.on{background:#ffd84a;border-color:#ffd84a;color:#141c34}
   #tut.m-drill .tcard{top:4px;width:min(560px,60vw);padding:6px 12px 7px;font-size:12.5px;line-height:1.3}
   #tut.m-drill .ttl{font-size:14px} #tut.m-drill .tdots{display:none}
   #tut .tprog{display:flex;align-items:center;gap:5px;margin-top:5px;font:700 12px 'Rubik',sans-serif;color:#ffe680}
@@ -381,12 +385,14 @@
   #qfin .qa{background:#ffd84a;color:#3a2a00;box-shadow:0 4px 0 #a88a00} #qfin .qb{background:#24305e;color:#e8ecf6}
 
   .pbPause{min-width:40px;font-size:13px!important;letter-spacing:-2px}
+  .pbTO{min-width:52px;background:#ffd84a!important;color:#3a2a00!important;font-weight:800} .pbTO small{opacity:.7;font-size:10px}
   #pauseBox{position:absolute;inset:0;z-index:94;display:none;align-items:center;justify-content:center;background:rgba(5,8,20,.72);backdrop-filter:blur(3px)}
   #pauseBox .pcard{width:min(360px,80vw);display:flex;flex-direction:column;gap:9px;background:#0f1630;border:2px solid #ffd84a;border-radius:14px;padding:14px 16px 16px;text-align:center;color:#e8ecf6;font-family:'Rubik',sans-serif;animation:penPop .3s cubic-bezier(.2,1.6,.4,1) both}
   #pauseBox .bung{font-family:Bungee,sans-serif} #pauseBox .pz{font-size:28px;color:#ffd84a;text-shadow:3px 3px 0 #9a2020}
   #pauseBox .psc{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px} #pauseBox .psc .bung{font-size:24px;margin:0 6px}
   #pauseBox .pq{font-size:12px;color:#aab3c8;margin-top:-4px}
   #pauseBox button{padding:11px;border:0;border-radius:10px;font:400 16px Bungee,sans-serif;cursor:pointer}
+  #pauseBox .pstyle{background:#141c34;color:#cfd8ee;border:2px solid #3a4a72;font:700 14px Rubik,sans-serif} #pauseBox .pstyle b{color:#ffd84a}
   #pauseBox .p1{background:#ffd84a;color:#3a2a00;box-shadow:0 4px 0 #a88a00} #pauseBox .p2{background:#24305e;color:#e8ecf6}
   #pauseBox .p3{background:none;border:1.5px solid #5a3040;color:#ff9a8a;font:600 13px 'Rubik',sans-serif;padding:8px} #pauseBox .p3.sure{background:#7a2030;color:#fff;border-color:#ff9a8a}
   #pauseBox .pnote{font-size:11.5px;color:#aab3c8;margin-top:-3px}
@@ -1866,7 +1872,7 @@ function krStep(P,dt){
     if (k.ft>k.T-1.1){ mirrorAll(P); if (!k.side) k.side=(100-k.land.x<0?1:1)*(k.land.x<CFG.mid?1:-1); if (!k.rb){ k.rt2=0; retSetup(P); } k.rt2+=dt; retBlocks(P,dt); mirrorAll(P); }
     if (u>=1){
       if (k.land.y<=0 && k.punt) return finishPunt(P,{tb:true,big:'TOUCHBACK',sub:'Your ball at the 20'});
-      if (k.fair){ R.x=clamp(k.land.x,1,CFG.fieldW-1); R.y=k.land.y; R.vx=R.vy=0; const sp=clamp(Math.round(k.land.y),1,99); SFX.pop(); return finishPunt(P,{spot:sp,big:'FAIR CATCH',sub:'Your ball at '+yardTxt(sp)}); }
+      if (k.fair){ R.x=clamp(k.land.x,1,CFG.fieldW-1); R.y=k.land.y; R.vx=R.vy=0; const sp=clamp(Math.round(k.punt ? k.land.y : Math.max(25,k.land.y)),1,99); /* a kickoff fair-caught short of the 25 comes out to the 25 */ SFX.pop(); return finishPunt(P,{spot:sp,big:'FAIR CATCH',sub:'Your ball at '+yardTxt(sp)}); }
       k.carrier=R; R.x=clamp(k.land.x,1,CFG.fieldW-1); R.y=k.land.y; k.st='ret'; k.rt2=0; k.krT=0; SFX.pop();
       if (k.land.y<=0){ k.ez=true; k.ezT=0; fx(P,R.x,R.y+1.6,'IN THE END ZONE','#ffd84a',14); } }
     return; }
@@ -1882,10 +1888,10 @@ function krStep(P,dt){
 }
 function kneel(P){ const k=P.kick; if (!k || k.kind!=='kr' || k.st!=='ret' || !k.ez) return false; k.ez=false; P.kick.carrier.vx=0; P.kick.carrier.vy=0;
   finishPunt(P,{tb:true,big:'TOUCHBACK',sub:'Took a knee · your ball at the 35'}); return true; }
-function fairCatch(P){ const k=P.kick; if (!k || k.kind!=='kr' || !k.punt || k.st==='ret' || k.st==='done' || k.fair || k.st==='set') return false;
+function fairCatch(P){ const k=P.kick; if (!k || k.kind!=='kr' || k.st==='ret' || k.st==='done' || k.fair || k.st==='set') return false;
   k.fair=true; fx(P,k.ret.x,k.ret.y+1.8,'FAIR CATCH','#ffffff',15); buzz(12); return true; }
 function krButton(){ const k=P.kick; if (P.phase!=='kick' || !k || k.kind!=='kr' || WD) return null;
-  if (k.punt && !k.fair && (k.st==='psnap'||k.st==='pcatch'||(k.st==='flight' && k.land.y>0))) return {txt:'\u270B Fair catch', fn:()=>fairCatch(P)};
+  if (!k.fair && (k.st==='psnap'||k.st==='pcatch'||k.st==='approach'||(k.st==='flight' && k.land.y>0))) return {txt:'\u270B Fair catch', fn:()=>fairCatch(P)};
   if (k.st==='ret' && k.ez) return {txt:'Take a knee', fn:()=>kneel(P)};
   return null; }
 function krJuke(P,dir){ // same feel as a juke from scrimmage: a hard cut; tacklers closing in bite on it
@@ -2970,6 +2976,10 @@ function wdTick(dt){
   if (W_.state==='kick'){ if (W_.rem>0){ const d=Math.min(W_.rem, W_.rate*dt); W_.rem-=d; const q=wdRun(d,false); updHUD(); if (q){ W_.rem=0; if (q==='final') W_.end=W_.end==='fg'?'fg':'final'; } }
     if (W_.t>2.2){ if (W_.rem>0){ const q=wdRun(W_.rem,false); W_.rem=0; if (q==='final' && W_.end!=='fg') W_.end='final'; } wdFinish(); } return; }
 }
+function wdUserTO(){ // your timeout while they milk the clock: any time between their snaps, whether they're huddling or already set
+  const W_=WD; if (!W_ || G.final || G.to.us<=0 || !G.running || !(W_.state==='post'||W_.state==='pre')) return false;
+  G.to.us--; G.running=false; W_.rem=0; W_.pc=null; W_.msg=(W_.msg||'')+' · timeout '+(MATCH&&MATCH.us?MATCH.us.ab:'you')+' ('+G.to.us+' left)';
+  W_.t=Math.min(W_.t,0.5); SFX.whistle&&SFX.whistle(); fx(P,CFG.mid,P.los+3,'TIMEOUT','#ffe14a',16); updHUD(); return true; }
 function wdKneel(){ const W_=WD; W_.yl=Math.max(1,W_.yl-1); W_.n++; let txt=wdName(P.qb)+' takes a knee';
   const q=wdRun(2,false); if (q){ W_.end=q; } else if (++W_.down>4){ W_.end='downs'; txt+=' · turnover on downs'; }
   else { G.running=true; wdPlayClock(CFG.game.playClock,true,3.0); }
@@ -4158,13 +4168,34 @@ function lockArc(s, now){
 }
 // ---- throws: pull and let go = bullet; keep holding with the thumb still and the loft builds (bullet -> touch -> lob) ----
 // small aim corrections pause the build instead of adding loft, so you can fine-tune a bullet without it floating
+// ---- three throw styles to try (saved): ----
+//  flick: every throw is a bullet, however long you aim; flick your thumb UP as you let go to lob it (a harder flick, more air)
+//  auto:  the game picks the arc - bullets short, touch in between, lobs deep or over a defender sitting in the lane
+//  hold:  keep the thumb still and, after a long beat (0.45 s), the loft builds: cyan -> yellow -> orange
+var PASS_MODE=(()=>{ try{ return localStorage.getItem('dime.passMode')||'flick'; }catch(e){ return 'flick'; } })();
+function setPassMode(m){ PASS_MODE=m; try{ localStorage.setItem('dime.passMode',m); }catch(e){} }
+const PASS_NAME={flick:'Flick to lob', auto:'Auto arc', hold:'Hold to lob'};
 function loftTick(s,now){
-  if (s.len<CFG.minPullPx){ s.lt=now; s.armT=null; return; }
+  s.fh=s.fh||[]; s.fh.push({t:now,x:s.x,y:s.y}); while (s.fh.length>2 && now-s.fh[0].t>220) s.fh.shift();   // the last 0.2 s of the thumb, for the flick
+  if (s.len<CFG.minPullPx){ s.lt=now; s.armT=null; s.stillAt=null; return; }
   const dt=Math.min(0.05,Math.max(0,(now-(s.lt||now))/1000)); s.lt=now; if (!s.armT) s.armT=now;
   s.hp=s.hp||[]; s.hp.push({t:now,x:s.x,y:s.y}); while (s.hp.length>2 && now-s.hp[0].t>90) s.hp.shift();
   const h=s.hp[0], mv=hyp(s.x-h.x,s.y-h.y)/Math.max(0.03,(now-h.t)/1000);   // thumb speed, px/s
   s.still = mv<170;
-  if (now-s.armT>130 && s.still) s.loft=Math.min(1,(s.loft||0)+dt/CFG.loftT); }
+  if (PASS_MODE==='hold'){ if (s.still){ s.stillAt=s.stillAt||now; if (now-s.stillAt>450) s.loft=Math.min(1,(s.loft||0)+dt/0.5); } else s.stillAt=null; } }
+function flickOf(s,now){ // an upward flick right at the release: returns {arc, ref} - ref is where the thumb was when the flick started, so the flick never moves the aim
+  const fh=(s.fh||[]).filter(q=>now-q.t<=170); if (fh.length<2) return null;
+  let ref=fh[0]; for (const q of fh) if (q.y>=ref.y) ref=q;            // the bottom of the flick
+  const up=ref.y-s.y, dtt=Math.max(0.03,(now-ref.t)/1000), vup=up/dtt;
+  if (up<16 || vup<240) return null;
+  return {arc: clamp(0.45+(vup-240)/600,0.45,1), ref}; }
+function autoArc(a){ // the game's call: distance first, and float it over anybody sitting in the lane
+  const d=a.dist; let arc= d<11 ? 0 : d<24 ? 0.12+0.4*(d-11)/13 : 0.6+0.3*clamp((d-24)/16,0,1);
+  const qx=P.qb.x, qy=P.qb.y, ux=(a.tx-qx)/(d||1), uy=(a.ty-qy)/(d||1);
+  for (const df of P.def){ if (df.mode==='rush') continue; const rx=df.x-qx, ry=df.y-qy, along=rx*ux+ry*uy, side=Math.abs(rx*uy-ry*ux);
+    if (along>d*0.15 && along<d-3 && side<2.2){ arc=Math.max(arc,0.85); break; } }
+  return arc; }
+function arcNow(s,a){ return PASS_MODE==='auto' ? autoArc(a) : PASS_MODE==='hold' ? (s.loft||0) : (s.flickPrev||0); }
 const loftOf=s=>s.loft||0;
 const AIM_GAIN=3.2;
 function slingAim(s){
@@ -4227,7 +4258,10 @@ function endPtr(e){
   const now=performance.now();
   if (s.kind==='kicksling'){ if (P.phase==='kick' && s.tArm) kickRelease(s); return; }
   if (s.kind==='sling' && P.phase==='live' && P.qb.hasBall && s.len>=CFG.minPullPx){
-    const a=slingAim(s); throwBall(P,a.dirAcross,a.dirDown,a.dist,loftOf(s));
+    let a=slingAim(s), arc=0;
+    if (PASS_MODE==='flick'){ const f=flickOf(s,now); if (f){ const keep={x:s.x,y:s.y,len:s.len}; s.x=f.ref.x; s.y=f.ref.y; s.len=hyp(s.x0-s.x,s.y0-s.y); a=slingAim(s); Object.assign(s,keep); arc=f.arc; } }
+    else if (PASS_MODE==='auto') arc=autoArc(a); else arc=loftOf(s);
+    throwBall(P,a.dirAcross,a.dirDown,a.dist,arc);
   } else if (s.kind==='sling' && P.phase==='live' && P.qb.hasBall && s.len<8 && now-s.t0<300){
     const t=unproj(s.x0,s.y0); if (pumpFake(P,t.x,Math.max(t.y,P.los+3))) buzz(6);
   } else if (s.kind==='flick' && P.phase==='run' && !s.juked){
@@ -4250,7 +4284,7 @@ addEventListener('keyup',e=>{ keys[e.key.toLowerCase()]=false; refreshSticks(); 
 function drawSling(){
   let s=null; for (const v of ptrs.values()) if (v.kind==='sling') s=v;
   if (!s || P.phase!=='live' || s.len<8) return;
-  const a=slingAim(s), arc=loftOf(s), sig=throwSigma(P,a.dist,arc);
+  const a=slingAim(s), arc=arcNow(s,a), sig=throwSigma(P,a.dist,arc);
   const col = arc<0.33?'#6fe7ff':arc<0.66?'#ffe14a':'#ff9a3c';
   // finger band
   cx.strokeStyle='#ffffff60'; cx.lineWidth=2; cx.beginPath(); cx.moveTo(s.x0,s.y0); cx.lineTo(s.x,s.y); cx.stroke();
@@ -4271,7 +4305,7 @@ function drawSling(){
   const mx=s.x-44, my=s.y-46; cx.fillStyle='#000000b0'; cx.fillRect(mx-5,my-12,98,24);
   const g=cx.createLinearGradient(mx,0,mx+88,0); g.addColorStop(0,'#6fe7ff'); g.addColorStop(0.5,'#c6f36b'); g.addColorStop(1,'#ffa94d');
   cx.fillStyle=g; cx.fillRect(mx,my+2,88,4); cx.fillStyle='#fff'; cx.fillRect(mx+arc*88-1.5,my-1,3,10);
-  cx.font='700 12px Rubik,sans-serif'; cx.textAlign='left'; cx.fillStyle=col; cx.fillText(arc<0.33?'Bullet':arc<0.66?'Touch':'Lob',mx,my-2); cx.fillStyle='#fff';
+  cx.font='700 12px Rubik,sans-serif'; cx.textAlign='left'; cx.fillStyle=col; cx.fillText(arc<0.33?'Bullet':arc<0.66?'Touch':'Lob',mx,my-2); { const hint=PASS_MODE==='flick'?'\u2191 flick up to lob':PASS_MODE==='auto'?'auto arc':''; if (hint){ cx.font='600 11px Rubik,sans-serif'; cx.fillStyle='#000000a0'; cx.fillRect(mx-5,my+12,98,15); cx.fillStyle='#ffe14a'; cx.fillText(hint,mx,my+23); cx.font='700 12px Rubik,sans-serif'; } } cx.fillStyle='#fff';
   cx.textAlign='right'; cx.fillText(Math.round(a.dist)+' yd',mx+88,my-2);
 }
 function drawSticks(){
@@ -4352,9 +4386,10 @@ function kickBtnTick(){ const b=$('krBtn'); if (!b) return; const o=(typeof krBu
   if (!o){ if (b.style.display!=='none') b.style.display='none'; return; }
   if (!b.onpointerdown) b.onpointerdown=e=>e.stopPropagation();
   if (b.style.display!=='block'){ b.style.display='block'; } if (b.textContent!==o.txt) b.textContent=o.txt; b.onclick=(e)=>{ e.stopPropagation(); o.fn(); b.style.display='none'; }; }
-function bugTick(){ $('snap').style.opacity = (P.phase==='presnap' && !allSet()) ? 0.45 : 1; $('toBtn').style.opacity = (G.to.us>0 && G.running && (P.phase==='presnap'||G.calling) && !G.final) ? 1 : 0.35; // game clock runs during the play; play clock counts down before the snap
+function bugTick(){ $('snap').style.opacity = (P.phase==='presnap' && !allSet()) ? 0.45 : 1; $('toBtn').style.opacity = (G.to.us>0 && G.running && !G.final && (WD ? (WD.state==='post'||WD.state==='pre') : (P.phase==='presnap'||G.calling))) ? 1 : 0.35; // game clock runs during the play; play clock counts down before the snap
   const live = (P.phase==='live'||P.phase==='air'||P.phase==='run'||P.phase==='ret'||P.phase==='kick') && !G.inTry && !(P.kick&&P.kick.pat);   // tries are untimed; a kickoff starts the clock when the returner touches it
   kickBtnTick();
+  if (typeof mkLive==='function' && MATCH && MATCH.season && !(typeof TUT!=='undefined'&&TUT)) mkLive();
   const t = Math.max(0, G.clock - (live && !WD ? playClk(P) : 0)), m=Math.floor(t/60), sc=t<60 && t>0 ? (t%60).toFixed(1) : String(Math.floor(t%60)).padStart(2,'0');
   $('bugClk').textContent = G.final&&!G.show ? 'FINAL' : (t<60 && t>0 ? sc : m+':'+sc);
   $('bugQ').textContent = G.final&&!G.show ? '' : ['1st','2nd','3rd','4th'][G.qtr-1]||'OT';
@@ -4464,7 +4499,8 @@ function buildCards(){
     title.innerHTML = G.pbStep==='form' ? 'Pick a formation' : G.pbStep==='special' ? 'Special teams' : FORMS[G.pbStep].name+' <small>'+persOf(G.pbStep).txt+'</small>';
     hd.appendChild(title);
     { const ck=document.createElement('div'); ck.className='pbClock'; ck.id='pbClock'; hd.appendChild(ck); }
-    if (typeof openPause==='function' && !(typeof TUT!=='undefined' && TUT)) hd.appendChild(btn('pbBack pbPause','&#10074;&#10074;',()=>openPause()));   // pause from the playbook too
+    if (typeof openPause==='function' && !(typeof TUT!=='undefined' && TUT)) hd.appendChild(btn('pbBack pbPause','&#10074;&#10074;',()=>openPause()));
+    if (!(typeof TUT!=='undefined' && TUT) && G.to.us>0 && G.running && !G.final && !P.kick && (P.phase==='presnap'||G.calling)) hd.appendChild(btn('pbBack pbTO','T/O <small>'+G.to.us+'</small>',()=>{ $('toBtn').onclick(); buildCards(); }));   // stop the clock while you pick the play   // pause from the playbook too
     if (chosen && (P.phase==='presnap'||G.calling)) hd.appendChild(btn('pbBack pbDone',(G.calling?'Run it back: ':'Keep ')+(G.special?SPECIAL[G.special].name:PLAYS[G.sel].name),()=>{ if (G.calling) return finishCall(); G.pbOpen=false; buildCards(); }));
     if (G.pbStep==='form'){
       for (const fk of FORM_ORDER){ const pe=persOf(fk);
@@ -4568,7 +4604,7 @@ function banner(r, extra){
   $('bBig').style.color = (r.type==='fg'&&r.good)||r.muff?'#ffd84a':(r.type==='fg')?'#ff6a5a':r.type==='td'?'#ffd84a':(r.type==='int'||r.type==='fumble'||r.type==='sack')?'#ff6a5a':'#fff';
   b.style.opacity=1; bannerShown=true;
 }
-$('toBtn').onclick=()=>{ if (G.calling && !G.final && G.to.us>0 && G.running){ G.to.us--; G.running=false; G.admin=true; G.callT=0; fx(P,CFG.mid,G.los-3,'TIMEOUT','#ffe14a',16); SFX.whistle(); updHUD(); return; }
+$('toBtn').onclick=()=>{ if (WD){ wdUserTO(); return; } if (G.calling && !G.final && G.to.us>0 && G.running){ G.to.us--; G.running=false; G.admin=true; G.callT=0; fx(P,CFG.mid,G.los-3,'TIMEOUT','#ffe14a',16); SFX.whistle(); updHUD(); return; }
   if (P.phase!=='presnap' || G.final || G.to.us<=0 || !G.running) return; G.to.us--; G.running=false; G.admin=true; P.pt=0; P.pcMax=CFG.pre.clock*CFG.game.adminClock/CFG.game.playClock; fx(P,CFG.mid,P.los-3,'TIMEOUT','#ffe14a',16); SFX.whistle(); updHUD(); };
 $('dbgBtn').onclick=()=>{ dbg=!dbg; $('dbgBtn').classList.toggle('on',dbg); };
 $('helpBtn').onclick=()=>{ $('help').style.display='flex'; };
@@ -5326,16 +5362,47 @@ function mkTick(S, first){ if (!S) return; if (!S.mkt){ mkEnsure(S); return; }
     if (settle){ M.res=settle; const paid=mkSettle(S,k,settle); (S.mkNews=S.mkNews||[]).push({k, id:settle, paid:Math.round(paid*100)/100}); }
     const p2=mkPrices(M), snap={}; for (const id in p2) if (p2[id]>=0.004 || held.has(id)) snap[id]=Math.round(p2[id]*1000);
     if (M.res){ for (const id in snap) snap[id]=0; snap[M.res]=1000; }
-    const last=M.hist[M.hist.length-1]; if (last && last.w===label) M.hist[M.hist.length-1]={w:label,p:snap}; else M.hist.push({w:label,p:snap}); } }
+    const last=M.hist[M.hist.length-1]; if (last && last.w===label && !last.i) M.hist[M.hist.length-1]={w:label,p:snap}; else M.hist.push({w:label,p:snap}); M.anchor={...M.q}; } }
 function mkSettle(S,k,winner){ const W=S.wallet; let paid=0;
   for (const key of Object.keys(W.pos)){ const [m,id]=key.split('|'); if (m!==k) continue; const ps=W.pos[key];
     const v=(id===winner?ps.y||0:0)+(id!==winner?ps.n||0:0); paid+=v; W.cash+=v; delete W.pos[key];
     if (v>0 || ps.y || ps.n) W.log.unshift({t:'settle', m:k, id, v:Math.round(v*100)/100, w:mkLabel(S)}); }
   W.log=W.log.slice(0,30); return paid; }
 // run the tick whenever a week or a playoff round is finished
-{ const _adv=advance; advance=function(S){ const r=_adv.apply(this,arguments); try{ if (S){ if (S.mkt) mkTick(S); else mkEnsure(S); } }catch(e){ console.error(e); } return r; };
+{ const _adv=advance; advance=function(S){ const q0=S&&S.mkt?Object.fromEntries(MK_LIST.map(([k])=>[k,{...S.mkt[k].q}])):null;
+    const r=_adv.apply(this,arguments); try{ if (S){ if (S.mkt){ mkTick(S); if (q0) mkWeekend(S,q0); } else mkEnsure(S); } }catch(e){ console.error(e); } return r; };
   const _ap=advancePlayoffs; advancePlayoffs=function(S){ const r=_ap.apply(this,arguments); try{ if (S){ if (S.mkt) mkTick(S); else mkEnsure(S); } }catch(e){ console.error(e); } return r; };
   const _ns=newSeason; newSeason=function(){ const S=_ns.apply(this,arguments); try{ mkEnsure(S); }catch(e){ console.error(e); } return S; }; }
+
+// ---- live markets: prices keep moving between the weekly updates ----
+// mkWeekend: the week's other results land at different times (early games, late games, the night games), so the move from
+// last week's price to this week's comes in steps, with traders over- and under-shooting along the way.
+function mkWeekend(S,q0){ const R=mkRng(S.seed*7+S.week*13+5);
+  for (const [k] of MK_LIST){ const M=S.mkt[k]; if (!M || M.res || M.hist.length<2) continue;
+    const fin=M.hist.pop(), q1={...M.q}, ids=Object.keys(q1); let s=0; const pts=[];
+    for (let j=1;j<=6;j++){ s=Math.min(1, s+(j===6?1:0.08+0.26*R()));   // how much of the week's news is in by this window
+      const q={}; for (const id of ids){ const a=(id in q0[k])?q0[k][id]:q1[id]; q[id]=a+(q1[id]-a)*s+(j<6?M.b*0.05*R.g():0); }
+      const p=mkPrices({q,b:M.b}), snap={}; for (const id of Object.keys(fin.p)) snap[id]=Math.round((p[id]||0)*1000);
+      pts.push({w:fin.w,p:snap,i:j<6?1:0}); }
+    pts[pts.length-1]=fin; M.hist.push(...pts); M.q=q1; } }
+// mkLive: during your own game the market reacts to the score and the clock - your title odds and your players' award odds
+// ride your win probability (and the other team's the other way) - with a little trader noise between the bigger moves.
+const MKL={key:null, n:0};
+function mkLive(force){ try{
+  const S=SEASON; if (!S || !S.mkt || !MATCH.season || !MATCH.game || typeof G==='undefined' || !G) return;
+  const us=MATCH.us.ab, them=MATCH.them.ab, key=G.score+'|'+G.opp+'|'+G.qtr+'|'+(G.driveId||0)+'|'+(G.final?1:0);
+  if (key===MKL.key && !force) return; MKL.key=key; MKL.n++;
+  const qL=CFG.game.qtr, tl=clamp(((4-Math.min(4,G.qtr))*qL+Math.max(0,G.clock))/(4*qL),0,1), diff=G.score-G.opp;
+  const wp = G.final ? (diff>0?1:diff<0?0:0.5) : 1/(1+Math.exp(-diff/(5.5*Math.sqrt(tl)+0.6)));
+  const R=mkRng(S.seed*11+S.week*29+MKL.n*7+(G.score*3+G.opp)), label=mkLabel(S);
+  for (const [k] of MK_LIST){ const M=S.mkt[k]; if (!M || M.res) continue; const A=M.anchor||(M.anchor={...M.q});
+    const lean=(ab,w)=> M.b*Math.log((0.45+1.1*w)/1.0)*(k==='champ'?1.15:0.8);   // win prob 0.5 -> no change; a blowout moves it a lot
+    for (const id in M.q){ const ab=k==='champ'?id:String(id).split(':')[0], base=(id in A)?A[id]:M.q[id];
+      let tgt=base; if (ab===us) tgt+=lean(us,wp); else if (ab===them) tgt+=lean(them,1-wp);
+      M.q[id]=M.q[id]+(tgt-M.q[id])*0.7+M.b*0.012*R.g(); }
+    M.vol+=Math.round(600+900*R()*(k==='champ'?2:1));
+    const p=mkPrices(M), last=M.hist[M.hist.length-1], snap={}; for (const id of Object.keys(p)) if (p[id]>=0.004 || (last&&last.p[id])) snap[id]=Math.round(p[id]*1000);
+    M.hist.push({w:label,p:snap,i:1}); if (M.hist.length>420) M.hist.splice(1,M.hist.length-420); } }catch(e){ console.error(e); } }
 
 // ---- trading ----
 function mkName(S,k,id){ if (k==='champ'){ const t=teamBy(id); return t?teamShort(t):id; } const p=mkFind(S,id); return p?p.short:id; }
@@ -5367,7 +5434,8 @@ function mkChart(M, ids){ const H=M.hist; if (H.length<2) return '<div class="mu
   const grid=[0,mx/2,mx].map(v=>'<line x1="0" x2="'+w+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#ffffff14"/><text x="'+(w-2)+'" y="'+(Y(v)-2)+'" fill="#8f9bbd" font-size="8" text-anchor="end">'+Math.round(v)+'%</text>').join('');
   const lines=ids.map((id,j)=>{ const pts=H.map((e,i)=>X(i).toFixed(1)+','+Y((e.p[id]||0)/10).toFixed(1)).join(' ');
     return '<polyline points="'+pts+'" fill="none" stroke="'+MK_COL[j]+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="'+X(n-1)+'" cy="'+Y((H[n-1].p[id]||0)/10)+'" r="3" fill="'+MK_COL[j]+'"/>'; }).join('');
-  const lab=[0,Math.floor((n-1)/2),n-1].map(i=>'<text x="'+X(i)+'" y="'+(h+9)+'" fill="#8f9bbd" font-size="8" text-anchor="'+(i===0?'start':i===n-1?'end':'middle')+'">'+H[i].w+'</text>').join('');
+  const wk=H.map((e,i)=>e.i?-1:i).filter(i=>i>=0), pick=wk.length<=3?wk:[wk[0],wk[Math.floor((wk.length-1)/2)],wk[wk.length-1]];
+  const lab=[...new Set(pick.length?pick:[0,n-1])].map(i=>'<text x="'+X(i)+'" y="'+(h+9)+'" fill="#8f9bbd" font-size="8" text-anchor="'+(i===0?'start':i===n-1?'end':'middle')+'">'+H[i].w+'</text>').join('');
   return '<div style="flex:none;width:100%;max-width:560px"><svg viewBox="0 0 '+w+' '+(h+11)+'" style="width:100%;height:auto;display:block">'+grid+lines+lab+'</svg></div>'; }
 function marketsTab(){ const S=S_(); mkEnsure(S); const k=SZ.mk||'champ', M=S.mkt[k], meta=MK_LIST.find(x=>x[0]===k), pr=mkPrices(M), W=S.wallet;
   const H=M.hist, prev=H.length>1?H[H.length-2].p:null;
@@ -5869,11 +5937,13 @@ function openPause(){ if (!inGame() || PAUSED) return; PAUSED=true;
     +'<div class="psc">'+chipH(MATCH.us,34,34,11)+'<b>'+esc(MATCH.us.ab)+'</b><span class="bung">'+G.score+' – '+G.opp+'</span><b>'+esc(MATCH.them.ab)+'</b>'+chipH(MATCH.them,34,34,11)+'</div>'
     +'<div class="pq">'+(G.qtr>4?'OT':['1st','2nd','3rd','4th'][G.qtr-1])+' quarter · '+m+':'+sec+(season?' · Week '+(MATCH.game.week+1):' · Quick game')+'</div>'
     +'<button class="p1">Resume</button>'
+    +'<button class="pstyle">Throw style: <b>'+(typeof PASS_NAME!=='undefined'?PASS_NAME[PASS_MODE]:'')+'</b> &#8635;</button>'
     +'<button class="p2">'+(season?'Save &amp; go to season':'Save &amp; go home')+'</button>'
     +'<div class="pnote">'+(mid?'Saved at the start of this down. ':'')+(season?'Your season, standings and roster are all there. Resume game from the season hub.':'Pick it up with Resume on the home screen.')+'</div>'
     +'<button class="p3">Quit this game</button></div>';
   el.style.display='flex';
   const leave=()=>{ closePause(true); G.pbOpen=false; $('calls').style.display='none'; };
+  { const ps=el.querySelector('.pstyle'); if (ps) ps.onclick=()=>{ const o=['flick','auto','hold']; setPassMode(o[(o.indexOf(PASS_MODE)+1)%3]); ps.querySelector('b').textContent=PASS_NAME[PASS_MODE]; }; }
   const toSeason=()=>{ const sl=S_()&&S_().slot; MATCH.season=false; MATCH.game=null; if (sl){ const S=loadSeason(sl); if (S){ S.slot=sl; SEASON=S; } } SZ.tab='hub'; szShow('hub'); };
   el.querySelector('.p1').onclick=()=>closePause();
   el.querySelector('.p2').onclick=()=>{ leave(); if (P.phase==='presnap'||P.phase==='dead') liveSave(); LIVE_MENU=!!liveRead(); if (season) toSeason(); else szShow('home'); };
@@ -5906,11 +5976,13 @@ const TUT_STEPS=[
   { id:'lead', title:'Lead the receiver', drill:'lead', need:2, play:'slants', gesture:'pad', slow:0.75,
     text:'Now he runs across. The ball takes time to get there, so put the ring <b>in front of him</b>: where he is going, not where he is.',
     sub:n=>'Completions: '+n+' of 2' },
-  { id:'loft', title:'Lob it over him', drill:'loft', need:2, play:'slants', gesture:'pad',
-    text:'A linebacker is sitting in the throwing lane. Pull back, then <b>keep your thumb still</b>: the ring goes <b style="color:#6fe7ff">cyan</b>, <b style="color:#ffe14a">yellow</b>, <b style="color:#ff9a3c">orange</b>. Let go on <b style="color:#ff9a3c">orange</b> to float it over him.',
+  { id:'style', title:'Pick a throw style', btn:'Try it', styles:true,
+    text:()=>'Three ways to choose between a <b style="color:#6fe7ff">bullet</b> and a <b style="color:#ff9a3c">lob</b>. Try each in the next two drills; switch with the buttons below any time (also in the pause menu).<br><b>Flick to lob:</b> every throw is a bullet; flick up as you let go to lob.<br><b>Auto arc:</b> the game picks the arc for you.<br><b>Hold to lob:</b> hold your thumb still for a beat to add air.' },
+  { id:'loft', title:'Lob it over him', drill:'loft', need:2, play:'slants', gesture:'pad', styles:true,
+    text:()=>'A linebacker is sitting in the throwing lane, so a bullet gets picked. '+LOB_HOW[PASS_MODE],
     sub:n=>'Lobs completed: '+n+' of 2' },
-  { id:'zip', title:'Fire a bullet', drill:'zip', need:2, play:'slants', gesture:'pad',
-    text:'Now the opposite. A safety is waiting to jump anything slow. Pull and <b>let go right away</b> while the ring is still <b style="color:#6fe7ff">cyan</b>: a flat bullet beats him there.',
+  { id:'zip', title:'Fire a bullet', drill:'zip', need:2, play:'slants', gesture:'pad', styles:true,
+    text:()=>'Now the opposite: a safety jumps anything that hangs in the air. '+BULLET_HOW[PASS_MODE],
     sub:n=>'Bullets completed: '+n+' of 2' },
   { id:'juke', title:'Make a man miss', drill:'juke', need:2, play:'slants', gesture:'flick',
     text:'One defender. Run at him with your <b>left thumb</b>. When his ring turns <b style="color:#ffd84a">gold</b>, <b>flick your right thumb</b> up or down to juke. Then cross the gold line.',
@@ -5927,9 +5999,9 @@ const TUT_STEPS=[
     phase:{ run:'Caught! Now steer with your <b>left thumb</b> and get upfield.', air:'In the air...' },
     done:()=>P.phase==='dead', judge:r=>r.caught ? ['Completion. That is the whole passing game: pull, aim, release.',true] : r.tries>=3 ? ['Close enough. You will get plenty of reps in a game. Moving on.',true] : r.sack ? ['Sacked. Get the ball out a little sooner. Again.',false] : ['Incomplete. Lead him a bit more. Run it back.',false] },
   { id:'lob', title:'Bullet or lob', play:'verts', gesture:'pad',
-    text:'Same as the drills: let go fast for a <b style="color:#6fe7ff">bullet</b>, hold still for a <b style="color:#ff9a3c">lob</b>. This is Four Verticals: hold until the ring turns orange and drop it deep.',
+    text:()=>'This is Four Verticals: drop a <b style="color:#ff9a3c">lob</b> deep. '+LOB_HOW[PASS_MODE].replace(' the linebacker in the lane and floats it over him',' a deep throw and puts air under it'),
     needSnap:true, done:()=>P.phase==='dead',
-    judge:r=>r.lob ? [r.caught?'Dropped in the bucket. Lobs beat corners but give safeties time to close.':'Good lob. Deep balls are coin flips, that is fine.',true] : ['That one was a bullet. Keep your thumb still a moment longer, until the ring turns orange.',r.tries>=2] },
+    judge:r=>r.lob ? [r.caught?'Dropped in the bucket. Lobs beat corners but give safeties time to close.':'Good lob. Deep balls are coin flips, that is fine.',true] : ['That one was a bullet. '+(PASS_MODE==='flick'?'Flick up harder as you let go.':PASS_MODE==='hold'?'Keep your thumb still a moment longer, until the ring turns orange.':'Throw it deeper.'),r.tries>=2] },
   { id:'pocket', title:'Move in the pocket', play:'curl', gesture:'stick',
     text:'Drag on the <b>left half</b> to slide your QB away from pressure. Push the stick to the edge to break out and scramble. Slide first, then throw or run.',
     needSnap:true, done:()=>P.phase==='dead',
@@ -5964,8 +6036,8 @@ const DRILL_TXT={
   move:{ dead:'Out of bounds. Stay between the white lines. Again.' },
   still:{ hit:'Caught!', inc:'Missed him. Watch the ring, not your thumb, and let go when it sits on him.', ran:'Throw it, do not run with it. Pull back with your right thumb.' },
   lead:{ hit:'Right in stride!', inc:'Behind him. Lead him more: aim where he will be.', ran:'Throw it, do not run with it.' },
-  loft:{ hit:'Over the top!', flat:'Picked off: a bullet goes straight into him. Hold still after you pull until the ring turns orange.', inc:'Over him, but off target. Put the ring on the receiver.', ran:'Throw it, do not run with it.' },
-  zip:{ hit:'Bullet! Right on time.', float:'Broken up: that hung in the air and the safety closed. Let go fast for a cyan bullet.', inc:'Missed him. Lead him a little and let go fast.', ran:'Throw it, do not run with it.' },
+  loft:{ hit:'Over the top!', flat:'Picked off: a bullet goes straight into him. Put air on it.', inc:'Over him, but off target. Put the ring on the receiver.', ran:'Throw it, do not run with it.' },
+  zip:{ hit:'Bullet! Right on time.', float:'Broken up: that hung in the air and the safety closed. Throw it flat.', inc:'Missed him. Lead him a little and let go fast.', ran:'Throw it, do not run with it.' },
   juke:{ hit:'Ankles! You beat him.', tackled:'Got you. Wait until his ring turns gold, then flick.', early:'Too early: flick only when the ring is gold.', out:'Out of bounds. Get past him, not around the sideline.' } };
 function drillSetup(s){
   tutField({los:25,down:1,fd:35});
@@ -6068,14 +6140,21 @@ function tutGo(i){
   if (s.drill) drillSetup(s);
   else if (s.setup || s.play || s.needSnap) tutField(s.setup||{los:30,down:1,fd:40});
   tutRender(); }
+function styleChips(){ return '<div class="tstyle"><span>Throw style</span>'+['flick','auto','hold'].map(m=>'<button data-m="'+m+'" class="'+(PASS_MODE===m?'on':'')+'">'+PASS_NAME[m]+'</button>').join('')+'</div>'; }
+const LOB_HOW={flick:'Aim at him, then <b>flick your thumb UP</b> as you let go. A harder flick puts more air on it.',
+  auto:'Just aim at him and let go: <b>Auto arc</b> sees the linebacker in the lane and floats it over him.',
+  hold:'Pull back, then <b>keep your thumb still</b>. After a beat the ring turns <b style="color:#ffe14a">yellow</b>, then <b style="color:#ff9a3c">orange</b>. Let go on orange.'};
+const BULLET_HOW={flick:'Just let go, no flick. <b>Every normal throw is a bullet</b>, however long you aim.',
+  auto:'Aim and let go: a short throw with an open lane, so <b>Auto arc</b> fires a bullet.',
+  hold:'Let go <b>before the ring changes colour</b>: that is a bullet.'};
 function tutRender(extra){
   const el=$('tut'); if (!el) return; const s=TUT_STEPS[TUT.i], n=TUT_STEPS.length;
-  let text=s.text; const snapNow = TUT.st==='run' && P.phase==='presnap' && (s.needSnap || (s.id==='motion' && P.motion)) && !G.pbOpen;
+  let text=typeof s.text==='function'?s.text():s.text; const snapNow = TUT.st==='run' && P.phase==='presnap' && (s.needSnap || (s.id==='motion' && P.motion)) && !G.pbOpen;
   if (snapNow && !TUT.msg && !(s.phase&&s.phase.presnapMoved&&P.motion)) text+='<div class="tsub">Tap <b>SNAP</b> when you are ready.</div>';
   if (TUT.msg) text=TUT.msg; else if (s.phase){ const k=(s.phase.presnapMoved && P.phase==='presnap' && P.motion)?'presnapMoved':P.phase; if (s.phase[k]) text=s.phase[k]; }
   if (TUT.st==='run' && s.nudge){ const nn=s.nudge(); if (nn) text=nn; }
   if (s.drill){ const D=P.drill||{}, need=s.need||1;
-    text=(TUT.msg||s.text)+'<div class="tprog">'+Array.from({length:need},(_,j)=>'<i class="'+(j<(TUT.dn||0)?'on':'')+'"></i>').join('')+'<span>'+s.sub(Math.min(TUT.dn||0,need))+'</span></div>'; }
+    text=(TUT.msg||(typeof s.text==='function'?s.text():s.text))+'<div class="tprog">'+Array.from({length:need},(_,j)=>'<i class="'+(j<(TUT.dn||0)?'on':'')+'"></i>').join('')+'<span>'+s.sub(Math.min(TUT.dn||0,need))+'</span></div>'; }
   const dg = s.drill ? (P.drill && P.drill.st==='go' && (s.gesture==='pad' ? P.phase==='live' : s.gesture==='flick' ? !!(P.drill.inRange||P.drill.near) : P.phase==='run')) : null;
   const showG = s.drill ? dg : TUT.st==='run' && s.gesture && !TUT.msg && (s.gesture!=='flick' || P.phase==='run') && (s.gesture!=='sling'&&s.gesture!=='lob'&&s.gesture!=='pad' || P.phase==='live') && (s.gesture!=='stick' || P.phase==='live')
     && (s.gesture!=='steer' || P.phase==='run') && (s.gesture!=='tapRec' || (P.phase==='presnap'&&!P.motion)) && (s.gesture!=='meter' || (P.phase==='kick' && P.kick && P.kick.st==='aim'));
@@ -6084,13 +6163,14 @@ function tutRender(extra){
   const fresh = TUT.drawn!==TUT.i; TUT.drawn=TUT.i;
   el.className='m-'+mode;
   el.innerHTML='<div class="tcard'+(fresh?' enter':'')+(TUT.ok===true?' good':TUT.ok===false?' miss':'')+'"><div class="ttop"><span class="tstep">'+(TUT.i+1)+' / '+n+'</span><span class="ttl">'+s.title+'</span><button class="tskip">Skip</button></div>'
-    +'<div class="ttx">'+text+'</div>'
+    +'<div class="ttx">'+text+'</div>'+(s.styles?styleChips():'')
     +(s.btn&&TUT.st==='run'?'<div class="tbtns"><button class="tgo">'+s.btn+'</button>'+(s.btn2?'<button class="tgo2">'+s.btn2+'</button>':'')+'</div>':'')
     +'<div class="tdots">'+TUT_STEPS.map((_,j)=>'<i class="'+(j<TUT.i?'d':j===TUT.i?'c':'')+'"></i>').join('')+'</div></div>'
     +'<div class="tpill s-'+side+'">'+text+'</div>'
     +(showG?'<div class="tgest g-'+s.gesture+'"><i></i></div>':'');
   el.style.display='block';
   el.querySelector('.tskip').onclick=()=>tutEnd(false);
+  el.querySelectorAll('.tstyle button').forEach(b=>b.onclick=e=>{ e.stopPropagation(); setPassMode(b.dataset.m); tutRender(); });
   const go=el.querySelector('.tgo'); if (go) go.onclick=()=>{ if (s.id==='end') return tutEnd(true); tutGo(TUT.i+1); };
   const g2=el.querySelector('.tgo2'); if (g2) g2.onclick=()=>tutEnd(false);
   document.querySelectorAll('.tutGlow').forEach(e=>e.classList.remove('tutGlow'));
@@ -6185,7 +6265,7 @@ $('helpBtn').onclick=()=>{ $('help').style.display='flex'; };
 </script>
 <button id="krBtn" style="display:none;position:fixed;right:18px;bottom:34%;z-index:30;padding:12px 18px;border-radius:14px;border:3px solid #ffd84a;background:#0b1020e6;color:#fff;font:700 16px Rubik,sans-serif;letter-spacing:.3px;box-shadow:0 4px 14px #0008"></button>
 <script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');</script>
-<script>(function(){ var B='1797941081', pend=false;
+<script>(function(){ var B='1797944898', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';
