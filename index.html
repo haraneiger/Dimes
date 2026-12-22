@@ -2205,12 +2205,16 @@ function returnerSteer(P,dt){ // run to daylight: away from free tacklers ahead,
   const k=P.kick, R=k.carrier, free=freeCovers(P); let ax=k.side*0.8, ay=0;
   for (const c of free){ const dx=R.x-c.x, dy=R.y-c.y, d=Math.hypot(dx,dy); if (d>14 || dy>3) continue; const w=1/Math.max(1.5,d*d)*24; ax+=dx/Math.max(0.5,d)*w; ay+=Math.max(0,dy)*0.02; }
   if (R.x<4) ax+=(4-R.x)*1.5; if (R.x>CFG.fieldW-4) ax-=(R.x-(CFG.fieldW-4))*1.5;
-  if (k.user){ const v=(k.punt?6.2:6.3)*(k.rt2<0.7?0.55+0.64*k.rt2:1), st=P.input.steer;   // a good bit slower than the coverage: you win with the blocks and the cuts, not the jets
-    if (k.jk && k.jk.t>0){ k.jk.t-=dt; R.vx=k.jk.dir*(CFG.jukeSpeed||7)*0.85; R.vy=-Math.max(2,Math.abs(R.vy||0)*0.6); }
-    else if (st){ const f=dirSpd(st.y/(Math.hypot(st.x,st.y)||1)), tvx=st.x*v*f, tvy=-st.y*v*f, sp=Math.hypot(R.vx||0,R.vy||0), tm=Math.hypot(tvx,tvy)||1;
+  if (k.user){ const v=(k.punt?6.2:6.3), st=P.input.steer, sp=Math.hypot(R.vx||0,R.vy||0);   // top speed: a good bit slower than the coverage
+    // real acceleration: from a standstill he needs ~1.8 s to reach top speed (quick first steps, then it tapers),
+    // while the cover men arrive already flying - so standing back there and then bursting doesn't outrun anybody
+    const run=Math.max(2.6, 6.5*(1-0.75*Math.min(1,sp/v)));                       // yd/s^2
+    if (k.jk && k.jk.t>0){ k.jk.t-=dt; const js=Math.min((CFG.jukeSpeed||7)*0.85, Math.max(2.5, sp*0.9+1.5)); R.vx=k.jk.dir*js; R.vy=-Math.max(Math.min(2,sp*0.5),Math.abs(R.vy||0)*0.6); }   // a juke redirects his speed, it doesn't create it
+    else if (st){ const f=dirSpd(st.y/(Math.hypot(st.x,st.y)||1)), tvx=st.x*v*f, tvy=-st.y*v*f, tm=Math.hypot(tvx,tvy)||1;
       const dot = sp>1.5 ? ((R.vx||0)*tvx+(R.vy||0)*tvy)/(sp*tm) : 1;              // plant and turn around: he has to stop before he can go the other way
-      accelTo(R,tvx,tvy, dot<-0.2 ? 7.5 : dot<0.5 ? 12 : (CFG.carAccel||20), dt); }   // backing up toward your own goal is slow
-    else { let hx=R.vx||0, hy=R.vy||-1; const m=Math.hypot(hx,hy)||1; hx/=m; hy/=m; hy-=1.2*dt; const n=Math.hypot(hx,hy); accelTo(R,hx/n*v,hy/n*v,CFG.carAccel||20,dt); }
+      const tgtSp=Math.hypot(tvx,tvy), slowing=tgtSp<sp-0.3;
+      accelTo(R,tvx,tvy, dot<-0.2 ? 7.5 : slowing ? 10 : dot<0.5 ? Math.min(12,run+3) : run, dt); }
+    else { let hx=R.vx||0, hy=R.vy||-1; const m=Math.hypot(hx,hy)||1; hx/=m; hy/=m; hy-=1.2*dt; const n=Math.hypot(hx,hy); accelTo(R,hx/n*v,hy/n*v,run,dt); }
     if ((R.vy||0)>1) k.back=(k.back||0)+dt;   // backing up toward his own goal (mirrored: +y)
     R.x=clamp(R.x+R.vx*dt,-0.4,CFG.fieldW+0.4); R.y+=R.vy*dt; return; }
   const v=6.9*(k.rt2<0.4?0.6+k.rt2:1), tvx=clamp(ax,-5,5); R.vx=lerp(R.vx||0,tvx,Math.min(1,dt*5));
@@ -6269,7 +6273,7 @@ $('helpBtn').onclick=()=>{ $('help').style.display='flex'; };
 </script>
 <button id="krBtn" style="display:none;position:fixed;right:18px;bottom:34%;z-index:30;padding:12px 18px;border-radius:14px;border:3px solid #ffd84a;background:#0b1020e6;color:#fff;font:700 16px Rubik,sans-serif;letter-spacing:.3px;box-shadow:0 4px 14px #0008"></button>
 <script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');</script>
-<script>(function(){ var B='1797947223', pend=false;
+<script>(function(){ var B='1797948345', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';
