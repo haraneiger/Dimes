@@ -408,6 +408,13 @@
   #pauseBox .p3{background:none;border:1.5px solid #5a3040;color:#ff9a8a;font:600 13px 'Rubik',sans-serif;padding:8px} #pauseBox .p3.sure{background:#7a2030;color:#fff;border-color:#ff9a8a}
   #pauseBox .pnote{font-size:11.5px;color:#aab3c8;margin-top:-3px}
   #pauseBox .psc .chip{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;flex:none;overflow:hidden} #pauseBox .psc .chip.lg{background:none} #pauseBox .psc .chip img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+  #season .modal .zbox:has(.rcwide){max-width:min(760px,94vw)} #season .rcwide{display:flex;gap:16px;align-items:stretch;text-align:center}
+  #season .rcL{flex:0 0 34%;display:flex;flex-direction:column;justify-content:center;gap:4px} #season .rcL .bung{line-height:1.05}
+  #season .rcR{flex:1;display:flex;flex-direction:column;gap:8px;border-left:1px solid #2a355c;padding-left:14px;min-width:0}
+  #propBar{position:absolute;right:10px;top:116px;display:none;flex-direction:column;align-items:flex-end;gap:4px;z-index:6;pointer-events:none}
+  #propBar .pb{background:#0b1020d9;border:1.5px solid #3a4a72;color:#cfd8ee;font:700 11px Rubik,sans-serif;padding:3px 9px;border-radius:999px;white-space:nowrap}
+  #propBar .pb.ok{border-color:#5fd38a;color:#7dff9a} #propBar .pb.hot{border-color:#ffd84a;color:#ffd84a;animation:pbHot .55s ease-in-out infinite alternate}
+  @keyframes pbHot{from{box-shadow:0 0 0 0 #ffd84a00}to{box-shadow:0 0 10px 2px #ffd84a88}}
   #pauseBox .popt{display:flex;gap:8px} #pauseBox .popt button{flex:1;padding:7px 6px;font:700 12.5px Rubik,sans-serif!important;border-width:1.5px!important}
   #pauseBox .p3{border:0!important;align-self:center;padding:4px 10px!important;text-decoration:underline;text-underline-offset:3px}
   /* ---- penalty card: a yellow flag, what was called, accept or decline ---- */
@@ -594,7 +601,7 @@
 
   #season .bar{flex:1;height:7px;border-radius:4px;background:#0f1424;overflow:hidden} #season .bar i{display:block;height:100%}
   #season .modal{position:absolute;inset:0;background:rgba(5,8,16,.72);display:flex;align-items:center;justify-content:center;z-index:15}
-  #season .modal .zbox{background:#161d33;border:2px solid #ffd84a;border-radius:16px;padding:18px 22px;max-width:440px;text-align:center;display:flex;flex-direction:column;gap:10px}
+  #season .modal .zbox{background:#161d33;border:2px solid #ffd84a;border-radius:16px;padding:18px 22px;max-width:440px;text-align:center;display:flex;flex-direction:column;gap:10px;max-height:94vh;overflow:auto}
   #season .pix{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
   @media (prefers-reduced-motion: reduce){#season *,#season *::after{animation:none!important;transition:none!important}}
 </style>
@@ -613,6 +620,7 @@
     <div class="mid"><div class="net">DIME&nbsp;NETWORK</div><div class="row"><span class="q" id="bugQ">1st</span><span class="clk" id="bugClk">5:00</span><span class="pc" id="bugPc">20</span></div></div>
     <div class="tm them"><div class="pos" id="posThem"></div><div class="to" id="toThem"><i></i><i></i><i></i></div><div class="sc" id="scThem">0</div><div class="ab">HAWKS</div><div class="logo">H</div></div>
   </div>
+  <div id="propBar"></div>
   <div id="banner"><div id="bRays"></div><div class="big" id="bBig"></div><div id="bYds"></div><div class="sub" id="bSub"></div><div class="tap">tap to continue</div></div>
   <div id="calls">
     <div id="tell"></div>
@@ -3339,7 +3347,7 @@ function penDesc(p){ // "Holding · Hawks #72 J. Smith"
   if (p.kind==='offset') return 'Offsetting penalties';
   return p.PN.name+' · '+p.foulTeam+(p.fl.who&&p.fl.who.who?' '+penWho(p.fl.who):''); }
 function penEnfTxt(p){ if (p.kind==='offset') return 'Down replayed';
-  const a=p.acc, PN=p.PN; let t = PN.spotFoul ? 'Spot foul, '+a.yds+' yards' : (a.half?'Half the distance ('+a.yds+')':a.yds+' yards');
+  const a=p.acc, PN=p.PN; const yd=Math.round(a.yds); let t = PN.spotFoul ? 'Spot foul, '+yd+' yards' : (a.half?'Half the distance ('+yd+')':yd+' yards');
   if (PN.side==='D') t+= a.down===1 ? ', automatic first down' : ''; else t+=', replay the down';
   if (p.addOn) t+=', added to the end of the play'; return t; }
 function penUITick(){
@@ -4880,6 +4888,7 @@ for (const ev of ['pointerdown','keydown']) addEventListener(ev,()=>audioInit(),
 
 let last=performance.now(), acc=0, TS=1, camV=0;
 var PAUSED=false, SIMT=0; const SLO={until:0};   // the pause menu freezes everything: clocks, players, the ball
+let FRAMEN=0;
 function frame(now){
   if (PAUSED){ last=now; requestAnimationFrame(frame); return; }
   if (typeof HLR!=='undefined' && HLR){ last=now; hlFrame(now); requestAnimationFrame(frame); return; }   // a highlight replay owns the screen
@@ -4898,7 +4907,7 @@ function frame(now){
   if (P.phase==='dead' && !stop) SIMT+=dt;   // after the whistle the field coasts on real time
   if (WD){ wdTick(dt); wdAI(dt); }
   if (DEMO) demoTick(dt);
-  if (P.catchInfo && P.catchInfo.vt==null) P.catchInfo.vt=P.vt; updateLoose(rdt); PC=predictContact(); juiceEvents(); juiceTick(dt); pressureTick(now);   // stamp events the moment they happen
+  if (P.catchInfo && P.catchInfo.vt==null) P.catchInfo.vt=P.vt; updateLoose(rdt); PC=predictContact(); juiceEvents(); juiceTick(dt); pressureTick(now); if (typeof prTick==='function' && ((FRAMEN=(FRAMEN||0)+1)%8===0)) prTick();   // stamp events the moment they happen
   if (P.phase==='run') refreshSticks();
   for (const s of ptrs.values()) if (s.kind==='sling') loftTick(s,now);   // holding still keeps building loft between move events
   if (P.phase==='presnap' && !G.final && !WD && (G.special==='pr'||G.special==='kr') && P.kick){
@@ -6548,10 +6557,142 @@ function hlTab(){ const o=hlLoad(), list=Object.values(o).sort((a,b)=>b.at-a.at)
   if (!list.length) return '<div class="zcard" style="padding:22px;text-align:center"><div class="bung" style="font-size:20px;color:#ffd84a">HIGHLIGHTS</div><div class="zlt" style="margin-top:8px">Play a game and your big plays land here as replays: touchdowns, long gains, picks, sacks, broken ankles, big returns.</div></div>';
   return '<div class="hlGrid">'+list.map(c=>'<button class="hlCard" data-a="hlplay" data-v="'+c.id+'"><span class="hlPlay">&#9654;</span><span class="hlK '+esc(c.kind)+'">'+esc(({td:'TD',int:'INT',sack:'SACK',fg:'FG',fgmiss:'FG',ankles:'ANKLES',long:'BIG PLAY',kr:'RETURN'})[c.kind]||'PLAY')+'</span><b>'+esc(c.title)+'</b><small>'+esc(c.sub)+'</small></button>').join('')+'</div>'; }
 
+// ======================= BET ON YOURSELF: pregame props, a live tracker, and the post-game report card =======================
+// Props are priced from how YOU have actually played (your played games, not the simmed ones), so every line is a read on
+// your own consistency. Stakes come out of the same Dime bucks wallet as the markets and settle the moment the game ends.
+
+const PR_PRIOR={pyd:110, ptd:1.2, ryd:38, int:0.6};   // a starting guess until you've played a couple of games
+const PR_VIG=0.95;                                      // the house keeps a nickel on the dollar
+const PR_CHIPS=[10,25,50,100];
+
+function prKey(S){ const nu=nextUp(); return 'w'+S.week+(nu&&nu.kind==='po'&&S.playoffs?'p'+S.playoffs.round:''); }
+function prHist(S){ return S.myLog||(S.myLog=[]); }
+function prAvg(S,k){ const h=prHist(S), n=h.length, w=2; return (h.reduce((a,x)=>a+(x[k]||0),0)+PR_PRIOR[k]*w)/(n+w); }
+const prHalf=v=>Math.max(0.5,Math.floor(v)+0.5);
+const prOdds=p=>Math.max(1.05,Math.round(PR_VIG/Math.max(0.03,Math.min(0.97,p))*100)/100);
+
+// this week's board: built once per game, kept on the save so the prices don't move when you reopen it
+function prBoard(S){ const key=prKey(S); if (S.props && S.props.key===key) return S.props;
+  const nu=nextUp(); if (!nu || (nu.kind!=='game'&&nu.kind!=='po')) return null;
+  const g=nu.g, oppAb=g.h===S.me?g.a:g.h, mR=teamRatings(S.rosters[S.me]), oR=teamRatings(S.rosters[oppAb]);
+  const diff=mR.ovr-oR.ovr+(g.h===S.me?1.5:-1.5), pWin=1/(1+Math.exp(-diff/5));
+  const h=prHist(S), noInt=(h.filter(x=>!x.int).length+1.1)/(h.length+2);
+  const L={pyd:prHalf(prAvg(S,'pyd')), ptd:prHalf(prAvg(S,'ptd')-0.3), ryd:prHalf(prAvg(S,'ryd'))};
+  const list=[
+    {id:'pyd', label:'Passing yards', line:L.pyd, kind:'ou', o:prOdds(0.5), u:prOdds(0.5)},
+    {id:'ptd', label:'TD passes', line:L.ptd, kind:'ou', o:prOdds(0.5), u:prOdds(0.5)},
+    {id:'ryd', label:'Rushing yards', line:L.ryd, kind:'ou', o:prOdds(0.5), u:prOdds(0.5)},
+    {id:'int', label:'No interceptions', kind:'yes', y:prOdds(noInt)},
+    {id:'win', label:'Win the game', kind:'yes', y:prOdds(pWin)},
+    {id:'by7', label:'Win by 7+', kind:'yes', y:prOdds(pWin*0.55)}];
+  S.props={key, opp:oppAb, list, bets:{}, placed:false, settled:false}; return S.props; }
+
+const prStaked=B=>Object.values(B.bets).reduce((a,b)=>a+b.amt,0);
+function prBetLabel(p,b){ return p.kind==='ou' ? (b.side==='o'?'Over ':'Under ')+p.line+' '+(p.id==='ptd'?'TD passes':p.label.toLowerCase()) : p.label; }
+
+// the sheet you see when you tap Play: pick sides, pick a stake, kick off
+function prSheet(){ const S=S_(), B=prBoard(S); if (!B) return null; const W=S.wallet||{cash:0}, st=SZ.pstake||25, tot=prStaked(B);
+  const btn=(p,side,odds)=>{ const on=B.bets[p.id]&&B.bets[p.id].side===side, lab=side==='o'?'Over':side==='u'?'Under':'Yes';
+    return '<button class="jb '+(on?'gold':'dark')+'" data-a="prPick" data-v="'+p.id+'|'+side+'" style="min-height:32px;padding:0 10px;font-size:12px;font-weight:700;box-shadow:none;flex:1">'+lab+' <span style="opacity:.75">×'+odds.toFixed(2)+'</span></button>'; };
+  const rows=B.list.map(p=>'<div class="zrow" style="gap:8px;text-align:left"><span style="flex:1.3;font-size:13px;font-weight:700">'+p.label+(p.kind==='ou'?' <span class="mut" style="font-weight:400">'+p.line+'</span>':'')+'</span>'
+      +(p.kind==='ou'? btn(p,'o',p.o)+btn(p,'u',p.u) : btn(p,'y',p.y)+'<span style="flex:1"></span>')+'</div>').join('');
+  const chips=PR_CHIPS.map(v=>'<button class="jb '+(st===v?'gold':'dark')+'" data-a="prStake" data-v="'+v+'" style="min-height:28px;padding:0 9px;font-size:12px;font-weight:700;box-shadow:none">'+fmtD(v)+'</button>').join('');
+  return {html:'<div class="lbl">BET ON YOURSELF · VS '+B.opp+'</div>'
+      +'<div style="display:flex;flex-direction:column;gap:6px;max-height:min(46vh,250px);overflow:auto">'+rows+'</div>'
+      +'<div class="zrow" style="justify-content:center;gap:6px;flex-wrap:wrap"><span class="mut" style="font-size:12px">Stake per pick</span>'+chips+'</div>'
+      +'<div class="mut" style="font-size:12px">'+(tot?'Staked '+fmtD(tot)+' · ':'Lines come from how you play. ')+'Cash '+fmtD(W.cash)+'</div>',
+    btns:[{t:tot?'Lock it in · kick off':'Kick off',l:'KICKOFF!',f:()=>{ prPlace(S_()); setTimeout(()=>{ SZ.propsGo=true; ACT.play(); },30); }},{t:'Clear picks',f:()=>{ B.bets={}; SZ.modal=prSheet(); }}]}; }
+
+function prPlace(S){ const B=S.props; if (!B || B.placed) return; const W=S.wallet; let tot=0;
+  for (const [id,b] of Object.entries(B.bets)){ if (b.amt>W.cash+1e-9){ delete B.bets[id]; continue; } W.cash-=b.amt; tot+=b.amt; }
+  B.placed=true; if (tot) (W.log||(W.log=[])).unshift({t:'props', w:typeof mkLabel==='function'?mkLabel(S):'', v:tot, s:'Props vs '+B.opp});
+  try{ autosave(); }catch(e){} }
+
+// what your team has done so far this game (season games tally every player as it happens)
+function prNow(){ const v={pyd:0,ptd:0,ryd:0,int:0,win:0,by7:0};
+  for (const s of Object.values(G.pst||{})){ v.pyd+=s.pyd||0; v.ptd+=s.ptd||0; v.ryd+=s.ryd||0; v.int+=s.int||0; }
+  const m=(G.score||0)-(G.opp||0); v.win=m>0?1:0; v.by7=m>=7?1:0; v.margin=m; return v; }
+function prHit(p,b,v){ if (p.kind==='ou') return b.side==='o' ? v[p.id]>p.line : v[p.id]<p.line;
+  if (p.id==='int') return v.int===0; return !!v[p.id]; }
+
+// ---- the tracker under the scorebug ----
+function prTick(){ const el=$('propBar'); if (!el) return; const S=MATCH.season && typeof S_==='function' ? S_() : null, B=S&&S.props;
+  const on=!!(B && B.placed && !B.settled && Object.keys(B.bets).length && !G.pbOpen && !PAUSED);   // out of the way while you call a play
+  if (!on){ if (el.style.display!=='none') el.style.display='none'; return; }
+  const v=prNow(), late=G.qtr>=4;
+  const html=Object.entries(B.bets).map(([id,b])=>{ const p=B.list.find(x=>x.id===id); if (!p) return '';
+    const hit=prHit(p,b,v); let txt, near=false;
+    if (p.kind==='ou'){ const cur=Math.round(v[id]); txt=(b.side==='o'?'O ':'U ')+p.line+' '+({pyd:'PASS YDS',ptd:'PASS TD',ryd:'RUSH YDS'}[id])+' · '+cur;
+      near = b.side==='o' && !hit && cur>=p.line*0.8; }
+    else { txt=({int:'NO INT',win:'WIN',by7:'WIN BY 7+'}[id])+(id==='by7'||id==='win'?' · '+(v.margin>0?'+':'')+v.margin:''); }
+    return '<span class="pb'+(hit?' ok':'')+(near&&late?' hot':'')+'">'+txt+'</span>'; }).join('');
+  if (el.dataset.h!==html){ el.dataset.h=html; el.innerHTML=html; } if (el.style.display!=='flex') el.style.display='flex'; }
+
+// ---- settle at the final whistle ----
+function prSettle(S){ const B=S.props; if (!B || !B.placed || B.settled) return null; const v=prNow(), W=S.wallet; let won=0, staked=0; const out=[];
+  for (const [id,b] of Object.entries(B.bets)){ const p=B.list.find(x=>x.id===id); if (!p) continue; const hit=prHit(p,b,v), odds=p.kind==='ou'?p[b.side]:p.y, pay=hit?Math.round(b.amt*odds):0;
+    staked+=b.amt; won+=pay; W.cash+=pay; out.push({label:prBetLabel(p,b), hit, amt:b.amt, pay, val:p.kind==='ou'?Math.round(v[id]):null}); }
+  B.settled=true; B.result={out, won, staked};
+  if (staked) (W.log||(W.log=[])).unshift({t:'props', w:typeof mkLabel==='function'?mkLabel(S):'', v:won-staked, s:'Props settled vs '+B.opp});
+  prHist(S).push({pyd:v.pyd, ptd:v.ptd, ryd:v.ryd, int:v.int, margin:v.margin}); if (S.myLog.length>12) S.myLog.shift();
+  return B.result; }
+
+// ---- the report card: tallied play by play, graded at the end ----
+function rcPlay(G_,P_,r){ const R=G_.rc||(G_.rc={att:0,comp:0,int:0,sack:0,tight:0,hold:0,holdN:0,car:0,ryd:0,jk:0,ank:0,t3a:0,t3c:0,rzT:0,rzTD:0,big:0,lastRZ:false});
+  const gain = r.type==='td' ? 100-G_.los : Number.isFinite(r.spot) ? Math.round(r.spot-G_.los) : 0, toGo=(G_.fd||G_.los+10)-G_.los;
+  if (P_.ball || r.type==='sack'){ if (r.type==='sack') R.sack++; else { R.att++; if (P_.caught && r.type!=='int') R.comp++; if (r.type==='int') R.int++;
+      if (P_.thrownAt!=null){ R.hold+=Math.max(0,P_.thrownAt-(typeof SNAP_T!=='undefined'?SNAP_T:0.3)); R.holdN++; }
+      if (P_.catchInfo && P_.catchInfo.contested) R.tight++; } }
+  else if (P_.carrier){ R.car++; R.ryd+=gain; R.jk+=P_.jkN||0; R.ank+=P_.ankles||0; }
+  if (G_.down===3){ R.t3a++; if (gain>=toGo || r.type==='td') R.t3c++; }
+  const inRZ=G_.los>=80; if (inRZ && !R.lastRZ) R.rzT++; R.lastRZ=inRZ && r.type!=='td'; if (inRZ && r.type==='td') R.rzTD++;
+  if (gain>=20) R.big++; }
+const GRADE=s=>s>=0.9?'A':s>=0.8?'B':s>=0.68?'C':s>=0.55?'D':'F';
+function rcGrades(R){ if (!R) return null; const out=[];
+  const drop=R.att+R.sack;
+  if (drop>=3){ const bad=(R.int*3+R.sack*1.4+R.tight*0.6)/drop; const s=Math.max(0,1-bad*2.2);
+    out.push({k:'Decisions', g:GRADE(s), s, line:R.int+' INT · '+R.sack+' sacked · '+R.tight+' into tight coverage',
+      tip: R.sack>=R.int+2 ? 'You held it too long. Your average throw left at '+(R.holdN?(R.hold/R.holdN).toFixed(1):'-')+'s; get it out before 2.5s against pressure.' : R.int ? 'Picks come from throwing late into windows that closed. Throw before the cut, not after it.' : 'Clean. You protected the ball.'}); }
+  if (R.att>=3){ const pct=R.comp/R.att, s=pct>=0.72?0.95:pct>=0.64?0.85:pct>=0.56?0.72:pct>=0.46?0.6:0.4;
+    out.push({k:'Accuracy', g:GRADE(s), s, line:R.comp+'/'+R.att+' · '+Math.round(pct*100)+'%', tip: pct<0.56 ? 'Lead your receiver: aim where he will be, and lob over defenders who are trailing.' : 'Sharp. Keep hitting them in stride.'}); }
+  if (R.car>=3){ const ypc=R.ryd/R.car, s=ypc>=5.5?0.95:ypc>=4.5?0.85:ypc>=3.5?0.72:ypc>=2.5?0.6:0.42;
+    out.push({k:'Running', g:GRADE(s), s, line:R.car+' car · '+R.ryd+' yds · '+ypc.toFixed(1)+' avg'+(R.jk?' · jukes '+R.ank+'/'+R.jk:''),
+      tip: R.jk>=3 && R.ank/R.jk<0.4 ? 'Defenders are reading your jukes. Wait until they are 2-3 yards away, and do not juke twice in a row.' : ypc<3.5 ? 'Find the hole before you hit the gas: you accelerate slowly, so pick a lane and commit.' : 'Good vision. Keep cutting off your blocks.'}); }
+  if (R.t3a>=2 || R.rzT>=1){ const t3=R.t3a?R.t3c/R.t3a:null, rz=R.rzT?R.rzTD/R.rzT:null, s=((t3??0.5)*0.55+(rz??0.5)*0.45)*1.25;
+    out.push({k:'Clutch', g:GRADE(Math.min(1,s)), s, line:(R.t3a?'3rd down '+R.t3c+'/'+R.t3a:'')+(R.t3a&&R.rzT?' · ':'')+(R.rzT?'red zone '+R.rzTD+'/'+R.rzT+' TD':''),
+      tip: t3!=null && t3<0.4 ? 'On 3rd down, throw past the sticks: a 6-yard catch on 3rd and 8 still punts.' : rz!=null && rz<0.5 ? 'Inside the 20 the field shrinks: quick slants and the back on the goal line beat deep shots.' : 'You came through when it mattered.'}); }
+  if (!out.length) return null;
+  const avg=out.reduce((a,x)=>a+x.s,0)/out.length; return {overall:GRADE(avg), list:out}; }
+function rcHTML(rc, pr){ let h='';
+  if (rc){ const col=g=>({A:'#5fd38a',B:'#9fe07a',C:'#ffd84a',D:'#ffa45a',F:'#ff6b5b'}[g]);
+    const worst=rc.list.slice().sort((a,b)=>a.s-b.s)[0];
+    h+='<div class="zrow" style="justify-content:center;gap:10px"><span class="lbl">REPORT CARD</span><span class="bung" style="font-size:26px;color:'+col(rc.overall)+'">'+rc.overall+'</span></div>'
+      +'<div style="display:grid;grid-template-columns:repeat('+rc.list.length+',1fr);gap:6px">'+rc.list.map(x=>'<div style="background:#0f1630;border-radius:8px;padding:6px 4px"><div class="bung" style="font-size:20px;color:'+col(x.g)+'">'+x.g+'</div><div style="font-size:11px;font-weight:700">'+x.k+'</div><div class="mut" style="font-size:10px;line-height:1.25">'+x.line+'</div></div>').join('')+'</div>'
+      +'<div class="zlt" style="font-size:12px;text-align:left;background:#0f1630;border-radius:8px;padding:7px 9px"><b style="color:#ffd84a">Coach:</b> '+worst.tip+'</div>'; }
+  if (pr && pr.out.length){ const net=pr.won-pr.staked;
+    h+='<div style="display:flex;flex-direction:column;gap:3px;text-align:left">'+pr.out.map(o=>'<div class="zrow" style="font-size:12px;gap:6px"><span style="color:'+(o.hit?'#5fd38a':'#ff7a6b')+';font-weight:700;width:14px">'+(o.hit?'✓':'✗')+'</span><span style="flex:1">'+o.label+(o.val!=null?' <span class="mut">('+o.val+')</span>':'')+'</span><span style="font-weight:700;color:'+(o.hit?'#5fd38a':'#8f9bbd')+'">'+(o.hit?'+'+fmtD(o.pay):'-'+fmtD(o.amt))+'</span></div>').join('')
+      +'<div class="zrow" style="font-size:13px;font-weight:700;justify-content:flex-end;gap:6px"><span class="mut">Props</span><span style="color:'+(net>=0?'#5fd38a':'#ff7a6b')+'">'+(net>=0?'+':'-')+fmtD(Math.abs(net))+'</span></div></div>'; }
+  return h; }
+
+// ---- wiring ----
+ACT.prPick=v=>{ const [id,side]=v.split('|'), S=S_(), B=prBoard(S); if (!B||B.placed) return; const cur=B.bets[id];
+  if (cur && cur.side===side) delete B.bets[id]; else B.bets[id]={side, amt:SZ.pstake||25};
+  SZ.modal=prSheet(); szRender(); };
+ACT.prStake=v=>{ SZ.pstake=+v; const B=prBoard(S_()); if (B && !B.placed) for (const b of Object.values(B.bets)) b.amt=+v; SZ.modal=prSheet(); szRender(); };
+{ const _play=ACT.play; ACT.play=function(){ const S=S_(); try{ if (!SZ.propsGo && S && S.wallet){ const L=liveRead(), resuming=L&&L.season&&L.slot===S.slot&&L.week===S.week;
+      const B=!resuming && prBoard(S); if (B && !B.placed){ SZ.modal=prSheet(); szRender(); return; } } }catch(e){ console.error(e); }
+    SZ.propsGo=false; return _play.apply(this,arguments); }; }
+{ const _st=seasonTally; seasonTally=function(G_,P_,r){ const out=_st.apply(this,arguments); try{ if (MATCH.season && !G_.twoPt) rcPlay(G_,P_,r); }catch(e){} return out; }; }
+{ const _sf=seasonFinal; seasonFinal=function(){ const S=S_(); let pr=null, rc=null; try{ if (S && MATCH.game){ pr=prSettle(S); rc=rcGrades(G.rc); } }catch(e){ console.error(e); }
+    const out=_sf.apply(this,arguments);
+    try{ if ((pr||rc) && SZ.modal){ const extra=rcHTML(rc,pr); if (extra){   // result on the left, how you played (and what you won) on the right
+        SZ.modal.html='<div class="rcwide"><div class="rcL">'+SZ.modal.html+'</div><div class="rcR">'+extra+'</div></div>'; szRender(); } } }catch(e){ console.error(e); }
+    return out; }; }
+
 </script>
 <button id="krBtn" style="display:none;position:fixed;right:18px;bottom:34%;z-index:30;padding:12px 20px 10px;border-radius:12px;border:0;background:#ffd84a;color:#111;font:400 19px Bungee,'Arial Black',sans-serif;letter-spacing:.5px;box-shadow:0 5px 0 #b8901a,0 9px 18px #0009"></button>
 <script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');</script>
-<script>(function(){ var B='1797976841', pend=false;
+<script>(function(){ var B='1797978502', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';
