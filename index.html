@@ -1865,9 +1865,9 @@ function krStep(P,dt){
 }
 function krJuke(P,dir){ // same feel as a juke from scrimmage: a hard cut; tacklers closing in bite on it
   const k=P.kick; if (!k || k.kind!=='kr' || k.st!=='ret' || (k.jcd||0)>P.t) return false;
-  k.jcd=P.t+0.9; k.jk={dir:Math.sign(dir)||1, t:0.18}; let ank=0;
+  k.jcd=P.t+1.25; k.jk={dir:Math.sign(dir)||1, t:0.18}; let ank=0;
   for (const d of P.def){ const dist=hyp(d.x-k.ret.x,d.y-k.ret.y); if (d.fight || dist<1.2 || dist>3.6) continue;   // timed right, he bites - but these are cover men flying down, not every one buys it
-    const p = dist<1.8 ? 0.35 : dist<2.8 ? 0.6 : 0.4; if (rand()<p){ d.stumble=0.42; ank++; } }
+    const p = dist<1.8 ? 0.22 : dist<2.8 ? 0.45 : 0.28; if (rand()<p){ d.stumble=0.36; ank++; } }
   if (ank){ fx(P,k.ret.x,k.ret.y+1.5,ank>1?'ANKLES x'+ank+'!':'ANKLES!','#ffd84a',20); buzz(25); } else fx(P,k.ret.x,k.ret.y+1.2,'juke','#ffffffaa',12);
   return true;
 }
@@ -2125,7 +2125,7 @@ function retSetup(P){
   const cand=[]; for (const b of blockers) for (const c of covers) if (c!==P.qb && c!==P.def[10]) cand.push([hyp(b.x-c.x,b.y-c.y),b,c]);
   cand.sort((a,b)=>a[0]-b[0]); const usedB=new Set();
   const maxPairs = k.punt ? 5 : 99, maxD = k.punt ? 16 : 1e9;   // on a punt your guys are still getting back: only the ones in range block anybody
-  for (const [d,b,c] of cand){ if (usedB.has(b)||taken.has(c) || d>maxD || usedB.size>=maxPairs) continue; usedB.add(b); taken.add(c); k.rb.push({b,c,lock:false,shed:rr(0.7,2.6)+(k.kind==='ko'?0.8:(k.user&&!k.punt)?0.4:0)}); }
+  for (const [d,b,c] of cand){ if (usedB.has(b)||taken.has(c) || d>maxD || usedB.size>=maxPairs) continue; usedB.add(b); taken.add(c); k.rb.push({b,c,lock:false,shed:(k.user?rr(0.6,2.2):rr(0.7,2.6))+(k.kind==='ko'?0.8:0)}); }   // your blockers hold a little less long than theirs
   for (const c of covers) c.lane = c.lane ?? (c.x-CFG.mid);
   k.side = k.side || (R.x<CFG.mid?1:-1);
 }
@@ -2168,8 +2168,8 @@ function returnerSteer(P,dt){ // run to daylight: away from free tacklers ahead,
   const k=P.kick, R=k.carrier, free=freeCovers(P); let ax=k.side*0.8, ay=0;
   for (const c of free){ const dx=R.x-c.x, dy=R.y-c.y, d=Math.hypot(dx,dy); if (d>14 || dy>3) continue; const w=1/Math.max(1.5,d*d)*24; ax+=dx/Math.max(0.5,d)*w; ay+=Math.max(0,dy)*0.02; }
   if (R.x<4) ax+=(4-R.x)*1.5; if (R.x>CFG.fieldW-4) ax-=(R.x-(CFG.fieldW-4))*1.5;
-  if (k.user){ const v=(k.punt?6.8:6.9)*(k.rt2<0.5?0.62+0.76*k.rt2:1), st=P.input.steer;   // slower than the coverage, and he has to get going after the catch
-    if (k.jk && k.jk.t>0){ k.jk.t-=dt; R.vx=k.jk.dir*(CFG.jukeSpeed||7); R.vy=-Math.max(2,Math.abs(R.vy||0)*0.6); }
+  if (k.user){ const v=(k.punt?6.2:6.3)*(k.rt2<0.7?0.55+0.64*k.rt2:1), st=P.input.steer;   // a good bit slower than the coverage: you win with the blocks and the cuts, not the jets   // slower than the coverage, and he has to get going after the catch
+    if (k.jk && k.jk.t>0){ k.jk.t-=dt; R.vx=k.jk.dir*(CFG.jukeSpeed||7)*0.85; R.vy=-Math.max(2,Math.abs(R.vy||0)*0.6); }
     else if (st){ const tvx=st.x*v, tvy=-st.y*v; accelTo(R,tvx,tvy,CFG.carAccel||20,dt); }
     else { let hx=R.vx||0, hy=R.vy||-1; const m=Math.hypot(hx,hy)||1; hx/=m; hy/=m; hy-=1.2*dt; const n=Math.hypot(hx,hy); accelTo(R,hx/n*v,hy/n*v,CFG.carAccel||20,dt); }
     R.x=clamp(R.x+R.vx*dt,0.8,CFG.fieldW-0.8); R.y+=R.vy*dt; return; }
@@ -2185,7 +2185,7 @@ function puntReturn(P,dt){
   if (R.x<=0.9||R.x>=CFG.fieldW-0.9){ if (k.rt2>0.5) return finishPunt(P,{spot:R.y,big: k.kind==='kr'?'OUT AT YOUR '+Math.round(100-R.y) : k.kind==='ko'?'OUT AT THE '+Math.round(100-R.y):Math.round(k.gross)+'-YD PUNT',sub:'Pushed out of bounds after '+Math.round(k.land.y-R.y)}); }
   let tk=null, bd=1e9; for (const o of freeCovers(P)){ const dd=hyp(o.x-R.x,o.y-R.y); if (dd<bd){ bd=dd; tk=o; } }
   if (tk && bd<1.1){
-    if (!k.broke && rand()<0.16){ k.broke=true; tk.stumble=0.8; tk.vx*=0.2; tk.vy*=0.2; R.vx+=(R.x<tk.x?-3:3); SFX.thud(0.6); fx(P,R.x,R.y,'BROKE IT!','#ffe14a',16); return; }   // shakes one
+    if (!k.broke && rand()<0.09){ k.broke=true; tk.stumble=0.8; tk.vx*=0.2; tk.vy*=0.2; R.vx+=(R.x<tk.x?-3:3); SFX.thud(0.6); fx(P,R.x,R.y,'BROKE IT!','#ffe14a',16); return; }   // shakes one
     if (tk.stumble>0) return;
     k.tackler=tk; k.st='tackle'; k.tkT=0; k.tk0={x:tk.x,y:tk.y}; SFX.thud(1); JU.hitstop=0.07; JU.punch=0.5; P.shake=0.25; }
 }
@@ -6075,7 +6075,7 @@ $('helpBtn').onclick=()=>{ $('help').style.display='flex'; };
 
 </script>
 <script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');</script>
-<script>(function(){ var B='1797885294', pend=false;
+<script>(function(){ var B='1797926168', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';
