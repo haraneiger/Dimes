@@ -1872,6 +1872,7 @@ function krStep(P,dt){
     if (k.ft>k.T-1.1){ mirrorAll(P); if (!k.side) k.side=(100-k.land.x<0?1:1)*(k.land.x<CFG.mid?1:-1); if (!k.rb){ k.rt2=0; retSetup(P); } k.rt2+=dt; retBlocks(P,dt); mirrorAll(P); }
     if (u>=1){
       if (k.land.y<=0 && k.punt) return finishPunt(P,{tb:true,big:'TOUCHBACK',sub:'Your ball at the 20'});
+      if (k.fair && k.land.y<=0) return finishPunt(P,{tb:true,big:'TOUCHBACK',sub:'Fair catch in the end zone · your ball at the 35'});
       if (k.fair){ R.x=clamp(k.land.x,1,CFG.fieldW-1); R.y=k.land.y; R.vx=R.vy=0; const sp=clamp(Math.round(k.punt ? k.land.y : Math.max(25,k.land.y)),1,99); /* a kickoff fair-caught short of the 25 comes out to the 25 */ SFX.pop(); return finishPunt(P,{spot:sp,big:'FAIR CATCH',sub:'Your ball at '+yardTxt(sp)}); }
       k.carrier=R; R.x=clamp(k.land.x,1,CFG.fieldW-1); R.y=k.land.y; k.st='ret'; k.rt2=0; k.krT=0; SFX.pop();
       if (k.land.y<=0){ k.ez=true; k.ezT=0; fx(P,R.x,R.y+1.6,'IN THE END ZONE','#ffd84a',14); } }
@@ -1891,7 +1892,7 @@ function kneel(P){ const k=P.kick; if (!k || k.kind!=='kr' || k.st!=='ret' || !k
 function fairCatch(P){ const k=P.kick; if (!k || k.kind!=='kr' || k.st==='ret' || k.st==='done' || k.fair || k.st==='set') return false;
   k.fair=true; fx(P,k.ret.x,k.ret.y+1.8,'FAIR CATCH','#ffffff',15); buzz(12); return true; }
 function krButton(){ const k=P.kick; if (P.phase!=='kick' || !k || k.kind!=='kr' || WD) return null;
-  if (!k.fair && (k.st==='psnap'||k.st==='pcatch'||k.st==='approach'||(k.st==='flight' && k.land.y>0))) return {txt:'\u270B Fair catch', fn:()=>fairCatch(P)};
+  if (!k.fair && (k.st==='psnap'||k.st==='pcatch'||k.st==='approach'||(k.st==='flight' && (k.land.y>0 || !k.punt)))) return {txt:'\u270B Fair catch', fn:()=>fairCatch(P)};
   if (k.st==='ret' && k.ez) return {txt:'Take a knee', fn:()=>kneel(P)};
   return null; }
 function krJuke(P,dir){ // same feel as a juke from scrimmage: a hard cut; tacklers closing in bite on it
@@ -2175,7 +2176,7 @@ function retBlocks(P,dt){
       if (dd>14 && t>1.2){ pr.beat=true; }   // he's never getting there: give up on him
       continue; }
     pr.at=pr.at??t;
-    if (t-pr.at>pr.shed){ pr.beat=true; b.stumble=0.35; b.fight=false; c.fight=false; c.shedAt=t; continue; }   // he got off the block
+    if (t-pr.at>pr.shed-(k.back||0)*0.9){ pr.beat=true; b.stumble=0.35; b.fight=false; c.fight=false; c.shedAt=t; continue; }   // he got off the block
     const ux=R.x-c.x, uy=R.y-c.y, ud=Math.hypot(ux,uy)||1, wob=Math.sin(t*8+(b.x0||b.sx||0));
     const cx_=c.x+ux/ud*1.1*dt, cy_=c.y+uy/ud*1.1*dt;                        // locked up: he can only lean toward the ball
     c.vx=(cx_-c.x)/dt; c.vy=(cy_-c.y)/dt; c.x=cx_; c.y=cy_; c.fight=true; c.blocked=true;
@@ -2206,9 +2207,12 @@ function returnerSteer(P,dt){ // run to daylight: away from free tacklers ahead,
   if (R.x<4) ax+=(4-R.x)*1.5; if (R.x>CFG.fieldW-4) ax-=(R.x-(CFG.fieldW-4))*1.5;
   if (k.user){ const v=(k.punt?6.2:6.3)*(k.rt2<0.7?0.55+0.64*k.rt2:1), st=P.input.steer;   // a good bit slower than the coverage: you win with the blocks and the cuts, not the jets
     if (k.jk && k.jk.t>0){ k.jk.t-=dt; R.vx=k.jk.dir*(CFG.jukeSpeed||7)*0.85; R.vy=-Math.max(2,Math.abs(R.vy||0)*0.6); }
-    else if (st){ const f=dirSpd(st.y/(Math.hypot(st.x,st.y)||1)), tvx=st.x*v*f, tvy=-st.y*v*f; accelTo(R,tvx,tvy,CFG.carAccel||20,dt); }   // backing up toward your own goal is slow
+    else if (st){ const f=dirSpd(st.y/(Math.hypot(st.x,st.y)||1)), tvx=st.x*v*f, tvy=-st.y*v*f, sp=Math.hypot(R.vx||0,R.vy||0), tm=Math.hypot(tvx,tvy)||1;
+      const dot = sp>1.5 ? ((R.vx||0)*tvx+(R.vy||0)*tvy)/(sp*tm) : 1;              // plant and turn around: he has to stop before he can go the other way
+      accelTo(R,tvx,tvy, dot<-0.2 ? 7.5 : dot<0.5 ? 12 : (CFG.carAccel||20), dt); }   // backing up toward your own goal is slow
     else { let hx=R.vx||0, hy=R.vy||-1; const m=Math.hypot(hx,hy)||1; hx/=m; hy/=m; hy-=1.2*dt; const n=Math.hypot(hx,hy); accelTo(R,hx/n*v,hy/n*v,CFG.carAccel||20,dt); }
-    R.x=clamp(R.x+R.vx*dt,0.8,CFG.fieldW-0.8); R.y+=R.vy*dt; return; }
+    if ((R.vy||0)>1) k.back=(k.back||0)+dt;   // backing up toward his own goal (mirrored: +y)
+    R.x=clamp(R.x+R.vx*dt,-0.4,CFG.fieldW+0.4); R.y+=R.vy*dt; return; }
   const v=6.9*(k.rt2<0.4?0.6+k.rt2:1), tvx=clamp(ax,-5,5); R.vx=lerp(R.vx||0,tvx,Math.min(1,dt*5));
   R.vy=-Math.sqrt(Math.max(1,v*v-R.vx*R.vx)); R.x=clamp(R.x+R.vx*dt,0.8,CFG.fieldW-0.8); R.y+=R.vy*dt;
 }
@@ -2219,7 +2223,7 @@ function puntReturn(P,dt){
   retBlocks(P,dt); retPursue(P,dt);
   if (R.y<4 && R.y>0.3 && !k.tdSlo && freeCovers(P).some(o=>hyp(o.x-R.x,o.y-R.y)<2.6)){ k.tdSlo=1; P.slow=0.35; }
   if (R.y<=0.3) return finishPunt(P,{spot:0,big:'RETURNED FOR A TOUCHDOWN',sub:'Nobody laid a hand on him',retTD:true});
-  if (R.x<=0.9||R.x>=CFG.fieldW-0.9){ if (k.rt2>0.5) return finishPunt(P,{spot:R.y,big: k.kind==='kr'?'OUT AT YOUR '+Math.round(100-R.y) : k.kind==='ko'?'OUT AT THE '+Math.round(100-R.y):Math.round(k.gross)+'-YD PUNT',sub:'Pushed out of bounds after '+Math.round(k.land.y-R.y)}); }
+  if (R.x<=0||R.x>=CFG.fieldW){ if (k.rt2>0.5) return finishPunt(P,{spot:R.y,big: k.kind==='kr'?'OUT AT YOUR '+Math.round(100-R.y) : k.kind==='ko'?'OUT AT THE '+Math.round(100-R.y):Math.round(k.gross)+'-YD PUNT',sub:'Pushed out of bounds after '+Math.round(k.land.y-R.y)}); }
   let tk=null, bd=1e9; for (const o of freeCovers(P)){ const dd=hyp(o.x-R.x,o.y-R.y); if (dd<bd){ bd=dd; tk=o; } }
   if (tk && bd<1.1){
     if (!k.broke && rand()<0.09){ k.broke=true; tk.stumble=0.8; tk.vx*=0.2; tk.vy*=0.2; R.vx+=(R.x<tk.x?-3:3); SFX.thud(0.6); fx(P,R.x,R.y,'BROKE IT!','#ffe14a',16); return; }   // shakes one
@@ -6265,7 +6269,7 @@ $('helpBtn').onclick=()=>{ $('help').style.display='flex'; };
 </script>
 <button id="krBtn" style="display:none;position:fixed;right:18px;bottom:34%;z-index:30;padding:12px 18px;border-radius:14px;border:3px solid #ffd84a;background:#0b1020e6;color:#fff;font:700 16px Rubik,sans-serif;letter-spacing:.3px;box-shadow:0 4px 14px #0008"></button>
 <script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');</script>
-<script>(function(){ var B='1797944898', pend=false;
+<script>(function(){ var B='1797947223', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';
