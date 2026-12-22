@@ -708,7 +708,7 @@ const CFG = {
   game:{qtr:300, playClock:40, adminClock:25, oppDrive:[70,190]},   // 5:00 quarters; NFL 40/25-second play clocks (20 real seconds = 40 game seconds)
   tackle:{brk:{front:0.03, side:0.09, behind:0.14}},
   tackleR: 1.2, commitR: 1.8, breakdownR: 4, breakdownSpd: 7.0, breakdownAccel: 40,
-  jukeMin: 1.3, jukeMax: 4.0, jukeSpeed: 8.5, jukeDur: 0.2, jukeCD: 0.85, stumble: 0.9, fumbleP: 0.10, closingMin: 1.5,
+  jukeMin: 1.3, jukeMax: 4.0, jukeSpeed: 7.4, jukeDur: 0.2, jukeCD: 1.0, stumble: 0.75, fumbleP: 0.10, closingMin: 1.5,
   coverageOdds: {C1:0.28, C2:0.22, C3:0.25, BLITZ:0.25},
   // scramble drill: when the play breaks down, receivers break off their routes and work to open space
   improv: {enabled:true, settle:1.0, minT:2.6, outside:5, reeval:0.25, radius:9, step:2.25, speedMul:0.85,
@@ -1250,19 +1250,24 @@ function throwBall(P, dx, dy, dist, arc){
 function juke(P, dir){
   if (P.phase!=='run' || P.jk.cd>0 || P.jk.t>0) return false;
   const c=P.carrier;
-  P.jk={t:CFG.jukeDur, cd:CFG.jukeCD, dir:Math.sign(dir)||1, vy:c.vy*0.6};
-  let ank=0, close=0;
+  P.jk={t:CFG.jukeDur, cd:CFG.jukeCD, dir:Math.sign(dir)||1, vy:c.vy*0.6}; const tries=P.jkN||0;
+  let ank=0, close=0, read=0;
   for (const d of P.def){
     if (d.stumble>0) continue;
     const dx=c.x-d.x, dy=c.y-d.y, dist=hyp(dx,dy);
     const closing=(dx*(d.vx-c.vx)+dy*(d.vy-c.vy))/(dist||1);
     if (dist<2.5) close++;
-    if (dist>=CFG.jukeMin && dist<=CFG.jukeMax && closing>CFG.closingMin){ d.stumble=CFG.stumble; ank++; }
+    if (dist>=CFG.jukeMin && dist<=CFG.jukeMax && closing>CFG.closingMin){
+      // not automatic: timing (best at 1.8-3 yd - too early and he adjusts, too late and he's already on you), who it is,
+      // and whether you've already shown him the move this play
+      const timing = dist<1.8 ? 0.35 : dist<=3.0 ? 0.56 : 0.3;
+      const who = (d.role==='CB'||d.role==='S'||d.role==='NB') ? 0.82 : d.role==='DL' ? 1.15 : 1;
+      if (rand() < timing*who*Math.pow(0.6, P.jkN||0)){ d.stumble=CFG.stumble; ank++; } else read++; }
   }
   if (close>=2 && rand()<CFG.fumbleP){ endPlay(P,{type:'fumble', big:'FUMBLE', sub:'Juked in traffic and lost it'}); return true; }
   if (ank){ P.slow=0.35; P.ankles=(P.ankles||0)+ank; fx(P,c.x,c.y+1.5,ank>1?'ANKLES x'+ank+'!':'ANKLES!','#ffd84a',20); buzz(25); }
-  else fx(P,c.x,c.y+1.2,'juke','#ffffffaa',12);
-  return true;
+  else fx(P,c.x,c.y+1.2, read ? 'HE READ IT' : 'juke', read ? '#ff9a6a' : '#ffffffaa', read?14:12);
+  P.jkN=tries+1; return true;
 }
 
 // ---- interception returns: the defender who caught it runs it back toward the offense's goal line (y=0) ----
@@ -1794,8 +1799,9 @@ const KK={snapFG:0.36, snapPunt:0.72, blockFG:1.9, blockPunt:1.75, g:10.7, drag:
   postW:3.08, bar:3.33, upTop:13.3, puntMax:62, puntGain:4.2};
 const SPECIAL={kr:{name:'Kick return'}, pr:{name:'Punt return'}, fg:{name:'Field Goal', beats:'Wind and distance'}, punt:{name:'Punt', beats:'Long field, 4th and long'}, pat:{name:'Extra Point'}, ko:{name:'Kickoff'}};
 
-function windOf(G){ if (!G.wind || G.wind.q!==G.qtr){ const mph=Math.round(rr(0,15)); G.wind={q:G.qtr, mph, dir:rr(0,Math.PI*2)}; } return G.wind; }
-function windVec(G){ const w=windOf(G), a=w.mph*0.05; return {x:Math.sin(w.dir)*a, y:Math.cos(w.dir)*a}; }   // yd/s^2: across, downfield
+function windOf(G){ if (typeof TUT!=='undefined' && TUT && TUT.st!=='done') return {q:G.qtr, mph:4, dir:Math.PI*0.4};   // the tutorial kick: a light breeze, so the lesson is the meter
+  if (!G.wind || G.wind.q!==G.qtr){ const mph=Math.round(rr(0,15)); G.wind={q:G.qtr, mph, dir:rr(0,Math.PI*2)}; } return G.wind; }
+function windVec(G){ const w=windOf(G), a=w.mph*0.18; return {x:Math.sin(w.dir)*a, y:Math.cos(w.dir)*a}; }   // yd/s^2: across, downfield
 function windText(G){ const w=windOf(G); if (w.mph<2) return 'Calm';
   const v=windVec(G), side=Math.abs(v.x)>Math.abs(v.y)*0.6 ? (v.x>0?' toward the far sideline':' toward the near sideline') : '', along=Math.abs(v.y)>Math.abs(v.x)*0.6 ? (v.y>0?' at your back':' in your face') : '';
   return 'Wind '+w.mph+' mph'+(along||side); }
@@ -1879,15 +1885,21 @@ function krStep(P,dt){
       const ox=d.x+(o.x<d.x?-0.3:0.3)*0, oy=d.y-0.85; o.vx=(ox-o.x)/dt*0.3; o.vy=vy; o.x=lerp(o.x,ox,Math.min(1,dt*10)); o.y=lerp(o.y,oy,Math.min(1,dt*10)); }
     for (const d of P.def){ if (d.fight) continue; const tx=clamp(k.land.x+(d.lane||0)*0.55,1,CFG.fieldW-1), ty=Math.max(k.land.y,0), dd=hyp(tx-d.x,ty-d.y); if (dd<1) continue; if (d===P.def[10] && k.punt && k.ft<0.55) continue; const v=d===P.def[10]?5.5:k.punt?(P.def.indexOf(d)>=8?8.5:7.7)*Math.min(1,0.55+0.45*Math.min(1,(k.ft-(d.relT??(d.relT=k.ft)))/0.6)):8.2; d.vx=(tx-d.x)/dd*v; d.vy=(ty-d.y)/dd*v; d.x+=d.vx*dt; d.y+=d.vy*dt; }
     k.blk.forEach((p,i)=>{ if (p.fight) return; const tx=lerp(p.x,k.land.x,0.15), ty=Math.max(1,k.land.y)+(k.punt ? (i<6?9+i%3*2:6) : (i<5?14:i<8?9:5)), dd=hyp(tx-p.x,ty-p.y); if (dd<0.5){ p.vx=0; p.vy=0; return; } const v=Math.min(6.5,dd*3); p.vx=(tx-p.x)/dd*v; p.vy=(ty-p.y)/dd*v; p.x+=p.vx*dt; p.y+=p.vy*dt; });
-    { const tx=clamp(k.land.x,1,CFG.fieldW-1), ty=Math.max(k.land.y,-0.5), dd=hyp(tx-R.x,ty-R.y); if (dd>0.3){ const v=Math.min(7.2,dd*4); R.vx=(tx-R.x)/dd*v; R.vy=(ty-R.y)/dd*v; R.x+=R.vx*dt; R.y+=R.vy*dt; } else { R.vx=0; R.vy=0; } }
+    retMove(P,R,{x:clamp(k.land.x,1,CFG.fieldW-1), y:Math.max(k.land.y,-9.4)},dt,7.2);
+    if (k.man && k.T-k.ft<0.7){ const dx=k.land.x-R.x, dy=k.land.y-R.y, d=Math.hypot(dx,dy), st=P.input.steer;   // last moment: he settles under it, unless you're running away from it
+      const away = st && Math.hypot(st.x,st.y)>0.3 && (st.x*dx+st.y*dy)/(d||1)/Math.hypot(st.x,st.y) < -0.2;
+      if (d<2.6 && d>0.05 && !away){ const m=Math.min(d,4*dt); R.x+=dx/d*m; R.y+=dy/d*m; R.vx*=0.9; R.vy*=0.9; } }
     if (k.ft>k.T-1.1){ mirrorAll(P); if (!k.side) k.side=(100-k.land.x<0?1:1)*(k.land.x<CFG.mid?1:-1); if (!k.rb){ k.rt2=0; retSetup(P); } k.rt2+=dt; retBlocks(P,dt); mirrorAll(P); }
     if (u>=1){
       if (k.land.y<=0 && k.punt) return finishPunt(P,{tb:true,big:'TOUCHBACK',sub:'Your ball at the 20'});
       if (k.fair && k.land.y<=0) return finishPunt(P,{tb:true,big:'TOUCHBACK',sub:'Fair catch in the end zone · your ball at the 35'});
       if (k.fair){ R.x=clamp(k.land.x,1,CFG.fieldW-1); R.y=k.land.y; R.vx=R.vy=0; const sp=clamp(Math.round(k.punt ? k.land.y : Math.max(25,k.land.y)),1,99); /* a kickoff fair-caught short of the 25 comes out to the 25 */ SFX.pop(); return finishPunt(P,{spot:sp,big:'FAIR CATCH',sub:'Your ball at '+yardTxt(sp)}); }
-      k.carrier=R; R.x=clamp(k.land.x,1,CFG.fieldW-1); R.y=k.land.y; k.st='ret'; k.rt2=0; k.krT=0; SFX.pop();
-      if (k.land.y<=0){ k.ez=true; k.ezT=0; fx(P,R.x,R.y+1.6,'IN THE END ZONE','#ffd84a',14); } }
+      const miss=hyp(R.x-k.land.x, R.y-k.land.y);
+      if (miss>1.4) return looseBall(P, miss<2.6 && rand()<0.65);   // not under it: it hits the turf - or off his hands
+      k.carrier=R; k.ball.x=R.x; k.ball.y=R.y; k.st='ret'; k.rt2=0; k.krT=0; SFX.pop();
+      if (R.y<=0){ k.ez=true; k.ezT=0; fx(P,R.x,R.y+1.6,'IN THE END ZONE','#ffd84a',14); } }
     return; }
+  if (k.st==='loose') return looseStep(P,dt);
   if (k.st==='ret' && k.ez){ k.ezT+=dt; const st=P.input.steer;   // caught it deep: stand there and take a knee, or bring it out
     if (st && Math.hypot(st.x,st.y)>0.3){ k.ez=false; fx(P,R.x,R.y+1.6,'BRINGING IT OUT','#ffffff',13); }
     else { R.vx=0; R.vy=0; k.ball.x=R.x; k.ball.y=R.y; k.ball.z=1; k.camY=R.y;
@@ -1897,6 +1909,40 @@ function krStep(P,dt){
   if (k.st==='ret'||k.st==='tackle'){ k.krT=(k.krT||0)+dt;
     mirrorAll(P); if (k.st==='ret') puntReturn(P,dt); else returnTackle(P,dt); mirrorAll(P);
     if (k.camY!=null && k.st!=='done') k.camY=k.ball.y; if (k.st==='done') k.camY=R.y; }
+}
+// the returner while the ball is in the air or on the ground: the stick drives him once you touch it (and from then on only you do);
+// left alone he drifts to the spot on his own
+function retMove(P,R,tgt,dt,autoV){ const k=P.kick, st=P.input.steer;
+  if (k.user && st && Math.hypot(st.x,st.y)>0.3) k.man=true;
+  if (k.man){ const v=6.3; R.vx=R.vx||0; R.vy=R.vy||0; accelTo(R, st?st.x*v:0, st?st.y*v:0, st?6.5:10, dt);   // accelTo moves him too
+    R.x=clamp(R.x,-0.4,CFG.fieldW+0.4); R.y=Math.max(-9.6,R.y); return; }
+  const dd=hyp(tgt.x-R.x,tgt.y-R.y); if (dd>0.3){ const v=Math.min(autoV,dd*4); R.vx=(tgt.x-R.x)/dd*v; R.vy=(tgt.y-R.y)/dd*v; R.x+=R.vx*dt; R.y+=R.vy*dt; } else { R.vx=0; R.vy=0; } }
+// nobody under it: the ball hits the turf and takes a football bounce. A punt nobody touches is downed by the coverage;
+// one that comes off his hands (a muff) is anybody's. A kickoff is a live ball: go get it.
+function looseBall(P,muff){ const k=P.kick, b=k.ball, dir=Math.sign(k.land.y-k.from.y)||-1;
+  const len = muff ? rr(1,3) : k.punt ? rr(4,11) : rr(2,6);
+  k.st='loose'; k.lt=0; k.muff=muff; k.rollFrom={x:k.land.x,y:k.land.y}; k.rollTo={x:clamp(k.land.x+gauss()*(muff?1.2:2.2),-1,CFG.fieldW+1), y:k.land.y+dir*len};
+  b.x=k.land.x; b.y=k.land.y; b.z=0.2; SFX.thud(0.6);
+  fx(P,b.x,b.y+1.6, muff?'MUFFED!':'NOBODY UNDER IT','#ff8a4a',16); if (muff){ JU.punch=0.4; P.shake=0.15; } }
+function looseStep(P,dt){ const k=P.kick, b=k.ball, R=k.ret; k.lt+=dt;
+  const u=Math.min(1,k.lt/0.9), e=1-Math.pow(1-u,2);
+  b.x=lerp(k.rollFrom.x,k.rollTo.x,e); b.y=lerp(k.rollFrom.y,k.rollTo.y,e); b.z=Math.abs(Math.sin(e*10))*0.7*(1-u)+0.15; k.camY=b.y;
+  retMove(P,R,{x:clamp(b.x,0.5,CFG.fieldW-0.5),y:b.y},dt,6.3);
+  // the coverage converges on the ball (or on him once he's close to it); your blockers keep working
+  mirrorAll(P); retBlocks(P,dt); const by=b.y;   /* mirrorAll flips the ball too */
+  for (const c of freeCovers(P)){ const dx=b.x-c.x, dy=by-c.y, d=Math.hypot(dx,dy); if (d<0.4) continue; const v=Math.min(8.2,d*3); c.vx=dx/d*v; c.vy=dy/d*v; c.x+=c.vx*dt; c.y+=c.vy*dt; }
+  let cov=null, cd=1e9; for (const c of freeCovers(P)){ const d=hyp(c.x-b.x,c.y-by); if (d<cd){ cd=d; cov=c; } }
+  mirrorAll(P);
+  if (b.x<=0 || b.x>=CFG.fieldW){ const sp=k.punt ? clamp(b.y,1,99) : 40; return finishPunt(P,{spot:sp, big:'OUT OF BOUNDS', sub: k.punt?'Rolled out at '+yardTxt(sp):'Kickoff out of bounds · your ball at the 40'}); }
+  if (u>=1 && b.y<=0 && !k.muff) return finishPunt(P,{tb:true, big:'TOUCHBACK', sub: k.punt?'Bounced into the end zone · your ball at the 20':'Rolled into the end zone · your ball at the 35'});
+  const rd=hyp(R.x-b.x,R.y-b.y);
+  if (rd<0.9 && cd>=rd){ // he scoops it up and it's a return
+    k.carrier=R; k.st='ret'; k.rt2=0; k.krT=0; k.muff=false; SFX.pop(); fx(P,R.x,R.y+1.6,'SCOOPED','#ffffff',13);
+    if (R.y<=0 && !k.punt){ k.ez=true; k.ezT=0; } return; }
+  if (cov && cd<0.9 && (k.muff || (k.punt && u>=1) || (!k.punt && k.lt>3.0))){
+    if (k.muff || !k.punt) return finishPunt(P,{spot:clamp(b.y,1,99), big: k.punt?'MUFFED PUNT':'KICKOFF RECOVERED', sub:THEM_N()+' fall on it at '+yardTxt(clamp(b.y,1,99)), lost:true});
+    return finishPunt(P,{spot:clamp(b.y,1,99), big:'DOWNED AT YOUR '+Math.round(clamp(b.y,1,99)), sub:'Nobody fielded it'}); }
+  if (k.punt && !k.muff && k.lt>2.2) return finishPunt(P,{spot:clamp(b.y,1,99), big:'DOWNED AT YOUR '+Math.round(clamp(b.y,1,99)), sub:'Nobody fielded it'});
 }
 function kneel(P){ const k=P.kick; if (!k || k.kind!=='kr' || k.st!=='ret' || !k.ez) return false; k.ez=false; P.kick.carrier.vx=0; P.kick.carrier.vy=0;
   finishPunt(P,{tb:true,big:'TOUCHBACK',sub:'Took a knee · your ball at the 35'}); return true; }
@@ -2022,7 +2068,7 @@ function kickBlocked(P){
 // The swing meter: once you've pulled back, a needle climbs and falls. Where it is when you let go is the kick.
 // Green = pure contact. Red at the top = overswing, it hooks. Let go on the way down = late, it gets pushed. Low = weak.
 const KM={T:{fg:1.0,punt:0.95,ko:1.05}, lo:0.84, hi:0.95};
-function kmZone(kind){ const hi=KM.hi; if (kind!=='fg') return {lo:hi-0.1, hi}; const d=(P&&P.kick&&P.kick.dist)||fgDist(G), w=0.11-0.045*clamp((d-30)/25,0,1); return {lo:hi-w, hi}; }
+function kmZone(kind){ const hi=KM.hi; if (kind!=='fg') return {lo:hi-0.1, hi}; const d=(P&&P.kick&&P.kick.dist)||fgDist(G), w=0.085-0.04*clamp((d-30)/25,0,1); return {lo:hi-w, hi}; }
 function meterOf(s,kind,now){ if (!s || !s.tArm) return {p:0,down:false,on:false};
   const sl=(typeof tutSlow==='function'?tutSlow():1)||1;   // the tutorial's slow motion slows the needle too
   const u=Math.max(0,((now??performance.now())-s.tArm)/1000/(KM.T[kind||'fg']/sl)); return {p: Math.min(1.04, Math.pow(u,1.25)), down:false, on:true, peg:u>=1}; }
@@ -2030,9 +2076,9 @@ function meterGrade(m,kind){ const z=kmZone(kind); if (m.p>z.hi) return 'over'; 
 const GRADE_TXT={perfect:['PURE','#7dff9a'], good:['SOLID','#ffe14a'], weak:['WEAK','#ffb86b'], over:['OVERSWUNG','#ff5a4a'], late:['LATE','#ff8a4a']};
 function kickError(g,big){ // extra side-to-side miss from the contact: angle for kicks (big=false), yards for punts (big=true)
   const sc=big?1:0.012, sg=rand()<0.5?-1:1;
-  if (g==='perfect') return gauss()*0.4*sc;
-  if (g==='good') return gauss()*(big?1.4:2.6)*sc;
-  if (g==='weak') return gauss()*(big?2:3)*sc;
+  if (g==='perfect') return gauss()*(big?0.8:1.2)*sc;
+  if (g==='good') return gauss()*(big?3:4.5)*sc;
+  if (g==='weak') return gauss()*(big?4.5:5.5)*sc;
   if (g==='over') return sg*(big?rr(6,11):rr(0.055,0.095))+gauss()*0.6*sc;
   return (big?rr(4,8):rr(0.045,0.075))+gauss()*0.5*sc; }   // late: pushed to the kicker's right
 function drawKickMeter(bx,by,bh,s,kind,locked){ // vertical bar with the zones, needle, and a label
@@ -2092,7 +2138,7 @@ function launch(P){
     const a=k.shot, g=(k.meter&&k.meter.g)||'good', j={power:clamp(a.power*(1+gauss()*0.012),0,1.02)*(g==='over'?1.02:1), ang:a.ang+gauss()*0.004+kickError(g,false)};
     Object.assign(k.ball, fgPath(j)); k.crossed=false; k.wind=windVec(G);
   } else {
-    const a=k.shot, w=windVec(G), ko=k.kind==='ko', T=ko ? clamp(lerp(3.4,4.5,a.arc)*(0.72+0.28*a.dist/62),2.6,4.8) : clamp(lerp(3.5,4.9,a.arc)*(0.62+0.38*a.dist/50),2.3,5.0);
+    const a=k.shot, w0=windVec(G), w={x:w0.x*0.55,y:w0.y*0.55}, ko=k.kind==='ko', T=ko ? clamp(lerp(3.4,4.5,a.arc)*(0.72+0.28*a.dist/62),2.6,4.8) : clamp(lerp(3.5,4.9,a.arc)*(0.62+0.38*a.dist/50),2.3,5.0);
     const g=(k.meter&&k.meter.g)||'good', loss= g==='over'?rr(0.62,0.8) : g==='late'?0.9 : 1;   // a shank doesn't go far
     const ux=a.dx/a.dist, uy=a.dy/a.dist, along=a.dist*loss*(1+(0.5-a.arc)*0.08)+gauss()*(1+a.dist*0.03), lat=gauss()*(0.6+a.dist*0.02)+kickError(g,true)*(0.6+a.dist/60);
     const ex=0.5*T*T*0.5;
@@ -2263,7 +2309,7 @@ function returnTackle(P,dt){
     else finishPunt(P,{spot:R.y, big:Math.round(k.gross)+'-YD PUNT', sub:'Returned '+ret+' yards'}); }
 }
 function finishPunt(P,o){
-  const k=P.kick; if (k.kind==='kr' && o.spot!=null && !o.tb && k.st!=='flight') o.spot=100-o.spot; k.out=o; k.st='done'; k.endAt=k.t; k.downAt=performance.now();
+  const k=P.kick; if (k.kind==='kr' && o.spot!=null && !o.tb && k.st!=='flight' && k.st!=='loose') o.spot=100-o.spot; k.out=o; k.st='done'; k.endAt=k.t; k.downAt=performance.now();
   if (o.tb) o.spot = k.kind==='kr' ? (k.punt?20:35) : k.kind==='ko' ? 65 : 80;
   if (k.kind==='kr' && o.retTD){ o.big= k.punt?'PUNT RETURN TOUCHDOWN':'KICK RETURN TOUCHDOWN'; o.sub='All the way'; }              // touchback: their 35 on a kickoff, their 20 on a punt
   k.final=o; endKick(P);
@@ -2279,7 +2325,7 @@ function endKick(P){
   } else {
     const o=k.final||{spot:P.los-14+8, big:'BLOCKED'};
     if (k.blocked){ o.spot=clamp(k.ball.y,1,99); o.big='BLOCKED'; o.sub=THEM_N()+' take over at '+yardTxt(o.spot).replace('your','your'); }
-    P.result={type: k.kind==='ko'?'ko':k.kind==='kr'?'kr':'punt', big:o.big, sub:o.sub||'', spot:o.spot, muff:!!o.muff, tb:!!o.tb, retTD:!!o.retTD};
+    P.result={type: k.kind==='ko'?'ko':k.kind==='kr'?'kr':'punt', big:o.big, sub:o.sub||'', spot:o.spot, muff:!!o.muff, tb:!!o.tb, retTD:!!o.retTD, lost:!!o.lost};
   }
 }
 function applyKick(G,P){
@@ -2287,6 +2333,7 @@ function applyKick(G,P){
   if (r.pat){ G.after='ko'; G.running=false; if (r.good) G.score+=1; return [r.good?'Extra point good':'Extra point no good', clockOutAfterScore(G)].filter(Boolean).join(' · '); }   // tries are untimed
   const kt = (r.type==='kr'||r.type==='ko') ? (P.kick&&P.kick.clk||0) : 0;   // kickoffs: the clock starts when the returner touches it; punts: it ran from the snap
   const kev = kt>0 ? clockRun(G,kt,false) : {};
+  if (r.type==='kr' && r.lost){ G.after=null; G.special=null; G.prLand=null; return changePossession(G, THEM_N()+' recover at your '+Math.round(r.spot), clamp(Math.round(100-r.spot),1,99)); }   // gave it away on the return
   if (r.type==='kr'){ G.after=null; G.special=null; G.prLand=null; newDrive(G); G.running=false; G.admin=true;
     if (r.retTD){ G.score+=6; G.stats.td++; G.after='try'; return '+6 on the return'; }
     G.los=clamp(Math.round(r.spot),1,99); G.fd=Math.min(100,G.los+10); const qm = G.clock<=0 ? endQuarter(G) : ''; return ['Your ball at '+yardTxt(G.los), kev.twoMin&&!qm?'Two-minute warning':'', qm].filter(Boolean).join(' · '); }
@@ -2335,6 +2382,8 @@ function drawKickSide(){ // punt ball, the punter's reticle and the rush clock o
   const b=k.ball;
   const held = k.carrier && (k.st==='ret'||k.st==='tackle'||k.st==='done');
   if (k.kind==='kr' && k.st==='set') return;
+  if (k.kind==='kr' && k.user && k.st==='flight' && k.land){ const L=proj(k.land.y,k.land.x,0), pl=Math.min(1,k.ft/Math.max(0.1,k.T)), r=(0.55+0.5*(1-pl))*L.s;   // where it's coming down: get under it
+    cx.strokeStyle='rgba(255,255,255,'+(0.35+0.4*pl)+')'; cx.lineWidth=2; cx.beginPath(); cx.ellipse(L.X,L.Y,r,r*0.34,0,0,7); cx.stroke(); }
   if (b && !held && (k.kind==='ko' || (k.st!=='set' && k.st!=='aim' && k.st!=='swing')) && !(k.kind==='punt'&&k.st==='blocked'&&k.t-k.endAt<0.02)){ const zv=b.z<2?b.z:2+(b.z-2)*0.5, g=proj(b.y,b.x,0), q=proj(b.y,b.x,zv);
     cx.fillStyle='#00000066'; cx.beginPath(); cx.ellipse(g.X,g.Y,0.35*g.s,0.12*g.s,0,0,7); cx.fill();
     cx.save(); cx.translate(q.X,q.Y); cx.rotate(k.st==='flight'?k.ft*9:0); cx.fillStyle='#8b4a1f'; cx.strokeStyle='#fff'; cx.lineWidth=1;
@@ -2452,7 +2501,7 @@ function drawKickView(){
   post(CFG.mid-KK.postW,KK.bar,CFG.mid+KK.postW,KK.bar,110,110,0.1);
   post(CFG.mid-KK.postW,KK.bar,CFG.mid-KK.postW,KK.upTop,110,110,0.09); post(CFG.mid+KK.postW,KK.bar,CFG.mid+KK.postW,KK.upTop,110,110,0.09);
   { const w=windVec(G), tnow=performance.now()/1000;   // streamers: read the wind off the top of the uprights
-    for (const sx of [-1,1]){ const top=kp(c,CFG.mid+sx*KK.postW,110,KK.upTop), len=1.6, ax=w.x*3.2, ay=w.y*3.2, n=6;
+    for (const sx of [-1,1]){ const top=kp(c,CFG.mid+sx*KK.postW,110,KK.upTop), len=1.6, ax=w.x*0.9, ay=w.y*0.9, n=6;
       cx.strokeStyle='#ff7a1a'; cx.lineWidth=Math.max(2,top.s*0.22); cx.lineCap='round'; cx.beginPath(); cx.moveTo(top.X,top.Y);
       for (let i=1;i<=n;i++){ const u=i/n, fl=Math.sin(tnow*9+i*1.3+sx)*0.12*u*(0.4+Math.hypot(ax,ay)), p=kp(c,CFG.mid+sx*KK.postW+(ax*len+fl)*u, 110+ay*len*u, KK.upTop-0.35*u*(1.2-Math.min(1,Math.hypot(ax,ay)))); cx.lineTo(p.X,p.Y); }
       cx.stroke(); cx.lineCap='butt'; } }
@@ -3895,6 +3944,10 @@ function brakeOf(p,a,spd){
   const on=a.brakeT!=null && now-a.brakeT>=0 && now-a.brakeT<0.17 && spd>0.3;
   if (on) a.chop=(a.chop||0)+rdt*3.6; return on; }
 const chopKey=(team,a)=>CHOP8[team][Math.floor((a.chop||0)*8)%8];
+// when this play's whistle blew: deadReal is only stamped on your own plays, so the other team's watched drives
+// (and anything else that ends a play) get stamped here the first time we see the new result
+const DEADT={res:null,t:0};
+function deadAt(){ if (P.phase==='dead' && DEADT.res!==P.result){ DEADT.res=P.result; DEADT.t=performance.now(); } return Math.max(deadReal||0, DEADT.t); }
 function pickPose(p,team){
   const a=animOf(p,team);
   // speed as drawn: some movers (kick coverage, the return wall, scripted walk-ons) change x/y without setting vx/vy,
@@ -3909,7 +3962,7 @@ function pickPose(p,team){
   a.ph+=cadence(spd,tierOf(a,spd))*8*rdt;   // 16 frames per stride pair; short quick steps when slow, long strides at full speed
   if (spd>0.6) a.fastT=performance.now();
   const planted=(P.phase==='live'||P.phase==='air') && !p.bench && (p.R || (team==='D' && p.mode!=='rush')) ? plantOf(p,a) : (a.hs=null,false);
-  const dead=P.phase==='dead', since=dead?(performance.now()-deadReal)/1000:0, res=P.result||{};
+  const dead=P.phase==='dead', since=dead?(performance.now()-deadAt())/1000:0, res=P.result||{};
   const braking=HAS_RIG2() && (P.phase==='live'||P.phase==='air') && !p.bench && (p.R || (team==='D' && p.mode!=='rush')) && brakeOf(p,a,spd);
   let k, face=a.face, ball=false, bob=0, br=0; const ex={};
   if (p.bench) return {k: spd>0.6 ? runKey(team,a,spd) : (team==='O'?'00':'20'), face: spd>0.6 ? ((p.vy||0)>=0?1:-1) : (p.y<50?1:-1), ball:false, bob:0, br:0.006*Math.sin(performance.now()/420+(p.x+p.y)), spd, since:0};   // on the sideline
@@ -6440,7 +6493,7 @@ function hlTab(){ const o=hlLoad(), list=Object.values(o).sort((a,b)=>b.at-a.at)
 </script>
 <button id="krBtn" style="display:none;position:fixed;right:18px;bottom:34%;z-index:30;padding:12px 18px;border-radius:14px;border:3px solid #ffd84a;background:#0b1020e6;color:#fff;font:700 16px Rubik,sans-serif;letter-spacing:.3px;box-shadow:0 4px 14px #0008"></button>
 <script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');</script>
-<script>(function(){ var B='1797968252', pend=false;
+<script>(function(){ var B='1797971676', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';
