@@ -3452,22 +3452,25 @@ function toneOf(team,p){ // fixed per position for the whole game; never from li
   const k=team+(p.role||'OL')+(p.mode||'')+slot; let h=7; for (const ch of k) h=(h*31+ch.charCodeAt(0))>>>0; t=h%3; TONES.set(p,t); return t; }
 
 function buzz(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
-// pressure buzz: the phone starts pulsing as a rusher closes on the QB - slow and soft at first, then faster and harder right before the sack
+// pressure buzz: silent in a clean pocket; the moment a rusher is free and closing, the phone starts a quick steady buzz that tightens as he gets there
 let PBUZZ=true; try{ PBUZZ=localStorage.getItem('dime.pbuzz')!=='0'; }catch(e){}
 const CAN_VIB=!!navigator.vibrate;
-const PRS={lv:0,next:0,on:false};
+// iPhone has no vibration API for web pages; toggling a hidden switch control fires the Taptic Engine on the iOS versions that still allow it (best effort, silent no-op otherwise)
+let HSW=null;
+function tapticTick(){
+  try{ if (!HSW){ const id='hapsw'; const i=document.createElement('input'); i.type='checkbox'; i.setAttribute('switch',''); i.id=id; i.style.cssText='position:fixed;left:-99px;opacity:0;pointer-events:none';
+      const l=document.createElement('label'); l.htmlFor=id; l.style.cssText='position:fixed;left:-99px;opacity:0;pointer-events:none'; document.body.append(i,l); HSW=l; }
+    HSW.click(); }catch(e){} }
+function hapt(ms){ if (CAN_VIB) buzz(ms); else tapticTick(); }
+const PRS={on:false,next:0};
+function freeRushDist(){   // nearest pass rusher who has beaten his block (or a blitzer with nobody on him)
+  let d=99; for (const r of P.def) if (r.mode==='rush' && P.t>=(r.beat||0)){ const dd=hyp(r.x-P.qb.x,r.y-P.qb.y); if (dd<d) d=dd; } return d; }
 function pressureTick(now){
   const live=PBUZZ && P.phase==='live' && !WD && !DEMO && !P.kick && P.qb && P.qb.hasBall && !(PLAYS[P.playKey]||{}).run && P.t>SNAP_T && !PAUSED;
-  const tt=live && typeof timeToPressure==='function' ? timeToPressure(P) : 9;
-  const want=live ? clamp((2.7-tt)/2.4,0,1) : 0; if (!live) PRS.lv=0;   // ball out or play over: stops at once
-  PRS.lv+=(want-PRS.lv)*Math.min(1,(want>PRS.lv?10:4)*Math.min(0.05,rdt||1/60));
-  if (PRS.lv<0.06){ if (PRS.on){ PRS.on=false; try{ CAN_VIB&&navigator.vibrate(0); }catch(e){} } return; }
-  PRS.on=true;
-  if (now>=PRS.next){
-    const L=PRS.lv, gap=620-500*L, len=Math.round(10+32*L*L);
-    buzz(len); PRS.next=now+gap;
-    if (!CAN_VIB){ JU.vign=Math.max(JU.vign,0.12+0.3*L); JU.vignC='255,40,30'; }   // no vibration motor access (iPhone): the screen edges pulse instead
-  }
+  const d=live ? freeRushDist() : 99, tt=live ? timeToPressure(P) : 9;   // free and close, or about to shed his block right next to the QB
+  if (d>4.2 && tt>0.95){ if (PRS.on){ PRS.on=false; try{ CAN_VIB&&navigator.vibrate(0); }catch(e){} } return; }
+  if (!PRS.on){ PRS.on=true; PRS.next=0; }
+  if (now>=PRS.next){ const c=Math.max(clamp((4.2-d)/3,0,1), clamp((0.95-tt)/0.8,0,1)); hapt(Math.round(28+22*c)); PRS.next=now+(150-70*c); }   // 150 ms apart when he breaks free, 80 ms when he's on you
 }
 function resize(){
   const wrap=document.getElementById('wrap'); W=wrap.clientWidth; H=wrap.clientHeight;
@@ -5998,7 +6001,7 @@ function openPause(){ if (!inGame() || PAUSED) return; PAUSED=true;
   el.style.display='flex';
   const leave=()=>{ closePause(true); G.pbOpen=false; $('calls').style.display='none'; };
   { const ps=el.querySelector('.pstyle'); if (ps) ps.onclick=()=>{ const o=['flick','auto','hold']; setPassMode(o[(o.indexOf(PASS_MODE)+1)%3]); ps.querySelector('b').textContent=PASS_NAME[PASS_MODE]; }; }
-  { const pb=el.querySelector('.pbz'); if (pb) pb.onclick=()=>{ PBUZZ=!PBUZZ; try{ localStorage.setItem('dime.pbuzz',PBUZZ?'1':'0'); }catch(e){} pb.querySelector('b').textContent=PBUZZ?'On':'Off'; if (PBUZZ) buzz([20,60,35]); }; }
+  { const pb=el.querySelector('.pbz'); if (pb) pb.onclick=()=>{ PBUZZ=!PBUZZ; try{ localStorage.setItem('dime.pbuzz',PBUZZ?'1':'0'); }catch(e){} pb.querySelector('b').textContent=PBUZZ?'On':'Off'; if (PBUZZ) hapt(30); }; }
   const toSeason=()=>{ const sl=S_()&&S_().slot; MATCH.season=false; MATCH.game=null; if (sl){ const S=loadSeason(sl); if (S){ S.slot=sl; SEASON=S; } } SZ.tab='hub'; szShow('hub'); };
   el.querySelector('.p1').onclick=()=>closePause();
   el.querySelector('.p2').onclick=()=>{ leave(); if (P.phase==='presnap'||P.phase==='dead') liveSave(); LIVE_MENU=!!liveRead(); if (season) toSeason(); else szShow('home'); };
@@ -6426,7 +6429,7 @@ function hlTab(){ const o=hlLoad(), list=Object.values(o).sort((a,b)=>b.at-a.at)
 </script>
 <button id="krBtn" style="display:none;position:fixed;right:18px;bottom:34%;z-index:30;padding:12px 18px;border-radius:14px;border:3px solid #ffd84a;background:#0b1020e6;color:#fff;font:700 16px Rubik,sans-serif;letter-spacing:.3px;box-shadow:0 4px 14px #0008"></button>
 <script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');</script>
-<script>(function(){ var B='1797963957', pend=false;
+<script>(function(){ var B='1797964456', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';
