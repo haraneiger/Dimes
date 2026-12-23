@@ -3705,7 +3705,7 @@ function drawPylons(){ for (const y of [0,-10,100,110]) for (const x of [0,CFG.f
   if (a.X<-20||a.X>W+20) continue; cx.fillStyle='#ff7a1a'; cx.fillRect(a.X-w/2,b.Y,w,a.Y-b.Y); cx.fillStyle='#ffffff90'; cx.fillRect(a.X-w/2,b.Y,w,(a.Y-b.Y)*0.2); } }
 function drawChains(){
   let los, fd, dn, dir;
-  if (WD){ los=100-WD.yl; fd=WD.fd<100?100-WD.fd:null; dn=WD.down||null; dir=-1; }
+  if (WD){ los=WD.yl; fd=WD.fd<100?WD.fd:null; dn=WD.down||null; dir=1; }   // the crew is drawn with the players, through the mirrored camera: give it their own yard lines and let proj flip them
   else { if (G.special==='ko'||G.special==='kr'||G.special==='pr'||G.inTry||G.twoPt||(P.kick&&P.kick.kind!=='fg'&&P.kick.kind!=='punt')) return; los=P.los; fd=G.fd<100?G.fd:null; dn=G.down; dir=1; }
   const x=CFG.fieldW+1.25, xc=x+0.35, t=performance.now()/1000;
   const vis=q=>!(q.behind||q.X<-40||q.X>W+40);
@@ -6788,7 +6788,7 @@ ACT.prStake=v=>{ SZ.pstake=+v; const B=prBoard(S_()); if (B && !B.placed) for (c
 </script>
 <button id="krBtn" style="display:none;position:fixed;right:18px;bottom:34%;z-index:30;padding:12px 20px 10px;border-radius:12px;border:0;background:#ffd84a;color:#111;font:400 19px Bungee,'Arial Black',sans-serif;letter-spacing:.5px;box-shadow:0 5px 0 #b8901a,0 9px 18px #0009"></button>
 <script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');</script>
-<script>(function(){ var B='1798006854', pend=false;
+<script>(function(){ var B='1798007366', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';
