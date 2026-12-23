@@ -13,5 +13,5 @@ Seasons now run into each other in the same save slot: stay or leave, wrap, re-s
 - Known gaps: draft night is a plain board (the big show comes next), no training centre yet, no trades.
 
 
-## Draft Night (branch draft-night, not live yet)
-Built into offseason/fa.js on the same stage (F.dr = the real draft, see ofDraftShow in off.js). index.html on this branch already contains it; version not bumped.
+## Draft Night (live)
+Built into offseason/fa.js on the same stage (F.dr = the real draft, see ofDraftShow in off.js). index.html already contains it.
