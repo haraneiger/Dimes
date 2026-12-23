@@ -2391,7 +2391,7 @@ function kickPose(p,team,a,spd){
     if (p===k.tackler) return {...base,k: team==='O' ? (t<0.32?'64':'15') : (t<0.32?'25':'35'), face: team==='O'?-1:-1*-fc*-1};
     if (p===k.carrier) return {...base,k: team==='O' ? (t<0.32?'14':'15') : (t<0.32?'72':'75'), face: fc}; }
   if (k.kind==='kr' && p===k.ret && k.st==='ret'){ const c=catchSeq(k,'O'); return {...base,k:c||carryKey(a,Math.max(spd,1)),face:1}; }
-  if (k.kind==='kr' && p===k.ret && k.st==='flight' && k.land && hyp(p.x-k.land.x,p.y-k.land.y)<2.2 && (k.ft>k.T-0.6 || (k.fair && k.ft>k.T-1.4))) return {...base,k: k.T-k.ft<0.18?'b1':'b0',face:1};   // hands up and open, eyes on it - the ball isn't his yet
+  if (k.kind==='kr' && p===k.ret && k.st==='flight' && k.land && hyp(p.x-k.land.x,p.y-k.land.y)<2.2 && (k.ft>k.T-0.6 || (k.fair && k.ft>k.T-1.4))) return {...base,k:'b0',face:1};   /* b1 is a defender's frame: it would flash him into their colours */   // hands up and open, eyes on it - the ball isn't his yet
   if (k.kind==='kr' && p===P.def[10] && k.st==='approach') return {...base,k:runKey('D',a,9),face:-1};
   if (k.kind==='kr' && k.punt && p===P.def[10] && ART.puntD){ if (k.st==='psnap') return {...base,k:'U0',face:-1};
     if (k.st==='pcatch') return {...base,k: k.pc<0.22?'U1' : k.pc<0.67 ? (spd>0.5?runKey('D',a,4):'U1') : k.pc<0.76?'U2':'U3', face:-1};
@@ -4708,7 +4708,9 @@ function reform(){ // switching between offense and special teams: everyone jogs
   P.pt=o.pt; P.pcMax=o.pcMax; P.huddle=o.huddle;
   staff(P,G,o); subIn(P,o,true);
 }
-function newGameReset(){ const keepSel=G.sel; Object.assign(G,newGame()); G.sel=keepSel; JU.streak=0; JU.base=0.12; G.tossed=false; setTimeout(coinToss,50); }
+// a new game starts from nothing: wipe every field of the last one (a leftover pending drive or score would carry over), then fill it fresh
+function freshG(extra){ for (const k of Object.keys(G)) delete G[k]; Object.assign(G,newGame(),extra||{}); return G; }
+function newGameReset(){ const keepSel=G.sel; freshG(); G.sel=keepSel; JU.streak=0; JU.base=0.12; G.tossed=false; try{ updHUD(); }catch(e){} setTimeout(coinToss,50); }
 
 function huddleTick(dt){ // jog to the huddle behind the new line; the defense drifts back to its side
   const L=G.los, off=[...P.ol, P.qb, ...P.recs], hx=CFG.mid, hy=L-7.5, since=performance.now()-deadReal;
@@ -6116,7 +6118,7 @@ function resumeLive(){ demoStop(); const L=liveRead(); if (!L) return szShow('ho
   else MATCH.home=null;
   setBugTeams(); szShow(); demoStop(); $('season').insertAdjacentHTML('beforeend','<div class="modal"><div class="zbox"><div class="bung" style="font-size:22px;color:#ffd84a">Back to the huddle…</div></div></div>');
   setTimeout(()=>{ tuneForMatch(!!S); applyMatchArt();
-    Object.assign(G,newGame(),L.G); G.tossed=true; G.final=false; G.calling=false; G.callT=0; JU.streak=0; JU.base=0.12;
+    freshG(L.G); G.tossed=true; G.final=false; G.calling=false; G.callT=0; JU.streak=0; JU.base=0.12;
     if (S){ const oppAb=MATCH.them.ab; G.rost={us:gameRoster(S.rosters[S.me],'O'), them:gameRoster(S.rosters[oppAb],'D')};
       const R=S.rosters[S.me], all=[...(R.list||[]),...(R.bench||[])]; G.pst={};
       for (const [id,st] of Object.entries(L.pst||{})){ const ref=all.find(p=>String(p.id)===id); if (ref) G.pst[id]=Object.assign({ref},st); } }
@@ -6331,7 +6333,7 @@ function tutStart(){
   demoStop(); szHide(); $('help').style.display='none';
   MATCH.season=false; MATCH.us={ab:'NYD',city:'New York',name:'Dime',c1:'#9a2020',c2:'#ffd84a'}; MATCH.them={ab:'CHI',city:'Chicago',name:'Hawks',c1:'#0f2448',c2:'#c0c6d6'};
   G.rost=null; MATCH.game=null; if (CFG_BASE) tuneForMatch(false); setBugTeams(); applyMatchArt();
-  Object.assign(G,newGame()); G.tossed=true; $('toss').style.display='none';
+  freshG(); G.tossed=true; $('toss').style.display='none';
   TUT={i:0, st:'run', r:{tries:0}, tShow:0};
   let el=$('tut'); if (!el){ el=document.createElement('div'); el.id='tut'; $('wrap').appendChild(el); }
   tutGo(0); }
@@ -6735,7 +6737,7 @@ ACT.prStake=v=>{ SZ.pstake=+v; const B=prBoard(S_()); if (B && !B.placed) for (c
 </script>
 <button id="krBtn" style="display:none;position:fixed;right:18px;bottom:34%;z-index:30;padding:12px 20px 10px;border-radius:12px;border:0;background:#ffd84a;color:#111;font:400 19px Bungee,'Arial Black',sans-serif;letter-spacing:.5px;box-shadow:0 5px 0 #b8901a,0 9px 18px #0009"></button>
 <script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');</script>
-<script>(function(){ var B='1798003642', pend=false;
+<script>(function(){ var B='1798004791', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';
