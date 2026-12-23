@@ -1,5 +1,7 @@
+**Live on main since Dec 23. See club/MERGE.md for the status.**
+
 # Build order for this branch
-index.html here is the club-tab build. Then: `python3 ratings/apply.py index.html a.html` and `python3 offseason/apply.py a.html merged.html`.
+To rebuild on an index.html that lacks these: `python3 ratings/apply.py index.html a.html` and `python3 offseason/apply.py a.html merged.html`.
 **ratings/**: player ratings and traits decide speed, separation, accuracy, catching, blocking, tackling and kicking during plays (76 = plays exactly like before; off in the tutorial; also shifts simmed opponent drives). If apply.py stops, the printed line in the play engine changed: make the same small edit there by hand.
 
 # Offseason

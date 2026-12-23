@@ -1,3 +1,12 @@
+# STATUS (Dec 23): everything here is live on main
+
+main's index.html already contains the Club, the theme music, the confetti fix, ratings during plays, and the offseason. Do not run the apply scripts on it.
+If you work from your own source files: pull main first and split this index.html back into them, or your next upload will drop these features.
+Quick check on any build, each must print 1:
+`for k in "THE CLUB: what" "THEME MUSIC: the Dude" "function fxWipe" "RATINGS ON THE FIELD" "THE OFFSEASON: one"; do grep -c "$k" index.html; done`
+The scripts and sources (club/, music/, fixes/, ratings/, offseason/) are kept for rebuilding on an older copy, in that order.
+The notes below are from before the merge.
+
 # Merging this branch
 
 **Status, Dec 23 (after main 27d89ab):** main already has the Club, so skip club/apply.py if the check below finds it.
