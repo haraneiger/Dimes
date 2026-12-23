@@ -11,3 +11,7 @@ Seasons now run into each other in the same save slot: stay or leave, wrap, re-s
 - Goes at the very end of the main script, after the Club and the music. It wraps genRoster, unpackSeason, navBar, szRender, musScene and several ACT handlers, and replaces ACT.nextseason.
 - Saves: a season that came from an offseason carries the whole league in `S.lg`; an offseason in progress is `S.off`. Older saves work, their first offseason makes up contracts.
 - Known gaps: draft night is a plain board (the big show comes next), no training centre yet, no trades.
+
+
+## Draft Night (branch draft-night, not live yet)
+Built into offseason/fa.js on the same stage (F.dr = the real draft, see ofDraftShow in off.js). index.html on this branch already contains it; version not bumped.
