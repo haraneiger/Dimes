@@ -398,7 +398,7 @@
   .pbPause{min-width:40px;font-size:13px!important;letter-spacing:-2px}
   .pbTO{min-width:52px;background:#ffd84a!important;color:#3a2a00!important;font-weight:800} .pbTO small{opacity:.7;font-size:10px}
   #pauseBox{position:absolute;inset:0;z-index:94;display:none;align-items:center;justify-content:center;background:rgba(5,8,20,.72);backdrop-filter:blur(3px)}
-  #pauseBox .pcard{width:min(360px,80vw);display:flex;flex-direction:column;gap:9px;background:#0f1630;border:2px solid #ffd84a;border-radius:14px;padding:14px 16px 16px;text-align:center;color:#e8ecf6;font-family:'Rubik',sans-serif;animation:penPop .3s cubic-bezier(.2,1.6,.4,1) both}
+  #pauseBox .pcard{width:min(360px,80vw);max-height:94vh;overflow:auto;box-sizing:border-box;display:flex;flex-direction:column;gap:9px;background:#0f1630;border:2px solid #ffd84a;border-radius:14px;padding:14px 16px 16px;text-align:center;color:#e8ecf6;font-family:'Rubik',sans-serif;animation:penPop .3s cubic-bezier(.2,1.6,.4,1) both}
   #pauseBox .bung{font-family:Bungee,sans-serif} #pauseBox .pz{font-size:28px;color:#ffd84a;text-shadow:3px 3px 0 #9a2020}
   #pauseBox .psc{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px} #pauseBox .psc .bung{font-size:24px;margin:0 6px}
   #pauseBox .pq{font-size:12px;color:#aab3c8;margin-top:-4px}
@@ -411,9 +411,14 @@
   #season .modal .zbox:has(.rcwide){max-width:min(760px,94vw)} #season .rcwide{display:flex;gap:16px;align-items:stretch;text-align:center}
   #season .rcL{flex:0 0 34%;display:flex;flex-direction:column;justify-content:center;gap:4px} #season .rcL .bung{line-height:1.05}
   #season .rcR{flex:1;display:flex;flex-direction:column;gap:8px;border-left:1px solid #2a355c;padding-left:14px;min-width:0}
-  #propBar{position:absolute;right:10px;top:116px;display:none;flex-direction:column;align-items:flex-end;gap:4px;z-index:6;pointer-events:none}
-  #propBar .pb{background:#0b1020d9;border:1.5px solid #3a4a72;color:#cfd8ee;font:700 11px Rubik,sans-serif;padding:3px 9px;border-radius:999px;white-space:nowrap}
-  #propBar .pb.ok{border-color:#5fd38a;color:#7dff9a} #propBar .pb.hot{border-color:#ffd84a;color:#ffd84a;animation:pbHot .55s ease-in-out infinite alternate}
+  #propBar{position:absolute;left:50%;top:62px;transform:translate(-50%,-14px);opacity:0;display:flex;align-items:center;gap:9px;z-index:7;pointer-events:none;background:#0b1020ee;border:2px solid #5fd38a;color:#e8eefc;font:700 13px Rubik,sans-serif;padding:7px 14px;border-radius:12px;white-space:nowrap;transition:opacity .2s,transform .2s}
+  #propBar.show{opacity:1;transform:translate(-50%,0)} #propBar .pbk{font-family:Bungee,sans-serif;color:#5fd38a;font-size:12px} #propBar b{color:#7dff9a}
+  #pauseBox .prp{box-sizing:border-box;width:100%;background:#080d1e;border-radius:10px;padding:6px 10px;display:grid;grid-template-columns:1fr 1fr;column-gap:16px;row-gap:2px;text-align:left}
+  #pauseBox .prp .prh{grid-column:1/-1}
+  #pauseBox .pcard:has(.prp){width:min(420px,86vw);gap:7px;padding-top:10px}
+  #pauseBox .prr b{white-space:nowrap}
+  #pauseBox .prh{font:700 11px Rubik,sans-serif;color:#8f9bbd;letter-spacing:.3px} #pauseBox .prr{display:flex;justify-content:space-between;gap:8px;font:600 11px Rubik,sans-serif;color:#cfd8ee;min-width:0} #pauseBox .prr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #pauseBox .prr b{color:#cfd8ee} #pauseBox .prr.ok b{color:#5fd38a} #pauseBox .prr.no b{color:#ff7a6b}
   @keyframes pbHot{from{box-shadow:0 0 0 0 #ffd84a00}to{box-shadow:0 0 10px 2px #ffd84a88}}
   #pauseBox .popt{display:flex;gap:8px} #pauseBox .popt button{flex:1;padding:7px 6px;font:700 12.5px Rubik,sans-serif!important;border-width:1.5px!important}
   #pauseBox .p3{border:0!important;align-self:center;padding:4px 10px!important;text-decoration:underline;text-underline-offset:3px}
@@ -6575,13 +6580,13 @@ const prOdds=p=>Math.max(1.05,Math.round(PR_VIG/Math.max(0.03,Math.min(0.97,p))*
 function prBoard(S){ const key=prKey(S); if (S.props && S.props.key===key) return S.props;
   const nu=nextUp(); if (!nu || (nu.kind!=='game'&&nu.kind!=='po')) return null;
   const g=nu.g, oppAb=g.h===S.me?g.a:g.h, mR=teamRatings(S.rosters[S.me]), oR=teamRatings(S.rosters[oppAb]);
-  const diff=mR.ovr-oR.ovr+(g.h===S.me?1.5:-1.5), pWin=1/(1+Math.exp(-diff/5));
+  const diff=mR.ovr-oR.ovr+(g.h===S.me?1.5:-1.5), pWin=1/(1+Math.exp(-diff/9))   /* you play this one yourself, so ratings matter less than in a sim */;
   const h=prHist(S), noInt=(h.filter(x=>!x.int).length+1.1)/(h.length+2);
   const L={pyd:prHalf(prAvg(S,'pyd')), ptd:prHalf(prAvg(S,'ptd')-0.3), ryd:prHalf(prAvg(S,'ryd'))};
   const list=[
-    {id:'pyd', label:'Passing yards', line:L.pyd, kind:'ou', o:prOdds(0.5), u:prOdds(0.5)},
-    {id:'ptd', label:'TD passes', line:L.ptd, kind:'ou', o:prOdds(0.5), u:prOdds(0.5)},
-    {id:'ryd', label:'Rushing yards', line:L.ryd, kind:'ou', o:prOdds(0.5), u:prOdds(0.5)},
+    {id:'pyd', label:'Passing yards', line:L.pyd, kind:'ou', o:prOdds(0.5)},
+    {id:'ptd', label:'TD passes', line:L.ptd, kind:'ou', o:prOdds(0.5)},
+    {id:'ryd', label:'Rushing yards', line:L.ryd, kind:'ou', o:prOdds(0.5)},
     {id:'int', label:'No interceptions', kind:'yes', y:prOdds(noInt)},
     {id:'win', label:'Win the game', kind:'yes', y:prOdds(pWin)},
     {id:'by7', label:'Win by 7+', kind:'yes', y:prOdds(pWin*0.55)}];
@@ -6595,7 +6600,7 @@ function prSheet(){ const S=S_(), B=prBoard(S); if (!B) return null; const W=S.w
   const btn=(p,side,odds)=>{ const on=B.bets[p.id]&&B.bets[p.id].side===side, lab=side==='o'?'Over':side==='u'?'Under':'Yes';
     return '<button class="jb '+(on?'gold':'dark')+'" data-a="prPick" data-v="'+p.id+'|'+side+'" style="min-height:32px;padding:0 10px;font-size:12px;font-weight:700;box-shadow:none;flex:1">'+lab+' <span style="opacity:.75">×'+odds.toFixed(2)+'</span></button>'; };
   const rows=B.list.map(p=>'<div class="zrow" style="gap:8px;text-align:left"><span style="flex:1.3;font-size:13px;font-weight:700">'+p.label+(p.kind==='ou'?' <span class="mut" style="font-weight:400">'+p.line+'</span>':'')+'</span>'
-      +(p.kind==='ou'? btn(p,'o',p.o)+btn(p,'u',p.u) : btn(p,'y',p.y)+'<span style="flex:1"></span>')+'</div>').join('');
+      +(p.kind==='ou'? btn(p,'o',p.o) : btn(p,'y',p.y))+'</div>').join('');
   const chips=PR_CHIPS.map(v=>'<button class="jb '+(st===v?'gold':'dark')+'" data-a="prStake" data-v="'+v+'" style="min-height:28px;padding:0 9px;font-size:12px;font-weight:700;box-shadow:none">'+fmtD(v)+'</button>').join('');
   return {html:'<div class="lbl">BET ON YOURSELF · VS '+B.opp+'</div>'
       +'<div style="display:flex;flex-direction:column;gap:6px;max-height:min(46vh,250px);overflow:auto">'+rows+'</div>'
@@ -6615,18 +6620,31 @@ function prNow(){ const v={pyd:0,ptd:0,ryd:0,int:0,win:0,by7:0};
 function prHit(p,b,v){ if (p.kind==='ou') return b.side==='o' ? v[p.id]>p.line : v[p.id]<p.line;
   if (p.id==='int') return v.int===0; return !!v[p.id]; }
 
-// ---- the tracker under the scorebug ----
-function prTick(){ const el=$('propBar'); if (!el) return; const S=MATCH.season && typeof S_==='function' ? S_() : null, B=S&&S.props;
-  const on=!!(B && B.placed && !B.settled && Object.keys(B.bets).length && !G.pbOpen && !PAUSED);   // out of the way while you call a play
-  if (!on){ if (el.style.display!=='none') el.style.display='none'; return; }
-  const v=prNow(), late=G.qtr>=4;
-  const html=Object.entries(B.bets).map(([id,b])=>{ const p=B.list.find(x=>x.id===id); if (!p) return '';
-    const hit=prHit(p,b,v); let txt, near=false;
-    if (p.kind==='ou'){ const cur=Math.round(v[id]); txt=(b.side==='o'?'O ':'U ')+p.line+' '+({pyd:'PASS YDS',ptd:'PASS TD',ryd:'RUSH YDS'}[id])+' · '+cur;
-      near = b.side==='o' && !hit && cur>=p.line*0.8; }
-    else { txt=({int:'NO INT',win:'WIN',by7:'WIN BY 7+'}[id])+(id==='by7'||id==='win'?' · '+(v.margin>0?'+':'')+v.margin:''); }
-    return '<span class="pb'+(hit?' ok':'')+(near&&late?' hot':'')+'">'+txt+'</span>'; }).join('');
-  if (el.dataset.h!==html){ el.dataset.h=html; el.innerHTML=html; } if (el.style.display!=='flex') el.style.display='flex'; }
+// ---- no tracker on screen: a pop-up the moment a bet cashes, and the full slip in the pause menu ----
+function prLive(){ const S=MATCH.season && typeof S_==='function' ? S_() : null, B=S&&S.props;
+  return B && B.placed && !B.settled && Object.keys(B.bets).length ? B : null; }
+const PR_SHORT={pyd:'passing yards',ptd:'TD passes',ryd:'rushing yards'};
+function prLocked(p,b,v){ return p.kind==='ou' && b.side==='o' && v[p.id]>p.line; }   // an over that's cleared can't come undone
+let PR_TOAST_T=0;
+function prTick(){ const el=$('propBar'); if (!el) return;
+  const B=prLive(); if (!B) return; const v=prNow(), done=B.cashed||(B.cashed={});
+  for (const [id,b] of Object.entries(B.bets)){ if (done[id]) continue; const p=B.list.find(x=>x.id===id); if (!p || !prLocked(p,b,v)) continue;
+    done[id]=1; const pay=Math.round(b.amt*p.o)-b.amt;   /* what you win on top of your stake */
+    el.innerHTML='<span class="pbk">BET HIT</span><span>Over '+p.line+' '+PR_SHORT[id]+'</span><b>+'+fmtD(pay)+'</b>';
+    el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); clearTimeout(PR_TOAST_T); PR_TOAST_T=setTimeout(()=>el.classList.remove('show'),2800);
+    if (typeof hapt==='function') try{ hapt(40); }catch(e){}
+    break; } }
+function prPauseHTML(){ const B=prLive(); if (!B) return ''; const v=prNow();
+  const rows=Object.entries(B.bets).map(([id,b])=>{ const p=B.list.find(x=>x.id===id); if (!p) return '';
+    let st, cls='', lab={pyd:'Pass yds',ptd:'TD passes',ryd:'Rush yds',int:'No INT',win:'Win',by7:'Win by 7+'}[id]+(p.kind==='ou'?' '+p.line+'+':'');
+    if (p.kind==='ou'){ const cur=Math.round(v[id]); st=v[id]>p.line?'✓ '+cur:String(cur); if (v[id]>p.line) cls='ok'; }
+    else if (id==='int'){ if (v.int>0){ st='✗'; cls='no'; } else st='clean'; }
+    else { st=v.margin>0?'+'+v.margin:v.margin<0?String(v.margin):'tied'; if (id==='win'&&v.margin>0 || id==='by7'&&v.margin>=7) cls='ok'; }
+    return '<div class="prr '+cls+'"><span>'+lab+'</span><b>'+st+'</b></div>'; }).join('');
+  return '<div class="prp"><div class="prh">Your bets · '+fmtD(prStaked(B))+' staked</div>'+rows+'</div>'; }
+{ const _op=openPause; openPause=function(){ const r=_op.apply(this,arguments);
+    try{ const el=$('pauseBox'), h=PAUSED&&el&&prPauseHTML(); if (h){ const b=el.querySelector('.p1'); if (b) b.insertAdjacentHTML('beforebegin',h); } }catch(e){ console.error(e); }
+    return r; }; }
 
 // ---- settle at the final whistle ----
 function prSettle(S){ const B=S.props; if (!B || !B.placed || B.settled) return null; const v=prNow(), W=S.wallet; let won=0, staked=0; const out=[];
@@ -6670,12 +6688,12 @@ function rcHTML(rc, pr){ let h='';
       +'<div style="display:grid;grid-template-columns:repeat('+rc.list.length+',1fr);gap:6px">'+rc.list.map(x=>'<div style="background:#0f1630;border-radius:8px;padding:6px 4px"><div class="bung" style="font-size:20px;color:'+col(x.g)+'">'+x.g+'</div><div style="font-size:11px;font-weight:700">'+x.k+'</div><div class="mut" style="font-size:10px;line-height:1.25">'+x.line+'</div></div>').join('')+'</div>'
       +'<div class="zlt" style="font-size:12px;text-align:left;background:#0f1630;border-radius:8px;padding:7px 9px"><b style="color:#ffd84a">Coach:</b> '+worst.tip+'</div>'; }
   if (pr && pr.out.length){ const net=pr.won-pr.staked;
-    h+='<div style="display:flex;flex-direction:column;gap:3px;text-align:left">'+pr.out.map(o=>'<div class="zrow" style="font-size:12px;gap:6px"><span style="color:'+(o.hit?'#5fd38a':'#ff7a6b')+';font-weight:700;width:14px">'+(o.hit?'✓':'✗')+'</span><span style="flex:1">'+o.label+(o.val!=null?' <span class="mut">('+o.val+')</span>':'')+'</span><span style="font-weight:700;color:'+(o.hit?'#5fd38a':'#8f9bbd')+'">'+(o.hit?'+'+fmtD(o.pay):'-'+fmtD(o.amt))+'</span></div>').join('')
+    h+='<div style="display:flex;flex-direction:column;gap:3px;text-align:left">'+pr.out.map(o=>'<div class="zrow" style="font-size:12px;gap:6px"><span style="color:'+(o.hit?'#5fd38a':'#ff7a6b')+';font-weight:700;width:14px">'+(o.hit?'✓':'✗')+'</span><span style="flex:1">'+o.label+(o.val!=null?' <span class="mut">('+o.val+')</span>':'')+'</span><span style="font-weight:700;color:'+(o.hit?'#5fd38a':'#8f9bbd')+'">'+(o.hit?'+'+fmtD(o.pay-o.amt):'-'+fmtD(o.amt))+'</span></div>').join('')
       +'<div class="zrow" style="font-size:13px;font-weight:700;justify-content:flex-end;gap:6px"><span class="mut">Props</span><span style="color:'+(net>=0?'#5fd38a':'#ff7a6b')+'">'+(net>=0?'+':'-')+fmtD(Math.abs(net))+'</span></div></div>'; }
   return h; }
 
 // ---- wiring ----
-ACT.prPick=v=>{ const [id,side]=v.split('|'), S=S_(), B=prBoard(S); if (!B||B.placed) return; const cur=B.bets[id];
+ACT.prPick=v=>{ const [id,side]=v.split('|'); if (side==='u') return; const S=S_(), B=prBoard(S); if (!B||B.placed) return; const cur=B.bets[id];
   if (cur && cur.side===side) delete B.bets[id]; else B.bets[id]={side, amt:SZ.pstake||25};
   SZ.modal=prSheet(); szRender(); };
 ACT.prStake=v=>{ SZ.pstake=+v; const B=prBoard(S_()); if (B && !B.placed) for (const b of Object.values(B.bets)) b.amt=+v; SZ.modal=prSheet(); szRender(); };
@@ -6692,7 +6710,7 @@ ACT.prStake=v=>{ SZ.pstake=+v; const B=prBoard(S_()); if (B && !B.placed) for (c
 </script>
 <button id="krBtn" style="display:none;position:fixed;right:18px;bottom:34%;z-index:30;padding:12px 20px 10px;border-radius:12px;border:0;background:#ffd84a;color:#111;font:400 19px Bungee,'Arial Black',sans-serif;letter-spacing:.5px;box-shadow:0 5px 0 #b8901a,0 9px 18px #0009"></button>
 <script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');</script>
-<script>(function(){ var B='1797978502', pend=false;
+<script>(function(){ var B='1798001436', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';
