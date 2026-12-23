@@ -735,7 +735,7 @@ const CFG = {
   covSpd: {CB:8.7, NB:8.5, LB:7.4, S:8.7},
   lag: [0.28, 0.42], cushShort: 1.3, cushDeep: -0.3, cushDecay: 3.0,
   react: {CB:0.22, NB:0.24, LB:0.30, S:0.16, DL:0.6},   // how fast they break on the ball once it's thrown
-  beat4: [3.05, 5.05], dlSpd: 6.4, blitzSpd: 7.4,
+  beat4: [2.55, 4.2], dlSpd: 6.4, blitzSpd: 7.4,
   // QB movement modelled on broadcast footage of a pocket escape: a slow, square-to-the-line slide, then a committed break
   qbShuffleSpd: 3.2, qbShuffleAccel: 16, qbEscSpd: 6.4, qbEscAccel: 9, qbEscPush: 0.85, qbEscDelay: 0.18, qbAccel: 22, sackR: 0.85,
   bulletV: 23, lobV: 12, bulletPerYd: 0.18, lobPerYd: 0.22, g: 9.8, relH: 2.0, catchH: 1.9,   // balls arrive at hand height (chest to eyes), not at the knees
@@ -747,7 +747,7 @@ const CFG = {
   carAccel: 17, carSpd: {X:8.3, Z:8.3, Y:8.1, RB:8.2, T:7.9, QB:7.0},
   pursuitSpd: {CB:8.5, NB:8.4, S:8.6, LB:7.6, DL:6.4}, pursuitAccel: 24,
   game:{qtr:300, playClock:40, adminClock:25, oppDrive:[70,190]},   // 5:00 quarters; NFL 40/25-second play clocks (20 real seconds = 40 game seconds)
-  tackle:{brk:{front:0.03, side:0.09, behind:0.14}},
+  tackle:{brk:{front:0.05, side:0.13, behind:0.18}, open:1.7},
   tackleR: 1.2, commitR: 1.8, breakdownR: 4, breakdownSpd: 7.0, breakdownAccel: 40,
   jukeMin: 1.3, jukeMax: 4.0, jukeSpeed: 7.4, jukeDur: 0.2, jukeCD: 1.0, stumble: 0.75, fumbleP: 0.10, closingMin: 1.5,
   coverageOdds: {C1:0.28, C2:0.22, C3:0.25, BLITZ:0.25},
@@ -990,7 +990,7 @@ function buildDefense(P, key){
   if (key==='C3'){ zone('S','deep1',CFG.mid,L+14); zone('S','curl',40,L+7); zone('LB','hook',23,L+6.5); }
   else if (key==='C1'){ zone('S','deep1',CFG.mid,L+16); zone('LB','hook',24.5,L+6.5); zone('S','hook',30.5,L+9); }
   else if (key==='C2'){ zone('S','deepL',14,L+14); zone('S','deepR',39.5,L+14); zone('LB','hook',CFG.mid,L+7); }
-  else { zone('S','deep1',CFG.mid,L+15); rush('S',34.5,L+3,rr(0.4,0.65),CFG.blitzSpd); rush('LB',19.5,L+3,rr(2.2,2.8),CFG.blitzSpd); }
+  else { zone('S','deep1',CFG.mid,L+15); rush('S',34.5,L+3, rand()<0.55 ? rr(1.7,2.5) : rr(0.4,0.65), CFG.blitzSpd);   /* picked up by the back or a lineman more often than not; free, he's the hot read */ rush('LB',19.5,L+3,rr(1.5,2.0),CFG.blitzSpd); }
   if (R[4] && (key==='C1'||key==='BLITZ')){ // a fifth receiver out: a linebacker has to carry him
     const i = key==='C1' ? 9 : 10; man('LB',4,R[4].x+(R[4].x<CFG.mid?0.5:-0.5),L+5); D[i]=D.pop(); }
 }
@@ -1094,6 +1094,8 @@ function planRush(P){ if (CFG.noPlans) return;
   if (P.rushDay==='clean' && !plan.includes('stalemate')) plan[1+Math.floor(rand()*2)]='stalemate';
   DL.forEach((d,i)=>{ d.move=plan[i]; d.side = i<2 ? -1 : 1; d.beat = plan[i]==='stalemate' ? 99 : d.beat*RUSH[plan[i]]*gf;
     d.att = plan[i]==='stalemate' ? rr(1.0,2.0) : (d.beat-1.5>0.7 ? d.beat-1.5 : null); });    // an early move attempt the blocker stuffs, then the real one
+  if (rand() < (P.rushDay==='suffocate'?0.1:0.04)){   // a whiffed block: one man is in the backfield almost at once
+    const d=DL[Math.floor(rand()*4)]; if (d.move==='stalemate') d.move=rand()<0.5?'speed':'swim'; d.beat=rr(1.0,1.45); d.att=null; P.whiff=true; }
 }
 function rushEngaged(P,d,dt){ // what a rusher does while his blocker still has him: he works his own lane, the blocker keeps him in it
   const qb=P.qb, L=P.los, prog=clamp(P.t/Math.min(d.beat,6),0,1), s=d.side||1, lx=qb.x-d.x0, sh=(m)=>clamp(lx,-m,m);
@@ -1144,9 +1146,11 @@ function runLive(P,dt){ // before the handoff
     const h=P.hole, dx=h.x-rb.x, dy=h.y-rb.y, dl=hyp(dx,dy)||1; rb.vx=dx/dl*4; rb.vy=dy/dl*4;
     qb.vx=-R.side*2.2; qb.vy=-0.6;                                                                 // QB carries out his fake
     // run blocking assignments
+    const pen = rand()<0.16 ? P.def.filter(d=>d.role==='DL').sort((a,b)=>hyp(a.x-h.x,a.y-h.y)-hyp(b.x-h.x,b.y-h.y))[Math.floor(rand()*2)] : null;   // now and then a lineman shoots the gap and blows it up
     for (const dd of P.def){
       if (dd.role==='DL'){ const free = dd.wonT!=null; dd.shedT = free ? 0 : P.t+rr(0.55,1.7)*(dd.move==='stalemate'?1.6:1)*(R.kind==='draw'?0.8:1);
         dd.pushX = (R.kind==='outside'||R.kind==='toss') ? -R.side : Math.sign(dd.x-h.x)||1; }                         // driven away from the hole
+      if (dd===pen){ dd.shedT=P.t+rr(0.1,0.3); dd.pushX=0; }
       if (dd.role==='DL' && (R.kind==='outside'||R.kind==='toss') && dd.shedT) dd.shedT+= Math.sign(dd.x-CFG.mid)===R.side ? 0.6 : 0.35;    // the tackle reaches the play-side end
     }
     for (const dd of P.def){ if (dd.role==='DL') continue;
@@ -1189,6 +1193,15 @@ function convoy(P,o,dt,spd){ const c=P.carrier; if (!c || o===c){ return; }
   steerTo(o,bx,by,spd,14,dt,4);
   if (hyp(t.x-o.x,t.y-o.y)<1.3){ o.cvEng=true;
     if (!(t.shedT && P.t<t.shedT)){ t.shedT=P.t+rr(0.45,1.25); t.pushX=Math.sign(t.x-c.x)||1; t.armTried=false; } } }
+// On a designed run, nobody in coverage knows it's a run at the handoff. Linebackers read it almost at once,
+// safeties a beat later, corners last: their eyes are on their receiver, and a play fake holds everyone longer.
+const RUN_READ={LB:0.08, NB:0.4, S:0.33, CB:0.55};
+function readingRun(P,d){ if (!runOf(P) || d.mode==='rush' || P.handoffT==null) return false;
+  if (d.rrd==null){ const R=runOf(P), wide=R && (R.kind==='toss'||R.kind==='outside'), force=wide && Math.sign(d.x-CFG.mid)===R.side && d.role!=='LB';
+    d.rrd=(RUN_READ[d.role]||0.3)*rr(0.75,1.35)*(PLAYS[P.playKey].pa?1.4:1)*(force?(R.kind==='toss'?0.22:0.6):1); }   // on a run to his side, the corner or safety is the force player: he sees it right away and turns it inside
+  return P.t-P.handoffT < d.rrd; }
+function coverWhileReading(P,d,dt){ if (d.mode==='man'){ const r=P.recs[d.ri]; if (r){ steerTo(d, r.x, r.y+1.5, d.spd, 24, dt, 5); return; } }
+  steerTo(d, d.x+(d.vx||0)*0.2, d.y+Math.max(0,(d.vy||0))*0.2, d.spd*0.6, 14, dt, 3); }   // zone: keep sinking toward his landmark
 function blockedMove(P,d,dt){ // a defender still engaged on a run block: driven away from the ball, can only arm-tackle
   const c=P.carrier, push=d.pushX||1;
   steerTo(d, d.x+push*1.2, d.y+(c.y>d.y?0.2:-0.2), d.role==='DL'?1.4:1.0, 8, dt, 2);
@@ -1434,7 +1447,7 @@ function step(P, dt){
   // defense
   for (const d of P.def){
     if (d.frozen){ d.vx=0; d.vy=0; continue; }   // tutorial drills: a defender who holds his spot
-    if (P.phase==='run'){ if (d.shedT && P.t<d.shedT) blockedMove(P,d,dt); else pursue(P,d,dt); continue; }
+    if (P.phase==='run'){ if (d.shedT && P.t<d.shedT) blockedMove(P,d,dt); else if (readingRun(P,d)) coverWhileReading(P,d,dt); else pursue(P,d,dt); continue; }
     const reacting = P.phase==='air' && d.mode!=='rush' && seesThrow(P,d) && P.t-P.thrownAt>=(d.reactT??d.react);
     if (reacting){ const b=P.ball, deep=hyp(b.tx-b.x0,b.ty-b.y0)>18; steerTo(d,b.tx,b.ty,d.spd*(deep?1.07:1),26,dt,20); continue; }   // a deep ball hangs: they track it and close
     if (d.bite && P.t<d.bite.until && d.mode!=='rush' && P.phase==='live'){ steerTo(d,d.bite.tx,d.bite.ty,d.spd,26,dt,20); continue; } // bit on the pump fake
@@ -1631,7 +1644,8 @@ function pursue(P,d,dt){
   if (P.phase==='run' && dist<CFG.tackleR && !d.missed){
     const cs=hyp(c.vx,c.vy)||1, ux=c.vx/cs, uy=c.vy/cs, rl=dist||1, dot=((d.x-c.x)*ux+(d.y-c.y)*uy)/rl;   // + defender in front of him
     const kind = dot>0.45 ? 'front' : dot<-0.3 ? 'behind' : 'side';
-    const T=CFG.tackle, pb=(T.brk[kind]||0)*clamp(cs/6.5,0.4,1.3)*(d.role==='DL'?1.3:d.role==='S'?0.8:1);
+    const T=CFG.tackle, alone=!P.def.some(o=>o!==d && o.stumble<=0 && hyp(o.x-c.x,o.y-c.y)<2.6), open=alone && c.y>P.los+4, deep=alone && c.y>P.los+8;   // one man, past the line, in space: the hardest tackle in football
+    const pb=(T.brk[kind]||0)*clamp(cs/6.5,0.4,1.3)*(d.role==='DL'?1.3:d.role==='S'?0.8:1)*(runOf(P) ? (deep?T.open*1.45:open?T.open:alone?1.15:0.8) : (open?1.25:alone?1.05:0.8));   /* after a catch, the man in space is usually a DB: a surer open-field tackler than a linebacker */
     if (P.jk.t<=0 && rand()<pb){                                                    // arm tackle: he runs through it
       d.missed=true; d.stumble=CFG.stumble*0.8; c.vx*=0.72; c.vy*=0.72; P.broke=(P.broke||0)+1; P.brokeT=P.t; P.brokeBy=d;
       fx(P,c.x,c.y+1.5,'BROKEN TACKLE','#ffd84a',16); P.slow=0.25; buzz(20); return; }
@@ -1701,7 +1715,7 @@ function oppTempo(G){ const L=oppLead(G), t=G.clock;
   if (G.qtr===2 && t<=100) return 'hurry';
   return 'normal'; }
 // how much of the play clock they leave when they snap it: the huddle, the subs and the call all come out of it
-function oppSnapLeft(G){ const m=oppTempo(G); return m==='hurry'?rr(23,29):m==='milk'?rr(1,2.5):rr(4,11); }
+function oppSnapLeft(G){ const m=oppTempo(G); return m==='hurry'?rr(31,35):m==='milk'?rr(14,22):rr(27,31); }   // same compressed tempo as yours: ~9-13 game seconds a snap (5-minute quarters), 5-9 hurrying, 18-26 milking
 function oppRunoff(G){ return CFG.game.playClock-oppSnapLeft(G); }   // game seconds between snaps while the clock runs (40-second clock)
 function oppWantsTO(G,yl){ if (G.to.them<=0 || G.final) return false; const L=oppLead(G), t=G.clock;   // stop the clock on their own drive
   if (G.qtr===4 && L<=0 && t<=110 && t>4) return true;
@@ -1815,9 +1829,16 @@ function changePossession(G, ourMsg, start){ start=start??25; G.special=null;
   return [ourMsg,THEM_N()+' ball at their '+Math.round(start)].filter(Boolean).join(' · ');
 }
 function ordinal(n){ return ['','1st','2nd','3rd','4th'][n]||n+'th'; }
+// Nobody snaps the instant the last play ends: the ball gets spotted, the huddle breaks, the line sets.
+// With the clock running, every snap costs at least SNAP_FLOOR game seconds, the same floor the other team plays by.
+const SNAP_FLOOR=9;
+function snapFloor(G){ const used=G.btw||0; G.btw=0; if (!G.running || G.final || G.clock<=0) return;
+  let extra=SNAP_FLOOR-used; if (extra<=0) return;
+  if ((G.qtr===2||G.qtr===4) && !G.tmw[G.qtr] && G.clock>120) extra=Math.min(extra, G.clock-120.2);   // never run through the two-minute warning here
+  extra=Math.min(extra, G.clock-0.3); if (extra>0) G.clock-=extra; }
 function presnapClock(G,P,realDt){ // the clock running into the play clock between snaps; returns an event
   if (!G.running || G.final) return null;
-  const ev=clockRun(G, realDt*(CFG.game.playClock/CFG.pre.clock), true);
+  const sec=realDt*(CFG.game.playClock/CFG.pre.clock); G.btw=(G.btw||0)+sec; const ev=clockRun(G, sec, true);
   if (ev.twoMin){ G.running=false; G.admin=true; return 'twoMin'; }
   if (ev.qEnd) return 'qEnd';
   return null;
@@ -1939,7 +1960,7 @@ function krStart(P){ // the Hawks' kicker approaches and boots it; you don't aim
     const ly=G.prLand!=null ? 100-G.prLand : L-42; k.st='psnap'; k.ap=0; k.ball={x:CFG.mid,y:L,z:0.4}; k.camY=L-6;
     k.land={x:clamp(CFG.mid+gauss()*6,6,CFG.fieldW-6), y:ly}; k.T=rr(3.9,4.6); k.from={x:CFG.mid,y:L+14,z:1.1}; k.hang=k.T; k.arc=0.7; k.ft=0; k.gross=Math.round(L-ly); return; }
   k.st='approach'; k.ap=0; k.ball={x:CFG.mid,y:L,z:0.2};
-  const tb=rand()<0.32, ly= tb ? rr(-6,-1) : rr(1,14), lx=clamp(CFG.mid+gauss()*8,6,CFG.fieldW-6);
+  const tb=rand()<0.2, ly= tb ? rr(-6,-1) : rr(1,14),   /* ~20% touchbacks, like NFL kickoffs since the 2024 rule */ lx=clamp(CFG.mid+gauss()*8,6,CFG.fieldW-6);
   k.land={x:lx,y:ly}; k.T=rr(3.6,4.4); k.from={x:CFG.mid,y:L,z:0.2}; k.hang=k.T; k.arc=0.6; k.ft=0; k.gross=Math.round(L-ly);
 }
 function mirrorAll(P){ const k=P.kick; for (const p of [...P.recs,...P.ol,P.qb,...P.def]){ p.y=100-p.y; p.vy=-(p.vy||0); }
@@ -2061,8 +2082,16 @@ function kickSnap(P){
   k.ball={x:CFG.mid,y:P.los,z:0.3,from:{x:CFG.mid,y:P.los,z:0.3},to:tgt}; k.view = k.kind==='fg' ? 'fg' : 'side';
   SFX.hut(); ptrs.clear();
 }
+// A kick can never hang the game: any impossible number in the shot is replaced with a plain one, and a kick that
+// somehow hasn't resolved after 14 seconds is whistled dead where the ball is.
+function saneShot(k){ const a=k.shot; if (!a) return; const ok=v=>Number.isFinite(v);
+  if (!ok(a.arc)) a.arc=0.5; if (!ok(a.power)) a.power=0.8; if (!ok(a.ang)) a.ang=0; if (!ok(a.len)) a.len=60;
+  if (!ok(a.dx)||!ok(a.dy)||!ok(a.dist)){ a.dx=0; a.dy=k.kind==='punt'?40:60; a.dist=a.dy; }
+  if (!ok(a.tx)) a.tx=CFG.mid+(a.dx||0); if (!ok(a.ty)) a.ty=(P.qb?P.qb.y:P.los)+(a.dy||40);
+  if (k.meter && !ok(k.meter.p)){ k.meter.p=0.8; k.meter.g='good'; } }
 function kickStep(P,dt){
   const k=P.kick, b=k.ball, L=P.los; P.t+=dt; k.t+=dt;
+  if (k.t>14 && k.st!=='done' && k.st!=='aim' && k.st!=='snap' && k.st!=='set'){ const y=b&&Number.isFinite(b.y)?clamp(b.y,1,99):clamp(L+(k.kind==='ko'?40:35),1,99); return finishPunt(P,{spot:y,big:'WHISTLED DEAD',sub:'Ball spotted at '+yardTxt(y)}); }
   if (k.kind==='ko' && (k.st==='ret'||k.st==='tackle')) k.clk=(k.clk||0)+dt;
   for (const p of [...P.recs,...P.ol,P.qb,...P.def]){ p.vx=p.vx||0; p.vy=p.vy||0; }
   if (k.st==='snap'){
@@ -2183,6 +2212,7 @@ function kickRelease(s){
   const m=meterOf(s,k.kind); k.meter={p:m.p, down:m.down, g:meterGrade(m,k.kind)}; k.relAt=performance.now();
   if (k.kind==='fg'){ const a=fgAim(s); a.power=Math.max(0.08,m.p); k.shot=a; }
   else { const a=puntAim(s,m.p); k.shot=a; }
+  saneShot(k);
   if (k.meter.g==='perfect') SFX.pop();
   if (k.kind==='ko'){ k.st='approach'; k.ap=0; return; }
   if (early){ k.queued=true; return; }
@@ -2194,7 +2224,7 @@ function fgAim(s){ // pull straight back for power, angle the pull to aim
   return {power, ang, len};
 }
 function puntAim(s,mp){ if (mp==null) mp=meterOf(s,P.kick?P.kick.kind:'punt').p;
-  if (P.kick && P.kick.kind==='ko'){ const px=s.x0-s.x, py=s.y-s.y0, len=hyp(px,py), pw=clamp(mp,0.08,1), ang=clamp(Math.atan2(px,Math.max(14,py))*0.5,-0.3,0.3), d=30+46*Math.pow(pw,1.25);
+  if (P.kick && P.kick.kind==='ko'){ const px=s.x0-s.x, py=s.y-s.y0, len=hyp(px,py), pw=clamp(mp,0.08,1), ang=clamp(Math.atan2(px,Math.max(14,py))*0.5,-0.3,0.3), d=28+38*Math.pow(pw,1.25);   /* a pure hit lands in the landing zone (their 2-7); only an overswing carries into the end zone */
     const dx=d*Math.sin(ang), dy=d*Math.cos(ang); return {dx,dy,dist:d,arc:arcFrom(s),tx:CFG.mid+dx,ty:P.los+dy,len,power:pw}; }
   if (V3 && V3.mode==='qb'){ const pp=P.qb, px=s.x0-s.x, py=s.y-s.y0; let dx=px*0.2, dy=Math.max(8,py*0.36), d=hyp(dx,dy);
     if (d>KK.puntMax){ dx*=KK.puntMax/d; dy*=KK.puntMax/d; d=KK.puntMax; }
@@ -4820,7 +4850,7 @@ function snapReady(){ const b=$('snap'); if (b) b.classList.toggle('ready', P.ph
 function allSet(){ return ![...P.recs,...P.ol,P.qb,...P.def].some(p=>p.walk); }   // nobody snaps it until both sides are set
 function doSnap(){ if (!allSet()){ if (!P.nsT || P.pt-P.nsT>1){ P.nsT=P.pt; fx(P,CFG.mid,P.los-3,'Wait for everyone to set','#ffe14a',14); } return; }
   if (P.kick){ if (P.kick.kind==='kr'){ P.phase='kick'; P.t=0; krStart(P); } else kickSnap(P); $('calls').style.display='none'; return; }
-  snap(P); $('calls').style.display='none'; }
+  snapFloor(G); snap(P); $('calls').style.display='none'; }
 $('snap').onclick=doSnap;
 let deadReal=0, bannerShown=false;
 function banner(r, extra){
@@ -5372,9 +5402,13 @@ const palNow=()=>['#ffd84a','#ff5a4a','#ffffff','#bfe3ff','#ffe9a0'];
 // --- particle canvas over the menus: additive sparks, spinning coins, streamers; sleeps when empty
 const FXC=document.createElement('canvas'); FXC.id='fxc'; FXC.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40'; document.body.appendChild(FXC);
 const fx2=FXC.getContext('2d'); let PARTS=[], fxRun=false, fxLast=0, FXSTOP=0;
-function fxSize(){ const d=Math.min(2,window.devicePixelRatio||1); FXC.width=innerWidth*d; FXC.height=innerHeight*d; fx2.setTransform(d,0,0,d,0,0); } fxSize(); addEventListener('resize',fxSize);
-function fxLoop(now){ try{ fxDraw(now); }catch(e){ console.error(e); PARTS=PARTS.filter(p=>p.kind!=='ring'); } if (PARTS.length) requestAnimationFrame(fxLoop); else { fxRun=false; fx2.clearRect(0,0,innerWidth,innerHeight); } }
-function fxDraw(now){ const dt=FXSTOP>now ? 0 : Math.max(0,Math.min(0.033,(now-fxLast)/1000)); fxLast=now; fx2.clearRect(0,0,innerWidth,innerHeight);
+// sized from what's really on screen, and checked every frame: iOS can still report the upright size while the phone is turning
+function fxSize(){ const d=Math.min(2,window.devicePixelRatio||1), w=Math.round((FXC.clientWidth||innerWidth)*d), h=Math.round((FXC.clientHeight||innerHeight)*d);
+  if (FXC.width!==w||FXC.height!==h){ FXC.width=w; FXC.height=h; } fx2.setTransform(d,0,0,d,0,0); }
+function fxWipe(){ fxSize(); fx2.save(); fx2.setTransform(1,0,0,1,0,0); fx2.clearRect(0,0,FXC.width,FXC.height); fx2.restore(); }   // always the whole layer
+fxSize(); addEventListener('resize',()=>{ fxWipe(); for (const ms of [120,400,1000]) setTimeout(()=>{ fxSize(); const w=document.getElementById('wrap'); if (w && (w.clientWidth!==W||w.clientHeight!==H)) resize(); },ms); });   // look again once the turn has settled, the field too
+function fxLoop(now){ try{ fxDraw(now); }catch(e){ console.error(e); PARTS=PARTS.filter(p=>p.kind!=='ring'); } if (PARTS.length) requestAnimationFrame(fxLoop); else { fxRun=false; fxWipe(); } }
+function fxDraw(now){ const dt=FXSTOP>now ? 0 : Math.max(0,Math.min(0.033,(now-fxLast)/1000)); fxLast=now; fxWipe();
   fx2.globalCompositeOperation='lighter';
   for (const p of PARTS){ p.t+=dt;
     if (p.home){ const k=Math.min(1,p.t/p.T), e=k*k*(3-2*k); p.x=p.x0+(p.hx-p.x0)*e+Math.sin(k*Math.PI)*p.bend; p.y=p.y0+(p.hy-p.y0)*e-Math.sin(k*Math.PI)*60; if (k>=1 && !p.done){ p.done=true; p.t=p.life; if (p.onHome) p.onHome(); } }
@@ -7128,7 +7162,7 @@ ACT.music=()=>{ musToggle(); szRender(); };
 </script>
 <button id="krBtn" style="display:none;position:fixed;right:18px;bottom:34%;z-index:30;padding:12px 20px 10px;border-radius:12px;border:0;background:#ffd84a;color:#111;font:400 19px Bungee,'Arial Black',sans-serif;letter-spacing:.5px;box-shadow:0 5px 0 #b8901a,0 9px 18px #0009"></button>
 <script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');</script>
-<script>(function(){ var B='1798010010', pend=false;
+<script>(function(){ var B='1798013747', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';

@@ -1,4 +1,14 @@
-# Merging the Club tab and the theme music
+# Merging this branch
+
+**Status, Dec 23 (after main 27d89ab):** main already has the Club, so skip club/apply.py if the check below finds it.
+This branch is main 27d89ab plus two things main does not have yet:
+
+    python3 fixes/confetti.py index.html step1.html   # confetti smears and freezes when the phone turns while the app opens
+    python3 music/apply.py    step1.html merged.html  # the theme music
+
+If nothing newer than 27d89ab is on main and you have no unpushed work, this branch's index.html can be used as it is.
+
+# Details: the Club tab and the theme music
 
 Two separate additions live on this branch. Add the Club first, then the music (each script stops if its part is already in):
 
