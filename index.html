@@ -714,7 +714,7 @@ const CFG = {
   pre:{clock:40, revealStart:6, revealMax:0.75},   // the play clock in real seconds: one game second per second
   motion:{spd:5.4, follow:6.8, lagAdd:0.04, reveal:0.6, spot:{X:19.5, Y:39.5, Z:34}},
   pump:{bite:{S:0.8, LB:0.7, NB:0.4, CB:0.3}, radius:16, dur:0.42, cd:0.45, fade:0.5},
-  place:{catch:0.22, intUp:1.6, intDown:0.8},
+  place:{catch:0.22, intUp:1.0, intDown:0.8},
   fieldW: 53.3, mid: 26.65,
   recSpd: {X:8.7, Z:8.7, Y:8.5, RB:8.1, T:8.0},
   cornerDwell: 0.16,
@@ -728,8 +728,8 @@ const CFG = {
   reach: {REC:[1.25,3.0], CB:[1.0,3.0], NB:[1.0,3.0], S:[1.05,3.0], LB:[0.95,3.0], DL:[0.7,2.6]},
   pullRatio: 2.2, maxThrow: 55, minPullPx: 18, flickT: 0.2, lobT: 0.85, loftT: 0.6,
   sig: {base:0.55, perYd:0.033, press:0.45, pressR:5, move:0.25, lob:0.5},
-  catchOpen: 0.93, catchContested: 0.40, contestR: 1.1, intOnContest: 0.30,
-  defBall: {CB:[0.24,0.5], NB:[0.22,0.5], S:[0.30,0.48], LB:[0.14,0.45], DL:[0.04,0.4]},
+  catchOpen: 0.93, catchContested: 0.40, contestR: 1.1, intOnContest: 0.14,
+  defBall: {CB:[0.17,0.5], NB:[0.15,0.5], S:[0.22,0.48], LB:[0.09,0.45], DL:[0.03,0.4]},
   carAccel: 17, carSpd: {X:8.3, Z:8.3, Y:8.1, RB:8.2, T:7.9, QB:7.0},
   pursuitSpd: {CB:8.5, NB:8.4, S:8.6, LB:7.6, DL:6.4}, pursuitAccel: 24,
   game:{qtr:300, playClock:40, adminClock:25, oppDrive:[70,190]},   // 5:00 quarters; NFL 40/25-second play clocks (20 real seconds = 40 game seconds)
@@ -1270,9 +1270,27 @@ function throwBall(P, dx, dy, dist, arc){
   let best=null, bd=1e9;
   for (const r of P.recs){ const p=predictRec(P,r,T); r.predAtThrow=p; const dd=hyp(p.x-tx,p.y-ty); if(dd<bd){bd=dd;best=r;} }
   P.target=best; if (best) best.free=true;
-  for (const r of P.recs) r.tried=false; for (const d of P.def) d.tried=false;
+  for (const r of P.recs) r.tried=false; for (const d of P.def){ d.tried=false; d.atThrow={x:d.x,y:d.y}; }
+  readThrow(P,tx,ty,T);
   return true;
 }
+// Who actually sees the throw. A defender in man coverage has his eyes on his receiver: he plays the ball only when it's
+// coming to HIS man (late if he's trailing, back to the quarterback), or when it lands right next to him.
+// Zone defenders watch the quarterback, so they break fast, but only on a ball landing in or near their area.
+// Everyone else keeps covering his own man until the catch, then chases.
+function readThrow(P,tx,ty,T){ const L=P.los, deep=ty-L>18;
+  for (const d of P.def){ d.sees=false; d.reactT=d.react; if (d.mode==='rush') continue;
+    const near=hyp(d.x-tx,d.y-ty);
+    if (d.mode==='man'){ const r=P.recs[d.ri];
+      if (r && r===P.target){ const trailing = d.y < r.y-0.6;   // behind him, back to the quarterback: he finds the ball late
+        d.sees=true; d.reactT=d.react+(trailing?0.22:0.05); }
+      else if (near<4.5){ d.sees=true; d.reactT=d.react+0.25; } }
+    else if (d.mode==='deep1'||d.mode==='deepL'||d.mode==='deepR'||d.mode==='thirdL'||d.mode==='thirdR'){
+      const mine = d.mode==='deep1' || (d.mode==='deepL'&&tx<CFG.mid+6) || (d.mode==='deepR'&&tx>CFG.mid-6) || (d.mode==='thirdL'&&tx<21) || (d.mode==='thirdR'&&tx>32.3);
+      if ((deep && mine) || near<11){ d.sees=true; d.reactT=d.react; } }
+    else { const W=ZW[d.mode]||8.5, maxD=L+(ZMAX[d.mode]||12);
+      if ((Math.abs(tx-d.x0)<W+3 && ty<maxD+5) || near<8){ d.sees=true; d.reactT=d.react; } } } }
+function seesThrow(P,d){ return d.sees!==false; }
 
 function juke(P, dir){
   if (P.phase!=='run' || P.jk.cd>0 || P.jk.t>0) return false;
@@ -1299,6 +1317,7 @@ function juke(P, dir){
 
 // ---- interception returns: the defender who caught it runs it back toward the offense's goal line (y=0) ----
 const RET_SPD={CB:7.8, NB:7.7, S:7.8, LB:7.1, DL:6.1}, PURSUE_SPD={X:8.6, Z:8.6, Y:8.3, RB:8.4, T:7.9, QB:7.4, OL:6.4};   // a returner carrying the ball is a step slower than the receivers chasing him
+const DROLE={CB:'Corner',NB:'Nickel',S:'Safety',LB:'Linebacker',DL:'Lineman'};
 function startRet(P,pk,sub){ P.phase='ret'; P.picker=pk; P.carrier=null; P.retSub=sub; P.retT=0; P.retStart=pk.y; P.retMiss=new Set();
   pk.vy=Math.min(pk.vy||0,0); fx(P,pk.x,pk.y+1.5,'PICKED OFF','#ff6a5a',16); }
 function retStep(P,dt){ const c=P.picker, W_=CFG.fieldW, offs=[...P.recs,...P.ol,P.qb]; P.retT+=dt;
@@ -1384,7 +1403,7 @@ function step(P, dt){
   for (const d of P.def){
     if (d.frozen){ d.vx=0; d.vy=0; continue; }   // tutorial drills: a defender who holds his spot
     if (P.phase==='run'){ if (d.shedT && P.t<d.shedT) blockedMove(P,d,dt); else pursue(P,d,dt); continue; }
-    const reacting = P.phase==='air' && P.t-P.thrownAt>=d.react && d.mode!=='rush';
+    const reacting = P.phase==='air' && d.mode!=='rush' && seesThrow(P,d) && P.t-P.thrownAt>=(d.reactT??d.react);
     if (reacting){ const b=P.ball, deep=hyp(b.tx-b.x0,b.ty-b.y0)>18; steerTo(d,b.tx,b.ty,d.spd*(deep?1.07:1),26,dt,20); continue; }   // a deep ball hangs: they track it and close
     if (d.bite && P.t<d.bite.until && d.mode!=='rush' && P.phase==='live'){ steerTo(d,d.bite.tx,d.bite.ty,d.spd,26,dt,20); continue; } // bit on the pump fake
     if (d.mode==='man'){
@@ -1498,7 +1517,7 @@ function updateBall(P,dt){
   if (b.x<-3||b.x>CFG.fieldW+3){ endPlay(P,{type:'inc', big:'INCOMPLETE', sub:'Thrown away'}); return; }
   // candidates
   let best=null, bd=1e9, isRec=false;
-  for (const r of P.recs){ if (r.tried) continue; const rc=CFG.reach.REC, dd=hyp(r.x-b.x,r.y-b.y);
+  for (const r of P.recs){ if (r.tried || (P.target && r!==P.target)) continue; const rc=CFG.reach.REC, dd=hyp(r.x-b.x,r.y-b.y);   // only the man it was thrown to goes for it
     if (dd<=rc[0] && b.h<=rc[1] && dd<bd){ bd=dd; best=r; isRec=true; } }
   for (const d of P.def){ if (d.tried||d.stumble>0) continue; if (d.mode==='rush' && P.thrownAt<d.beat) continue; // still locked up with a blocker
     const rc=CFG.reach[d.role], dd=hyp(d.x-b.x,d.y-b.y);
@@ -1512,7 +1531,7 @@ function updateBall(P,dt){
     let away=0; if (nDef){ const ux=best.x-nDef.x, uy=best.y-nDef.y, ul=hyp(ux,uy)||1; away=clamp(((b.x-best.x)*ux+(b.y-best.y)*uy)/ul,-1,1); }
     const crowd=P.def.filter(d=>d.stumble<=0 && hyp(d.x-best.x,d.y-best.y)<CFG.contestR*1.7).length;      // bracketed: two men on him
     const Pl=CFG.place, pCatch = contested ? clamp(CFG.catchContested+Pl.catch*away-(crowd>=2?0.12:0),0.05,0.95) : CFG.catchOpen;
-    const pInt = CFG.intOnContest*(1-Pl.intDown*Math.max(0,away))*(1+Pl.intUp*Math.max(0,-away))*(crowd>=2?1.5:1);
+    const pInt = Math.min(0.32, CFG.intOnContest*(1-Pl.intDown*Math.max(0,away))*(1+Pl.intUp*Math.max(0,-away))*(crowd>=2?1.35:1));
     if (rand() < pCatch){
       P.carrier=best; P.phase='run'; P.catchY=best.y; P.caught=true; P.catchT=P.t;
       P.catchInfo={type:catchType(P,best,b,bd,contested,away), bx:b.x, by:b.y, bh:b.h, nDef, contested, t:P.t};
@@ -1525,16 +1544,20 @@ function updateBall(P,dt){
       buzz(12);
     } else if (contested && rand()<pInt){
       P.deflect={kind:'int', d:nDef, x:b.x, y:b.y, h:b.h, t:P.t};
-      startRet(P,nDef,away<-0.4?'Thrown into the defender':'Ripped away at the catch point'); P.shake=0.3; buzz(60);
+      const who=DROLE[nDef.role]||'Defender';
+      startRet(P,nDef, crowd>=2 ? who+' jumped it · '+(nameOf(best)||'your receiver')+' was double-covered' : away<-0.4 ? 'Thrown into the '+who.toLowerCase()+' · he was on the wrong side of '+(nameOf(best)||'your receiver') : who+' ripped it away at the catch point'); P.shake=0.3; P.slow=0.45; buzz(60);
     } else {
       P.deflect = contested ? {kind:'pbu', d:nDef, x:b.x, y:b.y, h:b.h, t:P.t, vx:b.vx, vy:b.vy} : {kind:'drop', r:best, x:b.x, y:b.y, h:b.h, t:P.t, vx:b.vx, vy:b.vy};
       P.slow=0.3;
       endPlay(P,{type:'inc', big:'INCOMPLETE', sub: contested?'Broken up':'Dropped'}); }
   } else {
-    const [pi,pd]=CFG.defBall[best.mode==='rush'?'DL':best.role], r=rand(); // rushers swat, they rarely pick
+    // a defender got to the ball first. Near the target he jumped the route; out in the lane he undercut a low throw on its way
+    const T_=P.target, lane = T_ && hyp(best.x-b.tx,best.y-b.ty)>4 && best.mode!=='rush', who=DROLE[best.mode==='rush'?'DL':best.role]||'Defender';
+    let [pi,pd]=CFG.defBall[best.mode==='rush'?'DL':best.role]; if (lane){ pi*=0.45; pd*=0.8; }
+    const r=rand();
     if (r<pi+pd){ P.deflect={kind: r<pi?'int':(best.mode==='rush'?'bat':'pbu'), d:best, x:b.x, y:b.y, h:b.h, t:P.t, vx:b.vx, vy:b.vy}; P.slow=0.3; }
-    if (r<pi){ startRet(P,best,best.mode==='rush'?'Batted and caught at the line':(b.arc>0.6?'Safety ran under the lob':'Jumped the route')); P.shake=0.3; buzz(60); }
-    else if (r<pi+pd){ endPlay(P,{type:'inc', big:'INCOMPLETE', sub: best.mode==='rush'?'Batted at the line':(best.role==='LB'?'Tipped underneath':'Pass broken up')}); }
+    if (r<pi){ startRet(P,best, best.mode==='rush'?'Batted at the line and caught' : lane ? who+' undercut the throw · he was sitting in the lane' : b.arc>0.6 ? who+' ran under the lob' : who+' jumped the route'); P.shake=0.3; P.slow=0.45; buzz(60); }
+    else if (r<pi+pd){ endPlay(P,{type:'inc', big:'INCOMPLETE', sub: best.mode==='rush'?'Batted at the line':lane?who+' got a hand on it in the lane':(best.role==='LB'?'Tipped underneath':'Pass broken up')}); }
   }
 }
 
@@ -4215,6 +4238,14 @@ function drawMarks3D(p,o){ // rings and labels for the 3D figures, drawn flat on
   if (o.label){ const q=proj(p.y,p.x,2.55); if (q.s<0.05) return; cx.font='700 '+Math.max(10,Math.round(q.s*0.6))+'px Rubik,sans-serif'; cx.textAlign='center';
     cx.strokeStyle='#000'; cx.lineWidth=3; cx.strokeText(o.label,q.X,q.Y); cx.fillStyle='#fff'; cx.fillText(o.label,q.X,q.Y); }
 }
+// after a pick: where the defender was when you let it go, and the path he took to the ball (shown while the return plays in slow motion)
+function drawPickPath(){ const k=P.picker, D=P.deflect; if (!k || !k.atThrow || !D || D.kind!=='int' || P.retStart==null) return;
+  const age=(P.retT||0); if (P.phase!=='ret' && P.phase!=='dead') return; const fade=clamp(1-(age-1.6)/0.8,0,1); if (fade<=0) return;
+  const a=proj(k.atThrow.y,k.atThrow.x,0), b=proj(D.y,D.x,0); cx.save(); cx.globalAlpha=fade;
+  cx.strokeStyle='#ff5a4a'; cx.lineWidth=2.5; cx.setLineDash([7,5]); cx.beginPath(); cx.moveTo(a.X,a.Y); cx.lineTo(b.X,b.Y); cx.stroke(); cx.setLineDash([]);
+  cx.fillStyle='#ff5a4a'; cx.beginPath(); cx.ellipse(a.X,a.Y,0.35*a.s,0.12*a.s,0,0,7); cx.fill();
+  const q=proj(k.y,k.x,0), ph=(performance.now()/500)%1; cx.strokeStyle='rgba(255,90,74,'+(0.9*(1-ph))+')'; cx.lineWidth=2.5; cx.beginPath(); cx.ellipse(q.X,q.Y,(0.9+ph*0.9)*q.s,(0.3+ph*0.3)*q.s,0,0,7); cx.stroke();
+  cx.restore(); }
 function drawDust(){
   for (const d of DUST){ d.t+=rdt; d.vz-=6*rdt; d.y+=d.vy*rdt; d.x+=d.vx*rdt; d.z=Math.max(0,d.z+d.vz*rdt); d.vy*=0.92; d.vx*=0.92; }
   for (let i=DUST.length-1;i>=0;i--) if (DUST[i].t>DUST[i].life) DUST.splice(i,1);
@@ -4503,7 +4534,7 @@ function render_(){
   if (fgv){ drawKickView(); cx.restore(); V3=keep3; drawJuiceOverlay(); bugTick(); return; }
   if (V3){ cx.save(); cx.setTransform(1,0,0,1,0,0); cx.clearRect(0,0,cv.width,cv.height); cx.restore(); render3D(); } else drawField();
   if (P.kick){} else if (P.phase==='presnap' && !P.wd) drawRoutes(0.9); else if (P.phase==='live') drawRoutes(0.2);
-  pocketRing(); drawDebug(); if (typeof TUT!=='undefined' && TUT && typeof tutDraw==='function') tutDraw();
+  pocketRing(); drawPickPath(); drawDebug(); if (typeof TUT!=='undefined' && TUT && typeof tutDraw==='function') tutDraw();
   // painter's order: far sideline first
   const list=[];
   for (const o of P.ol){ if (!o.walk && P.phase!=='dead'){ o.vx=0; o.vy=0; } list.push({p:o,t:'O'}); }
@@ -6737,7 +6768,7 @@ ACT.prStake=v=>{ SZ.pstake=+v; const B=prBoard(S_()); if (B && !B.placed) for (c
 </script>
 <button id="krBtn" style="display:none;position:fixed;right:18px;bottom:34%;z-index:30;padding:12px 20px 10px;border-radius:12px;border:0;background:#ffd84a;color:#111;font:400 19px Bungee,'Arial Black',sans-serif;letter-spacing:.5px;box-shadow:0 5px 0 #b8901a,0 9px 18px #0009"></button>
 <script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');</script>
-<script>(function(){ var B='1798004791', pend=false;
+<script>(function(){ var B='1798005635', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';
