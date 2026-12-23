@@ -1,4 +1,7 @@
-# Offseason (in progress, do not merge yet)
-`fa.js` / `fa.css`: Free Agency Night, a playable preview. It is not wired into the season: it uses made-up players and does not touch saves.
-Try it: `python3 offseason/apply.py index.html out.html --preview`. Needs the Club tab and theme music (branch club-tab).
-Next: draft night, camp, re-signing, contracts and the cap in the season save.
+# Offseason
+Seasons now run into each other in the same save slot: stay or leave, wrap, re-sign, Free Agency Night, draft, camp, next year.
+- `off.js`: the league between seasons (aging, contracts, cap, other teams, draft, screens). `fa.js`: the free agency show. `fa.css`: styles for both.
+- Needs the Club tab and theme music first (branch club-tab), then: `python3 offseason/apply.py index.html merged.html`. Leave off `--preview` for the real game (it adds a test button on the home screen).
+- Goes at the very end of the main script, after the Club and the music. It wraps genRoster, unpackSeason, navBar, szRender, musScene and several ACT handlers, and replaces ACT.nextseason.
+- Saves: a season that came from an offseason carries the whole league in `S.lg`; an offseason in progress is `S.off`. Older saves work, their first offseason makes up contracts.
+- Known gaps: draft night is a plain board (the big show comes next), no training centre yet, no trades.
