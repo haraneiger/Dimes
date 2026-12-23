@@ -1,4 +1,16 @@
-# Merging the Club tab
+# Merging the Club tab and the theme music
+
+Two separate additions live on this branch. Add the Club first, then the music (each script stops if its part is already in):
+
+    python3 club/apply.py  index.html step1.html     # skip if the Club is already in
+    python3 music/apply.py step1.html merged.html    # check: grep -c "THEME MUSIC: the Dudefest groove"
+
+**Music:** the original Dudefest groove, `music/dudefest-theme.mp3` (made for Haran's Dude Summer page). It is not on `main` yet.
+It adds a Music button on the home screen and in the pause menu, goes silent during plays, and wraps `openPause`.
+`musOn()` exists because the home screen draws before the music code has loaded; do not swap it for `MUS.on`.
+music.js and THEME_SRC go at the very end of the main script, after the Club.
+
+# The Club tab
 
 The Club tab (stadium levels, field, uniforms, touchdown extras, gate money, stadium cutaways) was built in a separate chat.
 It was built on commit 51d969f and first landed as commit d658947, on `main` and on this branch.
