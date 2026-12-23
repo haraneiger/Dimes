@@ -1,3 +1,7 @@
+# Build order for this branch
+index.html here is the club-tab build. Then: `python3 ratings/apply.py index.html a.html` and `python3 offseason/apply.py a.html merged.html`.
+**ratings/**: player ratings and traits decide speed, separation, accuracy, catching, blocking, tackling and kicking during plays (76 = plays exactly like before; off in the tutorial; also shifts simmed opponent drives). If apply.py stops, the printed line in the play engine changed: make the same small edit there by hand.
+
 # Offseason
 Seasons now run into each other in the same save slot: stay or leave, wrap, re-sign, Free Agency Night, draft, camp, next year.
 - `off.js`: the league between seasons (aging, contracts, cap, other teams, draft, screens). `fa.js`: the free agency show. `fa.css`: styles for both.

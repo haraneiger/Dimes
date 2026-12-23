@@ -68,7 +68,7 @@ function ofNight(){ const S=S_(), w=ofW(S), o=S.off; o.shown=o.shown||[]; const 
   if (head&&n) for (const p of pool.filter(p=>p!==head).sort((a,b)=>b.ovr+need(b)*0.6-a.ovr-need(a)*0.6)){ if (lots.length>=n-1) break; if ((cnt[p.pos]=(cnt[p.pos]||0)+1)>2) continue; lots.push(p); }
   lots.sort((a,b)=>a.ovr-b.ovr+((ofH(a)%7)-(ofH(b)%7))*0.5); if (head&&n) lots.push(head);
   faOpen(S.me,{club,lots,cap:()=>ofRoom(S,S.me),roster:()=>ofBuild(S.me,mine().map(ofClone),S.seed),seen:p=>{ o.shown.push(ofKey(p)); },prior:()=>(o.sg||[]).map(([k,v])=>({p:ofFind(w.t[S.me],k),v})).filter(x=>x.p),sign:(p,v)=>{ (o.sg=o.sg||[]).push([ofKey(p),v]); ofSign(S,p,v,p.yrs); ofSave(); },lose:(p,ab,v)=>{ w.fa.splice(w.fa.indexOf(p),1); p.cv=v; p.cy=p.yrs; p.x=0; w.t[ab].push(p); ofSave(); },canPay:(ab,v)=>ofRoom(S,ab)>v*0.8,
-    bargains:()=>{ ofShop(S,77,99); const L=w.fa.filter(p=>!/^(K|P|LS|FB)$/.test(p.pos)&&p.ovr>=66&&p.ovr<=79).map(set).sort((a,b)=>need(b)*1.4+b.ovr*0.5-need(a)*1.4-a.ovr*0.5), c={}; return L.filter(p=>(c[p.pos]=(c[p.pos]||0)+1)<=2).slice(0,8); },done:()=>{ ofShop(S,62,99); o.step='draft'; o.pick=0; ofSave(); szShow('hub'); }}); }
+    bargains:()=>{ ofShop(S,77,99); const rm=ofRoom(S,S.me), can=p=>p.val*1.1<=rm?40:0, L=w.fa.filter(p=>!/^(K|P|LS|FB)$/.test(p.pos)&&p.ovr>=66&&p.ovr<=79).map(set).sort((a,b)=>can(b)-can(a)+need(b)*1.4+b.ovr*0.5-need(a)*1.4-a.ovr*0.5), c={}; return L.filter(p=>(c[p.pos]=(c[p.pos]||0)+1)<=2).slice(0,8); },done:()=>{ ofShop(S,62,99); o.step='draft'; o.pick=0; ofSave(); szShow('hub'); }}); }
 
 // ---- the draft ----
 let ofT=0; const ofOn=()=>{ const o=S_().off; return o&&o.step==='draft'?o.order[o.pick%32]:null; };
