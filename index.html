@@ -476,7 +476,7 @@
   #fa .faAp{color:#bfe3ff} #fa .faAp b{font-size:26px;color:#ffd84a;vertical-align:-4px;margin-left:6px}
   /* ---- the players, everywhere ---- */
   .hrc{image-rendering:pixelated;image-rendering:crisp-edges;display:block;flex:none;pointer-events:none} .hrTap{cursor:pointer} .hrc.hrTap,.hrTap .hrc{pointer-events:auto}
-  #season .pframe .hrc{align-self:end} #season .pslot,#season .dfield{overflow:visible} #season .pslot .hrc{align-self:flex-end;margin:-22px -8px 2px -10px;filter:drop-shadow(0 2px 2px #0009)}
+  #season .dfield .losT{white-space:nowrap} #season .pslot.sub{border-style:dashed} #season .pslot{color:#fff!important} #season .pframe .hrc{align-self:end} #season .pslot,#season .dfield{overflow:visible} #season .pslot .hrc{align-self:flex-end;margin:-22px -8px 2px -10px;filter:drop-shadow(0 2px 2px #0009)}
   #season .hrStage{position:relative;display:flex;justify-content:center;align-items:flex-end;border-radius:10px;overflow:hidden;background:radial-gradient(ellipse 60% 14% at 50% 93%,rgba(255,255,255,.34),transparent),radial-gradient(ellipse at 50% 20%,color-mix(in srgb,var(--hc,#2f4a9a) 78%,#fff 8%),#0b1130 78%)} #season .hrStage::before{content:"";position:absolute;inset:0;background:conic-gradient(from 168deg at 50% -12%,transparent 0 4deg,rgba(255,255,255,.13) 8deg 16deg,transparent 20deg);pointer-events:none} #season .hrStage .hrc{position:relative;margin-bottom:4px}
   #season .hrLead{width:206px;flex:none;display:flex;flex-direction:column;gap:6px} #season .hrLead .nm{font:400 17px/1.1 Bungee,sans-serif} #season .hrLead .vl{font:400 30px/1 Bungee,sans-serif;color:#ffd84a} #season .hrLead .run{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700} #season .hrLead .run span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #season .hrVs{display:flex;align-items:flex-end;justify-content:space-between;margin:-2px 0 -4px;min-height:0} #season .hrVs>span{align-self:center;flex:1;text-align:center;font-size:11.5px;line-height:1.3;min-width:0} #season .hrVs>span b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -3112,10 +3112,14 @@ function packSeason(S){ const st={}, looks={}, depth={};
   const {rosters, ...rest}=S; return JSON.stringify({...rest, st, looks, depth}); }
 function unpackSeason(txt){ const D=JSON.parse(txt); const S={...D}; delete S.st; delete S.looks; delete S.depth;
   S.rosters={}; TEAMS.forEach((t,i)=>{ S.rosters[t.ab]=genRoster(t, D.seed*31+i*977); });
-  for (const [ab,sw] of Object.entries(D.depth||{})) for (const [job,bid] of sw) swapStarter(S,ab,job,bid,true);
+  for (const [ab,sw] of Object.entries(D.depth||{})) { for (const [job,bid] of sw) swapStarter(S,ab,job,bid,true); S.rosters[ab].swaps=sw.slice(); }
   for (const r of Object.values(S.rosters)) for (const p of [...r.list,...r.bench]){ if (D.st[p.id]) p.st=D.st[p.id]; if (D.looks[p.id]){ p.look=D.looks[p.id]; p.lookEdited=true; p.tone=Math.min(2,Math.floor(p.look.skin/2)); } }
   return S; }
-function swapStarter(S,ab,job,benchId,replay){ const r=S.rosters[ab], bi=r.bench.findIndex(p=>p.id===benchId); if (bi<0||!r.by[job]) return false;
+function swapStarter(S,ab,job,benchId,replay){ const r=S.rosters[ab], bi=r.bench.findIndex(p=>p.id===benchId);
+  if (bi<0&&r.by[job]){ // two men already in the lineup trade places
+    const inn=r.list.find(p=>p.id===benchId), out=r.by[job], jb=inn&&Object.keys(r.by).find(k=>k!=='KR'&&r.by[k]===inn); if (!inn||inn===out||!jb||inn.pos!==out.pos) return false; const a=r.list.indexOf(out), b=r.list.indexOf(inn);
+    r.by[job]=inn; r.by[jb]=out; inn.job=job; out.job=jb; r.list[a]=inn; r.list[b]=out; r.by.KR=r.by.WR3; if (!replay){ r.swaps=r.swaps||[]; r.swaps.push([job,benchId]); } return true; }
+  if (bi<0||!r.by[job]) return false;
   const out=r.by[job], inn=r.bench[bi]; const li=r.list.indexOf(out);
   inn.job=job; out.job=inn.id.split(':')[1]; r.by[job]=inn; r.list[li]=inn; r.bench[bi]=out; out.backup=true; inn.backup=false;
   if (job==='WR3') r.by.KR=inn;
@@ -5321,7 +5325,7 @@ function hubTab(){ const S=S_(), me=myTeam(), nu=nextUp(), Lr=leaders(S);
   const stand='<div class="zcard zlink" data-a="tab" data-v="standings"><div class="lbl" style="display:flex;justify-content:space-between"><span>'+CONF_NAME[me.conf].toUpperCase()+' · '+me.div.toUpperCase()+'</span><button class="jb" data-a="tab" data-v="standings" style="background:none;border:0;color:#ffd84a;font-size:11px;font-weight:700">All standings</button></div>'
     +div.map(r=>{ const t=teamBy(r.ab); return '<div style="display:grid;grid-template-columns:26px minmax(0,1fr) 40px 30px;align-items:center;gap:6px;padding:2px 6px;border-radius:6px;font-size:12px;'+(r.ab===S.me?'background:#22305a':'')+'">'+chipH(t)+'<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(teamShort(t))+'</span><span style="text-align:right">'+wl(r)+'</span><span class="mut" style="text-align:right">'+r.strk+'</span></div>'; }).join('')+'</div>';
   const last=lastResult(S);
-  const lastC='<div class="zcard zlink" data-a="tab" data-v="schedule" style="flex:1"><div class="lbl">'+(last?'LAST GAME · '+last.label.toUpperCase():'SEASON')+'</div>'+(last?'<div class="zrow"><span class="bung" style="font-size:16px;color:'+(last.res==='W'?'#5fd38a':last.res==='L'?'#ff7a6b':'#fff')+'">'+last.res+'</span><span class="bung" style="font-size:20px">'+last.us+'–'+last.them+'</span><span class="zlt" style="font-size:12px">'+(last.home?'vs ':'at ')+esc(teamShort(teamBy(last.opp)))+'</span></div>':'<div class="zlt" style="font-size:12px">'+S.year+' starts here. Good luck.</div>')+(()=>{ const b=hrBest(S,S.me), l=statLine(b).replace(/^This season: /,''); return '<div class="hrMine">'+hrTag(b,{h:Math.max(46,Math.min(92,innerHeight-332)),pose:'s'})+'<div><span class="zlt">Your star</span><b>'+esc(b.short)+'</b><span class="mut">'+b.pos+' · '+b.ovr+(/no stats/.test(l)?'':' · '+esc(l.split(' · ')[0]))+'</span></div></div>'; })()+'</div>';
+  const lastC='<div class="zcard zlink" data-a="tab" data-v="schedule" style="flex:1"><div class="lbl">'+(last?'LAST GAME · '+last.label.toUpperCase():'SEASON')+'</div>'+(last?'<div class="zrow"><span class="bung" style="font-size:16px;color:'+(last.res==='W'?'#5fd38a':last.res==='L'?'#ff7a6b':'#fff')+'">'+last.res+'</span><span class="bung" style="font-size:20px">'+last.us+'–'+last.them+'</span><span class="zlt" style="font-size:12px">'+(last.home?'vs ':'at ')+esc(teamShort(teamBy(last.opp)))+'</span></div>':'<div class="zlt" style="font-size:12px">'+S.year+' starts here. Good luck.</div>')+(()=>{ const b=hrBest(S,S.me), l=statLine(b).replace(/^This season: /,''); return '<div class="hrMine">'+hrTag(b,{h:Math.max(44,Math.min(84,innerHeight-346)),pose:'s'})+'<div><span class="zlt">Your star</span><b>'+esc(b.short)+'</b><span class="mut">'+b.pos+' · '+b.ovr+(/no stats/.test(l)?'':' · '+esc(l.split(' · ')[0]))+'</span></div></div>'; })()+'</div>';
   const lead=(k,lab)=>{ const p=Lr[k][0]; return '<div class="zrow" data-a="stats" data-v="'+({pyd:'pass',ryd:'rush',recyd:'rec',sack:'def'}[k])+'" style="font-size:12px;cursor:pointer"><span class="mut" style="width:60px;flex:none;white-space:nowrap">'+lab+'</span>'+(p?hrTag(p,{h:22,bust:1,kit:hrKit(p.team)}):'')+'<span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(p?esc(p.short)+' <span class="mut">'+p.team+'</span>':'–')+'</span><span style="font-weight:700">'+(p?fmtN(p.st[k]):'')+'</span></div>'; };
   const sd=S.phase==='reg'?(()=>{ const sds=seeds(S,me.conf), i=sds.indexOf(S.me); return i>=0?'You\'d be the <b style="color:#ffd84a">'+['1st','2nd','3rd','4th','5th','6th','7th'][i]+' seed</b> in the '+CONF_NAME[me.conf]+' today.':'Outside the top 7 today. '+(7-0)+' make it.'; })():'';
   return '<div class="body">'+next+'<div style="flex:1;display:flex;flex-direction:column;gap:10px;min-width:0">'+stand+lastC+'</div>'
@@ -5394,12 +5398,16 @@ function standingsTab(){ const S=S_(), c=SZ.conf, sds=seeds(S,c);
     +'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">'+DIVS.map(div).join('')+'</div></div>'; }
 
 // roster: the depth chart on a field, a side panel for the picked player
-const RPOS={O:[['LT',60,16],['LG',60,31],['C',60,46],['RG',60,61],['RT',60,76],['QB',40,46],['RB',20,46],['TE1',80,66],['WR1',80,8],['WR2',80,92],['WR3',80,37]],
-  D:[['DE1',22,22],['DT1',22,40],['DT2',22,58],['DE2',22,76],['WILL',50,30],['MIKE',50,50],['SAM',50,70],['CB1',50,8],['CB2',50,92],['FS',80,34],['SS',80,66]],
+const RPOS={O:[['LT',60,16],['LG',60,31],['C',60,46],['RG',60,61],['RT',60,76],['QB',40,46],['RB',20,46],['TE1',80,66],['WR1',80,8],['WR2',80,92],['WR3',80,37],['FB',20,17],['WR4',20,80],['TE2',40,80]],
+  D:[['DE1',22,22],['DT1',22,40],['DT2',22,58],['DE2',22,76],['WILL',50,30],['MIKE',50,50],['SAM',50,70],['CB1',50,8],['CB2',50,92],['FS',80,34],['SS',80,66],['NCB',80,10]],
   S:[['K',30,40],['P',30,62],['LS',52,50],['KR',80,50]]};
 const POSLONG={QB:'Quarterback',RB:'Running back',FB:'Fullback',WR:'Wide receiver',TE:'Tight end',OL:'Offensive line',DL:'Defensive line',LB:'Linebacker',CB:'Cornerback',S:'Safety',K:'Kicker',P:'Punter',LS:'Long snapper'};
 const BENCH_FOR={QB:'QB',RB:'RB',WR:'WR',TE:'WR',OL:'OL',DL:'DL',LB:'LB',CB:'CB',S:'S'};
-function backupFor(r,p){ return r.bench.find(b=>b.pos===p.pos) || null; }
+// part-time spots: on the team and in some plays, but not one of the eleven
+const SUBJ=/^(WR4|TE2|FB|NCB)$/, jobIn=(r,p)=>Object.keys(r.by).find(k=>k!=='KR'&&r.by[k]===p);
+function backupFor(r,p){ const j=jobIn(r,p), L=r.bench.filter(b=>b.pos===p.pos); if (!SUBJ.test(j)) for (const k of ['WR4','TE2','NCB']) if (r.by[k]&&r.by[k].pos===p.pos) L.push(r.by[k]); return L.sort((a,b)=>b.ovr-a.ovr)[0] || null; }
+// the starter a part-timer would replace: the weakest one at his position
+function starterFor(r,p){ return Object.keys(r.by).filter(k=>k!=='KR'&&!SUBJ.test(k)&&r.by[k].pos===p.pos).sort((a,b)=>r.by[a].ovr-r.by[b].ovr)[0] || null; }
 function statLine(p){ const s=p.st||{}, out=[];
   if (s.att) out.push(s.comp+'/'+s.att+', '+fmtN(s.pyd||0)+' yds, '+(s.ptd||0)+' TD, '+(s.int||0)+' INT');
   if (s.car) out.push(s.car+' car, '+fmtN(s.ryd||0)+' yds, '+(s.rtd||0)+' TD');
@@ -5410,8 +5418,8 @@ function rosterTab(){ const S=S_(), r=S.rosters[S.me], key=['O','D','S'][SZ.rtab
   if (!J.some(([j])=>j===SZ.pick)) SZ.pick=J[0][0];
   const jer=jerseyOf(S.me);
   const tier=v=>v>=85?'gold':v>=75?'silver':'bronze';
-  const slots=J.map(([j,x,y])=>{ const p=r.by[j]; return '<button data-a="pick" data-v="'+j+'" class="jb pslot '+tier(p.ovr)+(j===SZ.pick?' sel':'')+'" aria-label="'+esc(p.pos+' '+p.short)+'" style="position:absolute;z-index:'+Math.round(y)+';left:calc('+x+'% - 56px);top:calc('+y+'% - 20px);width:112px;height:40px;display:flex;align-items:center;gap:5px;padding:0 6px 0 3px;border-radius:8px;text-align:left">'+hrTag(p,{h:60,pose:j===SZ.pick?'s':'0',cls:'pf'})+'<span style="display:flex;flex-direction:column;min-width:0;flex:1"><span style="display:flex;justify-content:space-between;font-size:10px;font-weight:700" class="zlt"><span>'+(j==='KR'?'KR':p.pos)+'</span><span style="color:#ffd84a">'+p.ovr+'</span></span><span style="font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(p.short)+'</span></span></button>'; }).join('');
-  const p=r.by[SZ.pick], bu=backupFor(r,p), keys=Object.keys(p.rat).slice(0,4);
+  const slots=J.map(([j,x,y])=>{ const p=r.by[j]; return '<button data-a="pick" data-v="'+j+'" class="jb pslot '+tier(p.ovr)+(j===SZ.pick?' sel':'')+(SUBJ.test(j)?' sub':'')+'" aria-label="'+esc(p.pos+' '+p.short)+'" style="position:absolute;z-index:'+Math.round(y)+';left:calc('+x+'% - 56px);top:calc('+y+'% - 20px);width:112px;height:40px;display:flex;align-items:center;gap:5px;padding:0 6px 0 3px;border-radius:8px;text-align:left">'+hrTag(p,{h:60,pose:j===SZ.pick?'s':'0',cls:'pf'})+'<span style="display:flex;flex-direction:column;min-width:0;flex:1"><span style="display:flex;justify-content:space-between;font-size:10px;font-weight:700" class="zlt"><span>'+(j==='KR'?'KR':j==='TE2'?'2nd TE':j==='WR4'?'4th WR':j==='NCB'?'Slot CB':p.pos)+'</span><span style="color:#ffd84a">'+p.ovr+'</span></span><span style="font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(p.short)+'</span></span></button>'; }).join('');
+  const p=r.by[SZ.pick], bu=backupFor(r,p), sub=SUBJ.test(SZ.pick), up=sub&&starterFor(r,p), keys=Object.keys(p.rat).slice(0,4);
   return '<div class="body"><div style="flex:1;display:flex;flex-direction:column;gap:8px;min-width:0"><div class="zrow">'+shineT('Depth chart',16,'margin-right:6px;white-space:nowrap')+''
     +['Offense','Defense','Special'].map((n,i)=>'<button class="seg jb'+(i===SZ.rtab?' zon':'')+'" data-a="rtab" data-v="'+i+'">'+n+'</button>').join('')+'</div>'
     +'<div class="dfield '+key+'">'+(key!=='S'?'<i class="los"></i><span class="losT">LINE OF SCRIMMAGE</span>':'')+'<i class="hash t"></i><i class="hash b"></i>'+slots+'</div></div>'
@@ -5421,8 +5429,8 @@ function rosterTab(){ const S=S_(), r=S.rosters[S.me], key=['O','D','S'][SZ.rtab
     +'<div style="display:flex;gap:4px;flex-wrap:wrap">'+(p.traits.length?p.traits.map(t=>'<span class="trait">★ '+t+'</span>').join(''):'<span class="mut" style="font-size:11px">No traits yet</span>')+'</div>'
     +'<div class="mut" style="font-size:11px;line-height:1.35">'+esc(statLine(p))+'</div>'
     +'<div style="margin-top:auto;display:flex;flex-direction:column;gap:6px;padding-top:6px;border-top:1px solid #2a3556">'
-    +'<div class="zrow" style="justify-content:space-between;font-size:12px"><span class="zlt">Backup</span><span>'+(bu?esc(bu.short)+' · '+bu.ovr:'none')+'</span></div>'
-    +'<div class="zrow"><button class="jb gold" data-a="card" data-v="'+SZ.pick+'" style="flex:1;min-height:40px;font-size:13px;font-weight:700">Player card</button>'+(bu?'<button class="jb dark" data-a="swap" data-v="'+SZ.pick+'" data-l="IN!" style="flex:1;min-height:40px;font-size:12px;font-weight:700;box-shadow:none">Start backup</button>':'')+'</div></div></div></div>'; }
+    +'<div class="zrow" style="justify-content:space-between;font-size:12px"><span class="zlt">'+(up?'Would replace':'Backup')+'</span><span>'+(up?esc(r.by[up].short)+' · '+r.by[up].ovr:bu?esc(bu.short)+' · '+bu.ovr:'none')+'</span></div>'
+    +'<div class="zrow"><button class="jb gold" data-a="card" data-v="'+SZ.pick+'" style="flex:1;min-height:40px;font-size:13px;font-weight:700">Player card</button>'+(bu||up?'<button class="jb dark" data-a="swap" data-v="'+SZ.pick+'" data-l="IN!" style="flex:1;min-height:40px;font-size:12px;font-weight:700;box-shadow:none">'+(up?'Make starter':'Start '+(bu.backup?'backup':esc(bu.last)))+'</button>':'')+'</div></div></div></div>'; }
 const barRow=(k,v)=>'<div class="zrow rbar" style="font-size:11px"><span class="zlt" style="width:78px;flex:none">'+k+'</span><div class="bar t'+(v>=85?'g':v>=75?'s':'b')+'"><i style="width:'+v+'%"></i></div><span style="width:20px;text-align:right;font-weight:700">'+v+'</span></div>';
 
 function cardScreen(){ const S=S_(), r=S.rosters[S.me], p=r.by[SZ.card], jer=jerseyOf(S.me), L=p.look;
@@ -5624,7 +5632,7 @@ const ACT={
   trait:v=>{ SZ.trait=+v; szRender(); },
   look:v=>{ const [k,i]=v.split(':'); const p=S_().rosters[S_().me].by[SZ.card]; p.look={...p.look,[k]:+i}; p.lookEdited=true; p.tone=Math.min(2,Math.floor(p.look.skin/2)); autosave(); szRender(); },
   rnd:()=>{ const p=S_().rosters[S_().me].by[SZ.card], R=Math.random; p.look={...makeLook(R,p.pos), build:p.look.build}; p.lookEdited=true; p.tone=Math.min(2,Math.floor(p.look.skin/2)); autosave(); szRender(); },
-  swap:v=>{ const S=S_(), r=S.rosters[S.me], p=r.by[v], bu=backupFor(r,p); if (!bu) return; swapStarter(S,S.me,v,bu.id); autosave(); szRender(); },
+  swap:v=>{ const S=S_(), r=S.rosters[S.me], p=r.by[v], bu=backupFor(r,p), up=SUBJ.test(v)&&starterFor(r,p); if (up){ if (!swapStarter(S,S.me,up,p.id)) return; SZ.pick=up; } else { if (!bu) return; swapStarter(S,S.me,v,bu.id); } autosave(); szRender(); },
   simto:v=>{ simUntil(+v); szRender(); },
   simgame:()=>{ const S=S_(), nu=nextUp(); const R=lrng(S.seed+S.week*11+(S.playoffs?S.playoffs.round*97:0));
     if (nu.kind==='game'||nu.kind==='bye'){ const w=S.week; simMyGame(S,w,R); advance(S); autosave(); if (nu.kind==='game') showResult(w,false); else szRender(); }
@@ -7630,7 +7638,7 @@ function hrScan(budget){ if (!HR.ok||!HRL.length) return; const t=performance.no
 (function hrLoop(){ requestAnimationFrame(hrLoop); const n=performance.now(); if (n-hrLast<70) return; hrLast=n; try{ hrScan(9); }catch(e){} })();
 { const _r=szRender; szRender=function(){ const r=_r.apply(this,arguments); try{ hrScan(26); }catch(e){} return r; }; }
 document.addEventListener('click',e=>{ const c=e.target.closest&&e.target.closest('.hrTap'); if (!c) return; const v=c.classList.contains('hrc')?c:c.querySelector('.hrc'); if (v){ v._pop=performance.now()/1000+1.5; try{ if (SND.on&&AC) note(9); }catch(e){} } },true);
-const hrBest=(S,ab)=>S.rosters[ab].list.filter(p=>!/^(K|P|LS)$/.test(p.pos)).slice().sort((a,b)=>b.ovr-(b.pos==='OL'?5:0)-a.ovr+(a.pos==='OL'?5:0))[0];
+const hrBest=(S,ab)=>S.rosters[ab].list.filter(p=>!/^(K|P|LS)$/.test(p.pos)&&!SUBJ.test(jobIn(S.rosters[ab],p))).slice().sort((a,b)=>b.ovr-(b.pos==='OL'?5:0)-a.ovr+(a.pos==='OL'?5:0))[0];
 // the winners, on a stage
 function hrPodium(S,N){ const L=N.map(n=>n.k==='champ'?null:[n,mkFind(S,n.id)]).filter(x=>x&&x[1]); if (!L.length) return ''; const o=[...L.slice(1,2),...L.slice(0,1),...L.slice(2)]; return '<div class="hrPod">'+o.map(([n,p])=>'<div class="'+(n===L[0][0]?'one':'')+'">'+hrTag(p,{h:n===L[0][0]?124:92,pose:'1'})+'<b>'+MK_LIST.find(x=>x[0]===n.k)[1]+'</b><span>'+esc(p.short)+'</span><small>'+p.pos+' · '+p.team+'</small></div>').join('')+'</div>'; }
 
@@ -7669,7 +7677,7 @@ function hrField(p,w,pose,face,helm,hop){ const cell=hrCell(w,pose,0), kit=hrKit
 </script>
 <button id="krBtn" style="display:none;position:fixed;right:18px;bottom:34%;z-index:30;padding:12px 20px 10px;border-radius:12px;border:0;background:#ffd84a;color:#111;font:400 19px Bungee,'Arial Black',sans-serif;letter-spacing:.5px;box-shadow:0 5px 0 #b8901a,0 9px 18px #0009"></button>
 <script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');</script>
-<script>(function(){ var B='1798044310', pend=false;
+<script>(function(){ var B='1798091018', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';
