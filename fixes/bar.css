@@ -1,0 +1,10 @@
+  /* the bottom bar before the snap: play + flip on the left of the scoreboard, drain + snap on the right, nothing underneath it */
+  #calls.mini #row{position:relative;gap:7px;justify-content:flex-start} #calls.mini #cards{max-width:var(--bl,calc(50vw - 212px - env(safe-area-inset-left)));flex:0 1 auto;overflow:hidden}
+  #calls.mini .card.cur{min-width:0;max-width:100%;min-height:44px;padding:4px 10px;display:flex;align-items:center} #calls.mini .card.cur .n{min-width:0;display:flex;flex-direction:column;align-items:flex-start;line-height:1.08;font-size:15px}
+  #calls.mini .card.cur .n .fm{font-size:11px;opacity:.7} #calls.mini .card.cur .n>*{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .preB{min-height:44px} .preB.fl{min-width:46px;display:inline-flex;align-items:center;justify-content:center} .preB.dr{padding:0 9px;line-height:1.1;font-size:13px;text-align:center;white-space:normal;width:62px} #calls.mini #snap{margin-left:auto;min-height:44px} #calls.mini .preB.dr+#snap{margin-left:0} #calls.mini .preB.dr[style*="none"]+#snap{margin-left:auto}
+  @media (max-width:760px){ #calls.mini #snap{padding:6px 16px;font-size:19px} #pwBug{display:none} }
+  #toBtn{position:relative} #toBtn::after{content:'';position:absolute;inset:-14px -4px -12px -8px}
+  @media (max-width:760px){ #calls.mini .card.cur{padding:4px 8px} #calls.mini .card.cur .n{font-size:13px} #calls.mini .card.cur .n .fm{font-size:10px} }
+  /* the phone said the screen is shorter than it is: fill the real one, pop-ups included */
+  html.appfix,html.appfix body{height:var(--app)} html.appfix body{position:relative;transform:translate(0,0)}

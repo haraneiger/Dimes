@@ -84,3 +84,7 @@ Source: `fixes/onside.py`, `fixes/onside.js` (already applied). `G.onside` = you
 - `clStage`/`clDraw` take a window sky (`o.sky`, or the game being played), so cutaways match the time of day.
 - Rivals upgrade each offseason: `clGrown(N,S)` sets `N.sl` (levels) and `N.slN` (who just built). `clRival(ab)` reads it. A club the user ran before keeps what they built.
 - The old stadium intro before the coin toss is skipped when the pregame show has played (`CL_SEEN`).
+
+## Bottom bar and screen size (fixes/bar.py, run once after prime/home.py)
+- Before the snap: play card + flip left of the scoreboard, drain + snap right of it. `--bl` caps the card so nothing goes under the scoreboard.
+- `fixes/screen.js`: in the iPhone home-screen app the page can be told the screen is 47pt too short (black strip at the bottom). It uses the real screen size while that is wrong (`html.appfix`, `--app`), and `innerHeight` returns the corrected height.

@@ -508,6 +508,16 @@
   #autoBtn{display:none;position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:31;min-height:40px;padding:0 14px;border-radius:10px;border:2px solid #3a4a72;background:#0f1630;color:#cfd8ee;font:700 13px Rubik,sans-serif}
   body.demo #dvBtn,body.hlOn #dvBtn,body.demo #autoBtn,body.hlOn #autoBtn,body.demo .preB{display:none!important}
   .preB{flex:none;pointer-events:auto;min-height:38px;padding:0 12px;border-radius:10px;border:2px solid #3a4a72;background:#0f1630ee;color:#e8ecf6;font:700 14px Rubik,sans-serif;white-space:nowrap} .preB.on{border-color:#ffd84a;color:#ffd84a} .preB.fl{padding:0 10px;font-size:18px;min-width:44px} .preB.dr{margin-left:auto} #calls.mini #row{gap:8px} .pbFlip.on{color:#ffd84a!important;border-color:#ffd84a!important}
+  /* the bottom bar before the snap: play + flip on the left of the scoreboard, drain + snap on the right, nothing underneath it */
+  #calls.mini #row{position:relative;gap:7px;justify-content:flex-start} #calls.mini #cards{max-width:var(--bl,calc(50vw - 212px - env(safe-area-inset-left)));flex:0 1 auto;overflow:hidden}
+  #calls.mini .card.cur{min-width:0;max-width:100%;min-height:44px;padding:4px 10px;display:flex;align-items:center} #calls.mini .card.cur .n{min-width:0;display:flex;flex-direction:column;align-items:flex-start;line-height:1.08;font-size:15px}
+  #calls.mini .card.cur .n .fm{font-size:11px;opacity:.7} #calls.mini .card.cur .n>*{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .preB{min-height:44px} .preB.fl{min-width:46px;display:inline-flex;align-items:center;justify-content:center} .preB.dr{padding:0 9px;line-height:1.1;font-size:13px;text-align:center;white-space:normal;width:62px} #calls.mini #snap{margin-left:auto;min-height:44px} #calls.mini .preB.dr+#snap{margin-left:0} #calls.mini .preB.dr[style*="none"]+#snap{margin-left:auto}
+  @media (max-width:760px){ #calls.mini #snap{padding:6px 16px;font-size:19px} #pwBug{display:none} }
+  #toBtn{position:relative} #toBtn::after{content:'';position:absolute;inset:-14px -4px -12px -8px}
+  @media (max-width:760px){ #calls.mini .card.cur{padding:4px 8px} #calls.mini .card.cur .n{font-size:13px} #calls.mini .card.cur .n .fm{font-size:10px} }
+  /* the phone said the screen is shorter than it is: fill the real one, pop-ups included */
+  html.appfix,html.appfix body{height:var(--app)} html.appfix body{position:relative;transform:translate(0,0)}
   #pauseBox .popt{flex-wrap:wrap} #pauseBox .popt button{flex:1 1 40%!important}
   #season .hrVs{flex:1 1 60px;min-height:0;max-height:104px;overflow:hidden;margin:0} #season .hrVs .hrc{height:100%!important;width:auto!important;aspect-ratio:112/118;min-height:0;flex:none} #season .poster .zrow,#season .poster>.lbl,#season .poster>button{flex:none}
   #season .modal .zbox{max-height:calc(100% - 14px);box-sizing:border-box} #season .modal .zbox>.zrow:last-child{flex:none} #season .modal .zbox:has(.rcwide),#season .modal .zbox:has(.bxw),#season .modal .zbox:has(.whW){overflow:hidden;padding:12px 16px;width:min(780px,95vw);max-width:none;gap:10px} #season .rcwide,#season .bxw,#season .whW{min-height:0;overflow:auto;flex:0 1 auto}
@@ -725,6 +735,15 @@
 </style>
 </head>
 <body>
+<script>
+// iPhone home-screen apps sometimes get told the screen is one status bar shorter than it is (after a rotation, or coming back to the app).
+// There the real size is known, so use it, only while the two disagree: --app is the height everything fills, and innerHeight agrees with it.
+(function(){ var R=document.documentElement, d=Object.getOwnPropertyDescriptor(window,'innerHeight'), raw=function(){ return d&&d.get?d.get.call(window):R.clientHeight; }, now=0;
+  function real(){ var h=raw(), w=window.innerWidth; if (navigator.standalone!==true) return h; var a=Math.min(screen.width,screen.height), b=Math.max(screen.width,screen.height), t=w>h?a:b, side=w>h?b:a; return Math.abs(w-side)<2&&t>h&&t-h<80?t:h; }
+  function fit(){ var h=real(), off=h!==raw(); if (h+(off?.5:0)!==now){ now=h+(off?.5:0); R.classList.toggle('appfix',off); if (off) R.style.setProperty('--app',h+'px'); else R.style.removeProperty('--app'); window.dispatchEvent(new Event('resize')); } if (window.scrollY) window.scrollTo(0,0); }
+  try{ if (d&&d.configurable&&d.get) Object.defineProperty(window,'innerHeight',{configurable:true,get:real}); }catch(e){}
+  fit(); ['resize','orientationchange','pageshow','focus'].forEach(function(e){ window.addEventListener(e,function(){ fit(); setTimeout(fit,150); setTimeout(fit,600); }); }); document.addEventListener('visibilitychange',function(){ setTimeout(fit,60); setTimeout(fit,500); }); setInterval(fit,1000); })();
+</script>
 <div id="wrap">
   <canvas id="c"></canvas>
   <div id="hud">
@@ -4880,8 +4899,8 @@ function buildCards(){
   const btn=(cls,html,fn)=>{ const b=document.createElement('button'); b.className=cls; b.innerHTML=html; b.onclick=fn; return b; };
   if (!G.pbOpen){ // collapsed: the call you made, a way back into the book, and the snap
     hd.style.display='none';
-    c.appendChild(btn('card cur', G.special ? '<div class="n">'+SPECIAL[G.special].name+' <span style="opacity:.6;font-weight:600">▴</span></div>'
-      : '<div class="n"><span style="opacity:.6;font-weight:600">'+formOf(G).name+'</span> '+PLAYS[G.sel].name+' <span style="opacity:.6;font-weight:600">▴</span></div>',
+    c.appendChild(btn('card cur', G.special ? '<div class="n"><span>'+SPECIAL[G.special].name+' ▴</span></div>'
+      : '<div class="n"><span class="fm">'+formOf(G).name+'</span><span>'+PLAYS[G.sel].name+' ▴</span></div>',
       ()=>{ if (G.special==='kr'||G.special==='pr') return; G.pbOpen=true; G.pbStep=G.special==='ko'?'special':'form'; buildCards(); }));
   } else {
     hd.style.display='flex';
@@ -7781,7 +7800,7 @@ const pcLeft=()=>((P.pcMax||CFG.pre.clock)-P.pt)*CFG.game.playClock/CFG.pre.cloc
 function drainClock(dt){ let d=dt; if (P.drain){ const left=pcLeft(); if (!G.running||G.hold>0||left<=5.02) P.drain=false; else { const kk=CFG.game.playClock/CFG.pre.clock, ex=Math.min(dt*(22/kk),(left-5)/kk); P.pt+=ex; d+=ex; const n=Math.ceil(left); if (n!==P.drT){ P.drT=n; try{ if (SND.on&&AC) note(n%2?0:-5,{dur:0.03,gain:0.022}); }catch(e){} } } } return presnapClock(G,P,d); }
 { const _b=buildCards; buildCards=function(){ _b.apply(this,arguments); try{ const row=$('row'); for (const e of row.querySelectorAll('.preB')) e.remove(); if (DEMO||WD||(typeof TUT!=='undefined'&&TUT)) return; const mk=(c,t,f)=>{ const b=document.createElement('button'); b.className=c; b.innerHTML=t; b.onclick=e=>{ e.stopPropagation(); f(); }; return b; };
     const flip=()=>{ G.flip=!G.flip; try{ if (SND.on&&AC) note(G.flip?7:3,{dur:0.06,gain:0.03}); }catch(e){} };
-    if (!G.pbOpen){ if (P.phase!=='presnap'||P.kick||G.special) return; const sn=$('snap'), fb=mk('preB'+(G.flip?' on':''),'&#8644;',()=>{ if (P.phase!=='presnap'||P.motion) return; flip(); reform(); buildCards(); }), db=mk('preB dr','Drain clock',()=>{ if (canDrain()){ P.drain=true; db.style.display='none'; } }); fb.setAttribute('aria-label','Flip the play'); fb.classList.add('fl'); db.id='drainB'; db.style.display=canDrain()?'':'none'; row.insertBefore(db,sn); row.insertBefore(fb,db); }
+    if (!G.pbOpen){ if (P.phase!=='presnap'||P.kick||G.special) return; const sn=$('snap'), fb=mk('preB'+(G.flip?' on':''),'<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14M14 3.5 18.5 8 14 12.5M20 16H6M10 11.5 5.5 16 10 20.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',()=>{ if (P.phase!=='presnap'||P.motion) return; flip(); reform(); buildCards(); }), db=mk('preB dr','Drain clock',()=>{ if (canDrain()){ P.drain=true; db.style.display='none'; } }); fb.setAttribute('aria-label','Flip the play'); fb.classList.add('fl'); db.id='drainB'; db.style.display=canDrain()?'':'none'; row.insertBefore(db,sn); row.insertBefore(fb,db); }
     else if (!G.special&&!(G.pbStep==='special')){ const hd=$('pbTabs'), ck=$('pbClock'); hd.insertBefore(mk('pbBack pbFlip'+(G.flip?' on':''),'&#8644; '+(G.flip?'Flipped':'Flip'),()=>{ flip(); if (!G.calling&&P.phase==='presnap'&&!P.kick&&!P.motion) reform(); buildCards(); }),ck||null); } }catch(e){ console.error(e); } }; }
 
 // ---- dive: lay out for the last two yards. You're down when you land ----
@@ -8129,7 +8148,7 @@ function pwWash(farEdge){ const s=pwNow(); if (!s) return false; const [c]=PW_LI
 </script>
 <button id="krBtn" style="display:none;position:fixed;right:18px;bottom:34%;z-index:30;padding:12px 20px 10px;border-radius:12px;border:0;background:#ffd84a;color:#111;font:400 19px Bungee,'Arial Black',sans-serif;letter-spacing:.5px;box-shadow:0 5px 0 #b8901a,0 9px 18px #0009"></button>
 <script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');</script>
-<script>(function(){ var B='1798364121', pend=false;
+<script>(function(){ var B='1798366464', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';
