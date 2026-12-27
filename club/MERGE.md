@@ -70,3 +70,11 @@ Source: `fixes/grow.py`, `fixes/grow.js` (already applied). Ratings are stored o
 
 ## Onside kicks (Dec 27)
 Source: `fixes/onside.py`, `fixes/onside.js` (already applied). `G.onside` = your call, `P.kick.onside` yours, `P.kick.on` theirs; the scramble is kick state `'onside'` (`onStep`). Odds in `ON_P`.
+
+## Game windows (prime/)
+`prime/prime.py page.html` (run once, after fixes/onside.py) adds `prime.js`, `prime.css` and the art in `prime/art`.
+- Every game has a slot `g.s`: TH, SE, SL, SN (Dime Time), MN. `pwEnsure(S)` fills in unplayed weeks, old saves too. Night games go to strong teams; `pwFlex` can move a better game to Dime Time from week 7.
+- A week plays window by window. `S.pwd={w,d}` lists the windows already played, `pwLeft(S)` the ones to come, `pwWindow(S,s)` plays one. After your game `nextUp()` can return `{kind:'rest'}` until the week is finished; `advance(S)` still finishes everything.
+- Markets: `MKW` is the set of teams that just played. Only they move; `mkWeekend` writes the swings.
+- Shows: `pwIntro` (before your game), `pwLive` (watch a window), `pwFlexShow`, `pwSched`. `window.PW_OFF=true` turns them off for tests.
+- `pwNow()` gives the slot of the game on the field: light (`pwWash`), scoreboard emblem, crowd, 1.5x gate for home night games.
