@@ -115,3 +115,7 @@ Edit music ignores the menu Music switch (only Sound mutes it) and is loaded in 
 
 ## Kicks (kicks/apply.py, kicks2.js)
 A muffed kick is a loose ball with a pile-up (muStart/muStep, states muff and pile, muZoom camera). Opponent field goals use the kick camera in watched drives (WD.fgv) and stop simmed drives for a few seconds (WD.simfg, tap skips).
+
+
+## Highlight tape (tape/apply.py, tape.js)
+After every season game you play: every score and the biggest moments, both teams, in order. edBuild/edRoll/edTick now live in tape.js; the hype-edit story code and its three tracks are gone and the Dudefest theme plays under it. Tap jumps between plays.
