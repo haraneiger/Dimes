@@ -89,3 +89,9 @@ Source: `fixes/onside.py`, `fixes/onside.js` (already applied). `G.onside` = you
 - Before the snap: play card + flip left of the scoreboard, drain + snap right of it. `--bl` caps the card so nothing goes under the scoreboard.
 - `fixes/screen.js`: in the iPhone home-screen app the page can be told the screen is 47pt too short (black strip at the bottom). It uses the real screen size while that is wrong (`html.appfix`, `--app`), and `innerHeight` returns the corrected height.
 - `fixes/kickdrain.py` (after bar.py): Drain clock also on punts and field goals. Draining waits at 14 on the play clock until both sides are set, and stops with 3 seconds left in the half or game.
+
+## Moves: free agents and trades during the season (moves/moves.py, run once after fixes/kickdrain.py)
+- Tab 'trade' (`tradeTab`): Free agents, Trade, Shop yours, Calls. Salary cap only, never Dime bucks. Trades until week 12 (`TM_DL`), signings until the playoffs; blocked while a game is in progress.
+- A roster is 37 seats, ids are "TEAM:JOB". `tmAfter` works out who a team would have, `tmCommit` re-seats both teams, `tmRemap` moves everything filed by id (stats, growth, award odds, bets, feed). If you add new data keyed by player id, add it to `tmRemap`.
+- From the first hub visit the league is stored in `S.lg` (also in season one). `S.tm` = market scale, free agents, news, calls, block. `S.pk["BUF:1"]` = who owns a pick; the draft reads it through `ofOn` and `ofPicksOf`.
+- `tmWeek` runs after each week: AI signings, new free agents, AI trades, calls to you. `tmShow` is the deal show.
