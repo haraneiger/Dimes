@@ -119,3 +119,7 @@ A muffed kick is a loose ball with a pile-up (muStart/muStep, states muff and pi
 
 ## Highlight tape (tape/apply.py, tape.js)
 After every season game you play: every score and the biggest moments, both teams, in order. edBuild/edRoll/edTick now live in tape.js; the hype-edit story code and its three tracks are gone and the Dudefest theme plays under it. Tap jumps between plays.
+
+
+## Share (share/apply.py, share.js)
+The highlight tape has a Share button: shBuild picks the plays, shMake draws and encodes 720x1280 H.264 with VideoEncoder, shMp4 writes the file with ready-made AAC music (share/theme.aac), then navigator.share. share-card.jpg is the link preview.
