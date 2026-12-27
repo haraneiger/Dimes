@@ -103,3 +103,7 @@ Source: `fixes/onside.py`, `fixes/onside.js` (already applied). `G.onside` = you
 
 ## The edit (reel/)
 After every season game you play, a 9-20 s highlight edit runs by itself (reel/rec.js tape, story.js story picker, edit.js cameras and effects, play.js player and sound; reel/apply.py put them in once, don't rerun on a file that has them). The tape hooks hlRec, seasonTally, wdResolve, applyKick, updHUD; the player hooks seasonFinal, showResult, showPoResult, hlFrame, resize. Tests: set window.PW_OFF to stop it, plus window.ED_ON to allow it.
+
+
+## Cloud shadows (fixes/cloud.py)
+Early-window cloud shadows are placed in field yards (clClouds) and drift on their own, instead of moving with the camera.
