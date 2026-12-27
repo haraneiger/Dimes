@@ -78,3 +78,9 @@ Source: `fixes/onside.py`, `fixes/onside.js` (already applied). `G.onside` = you
 - Markets: `MKW` is the set of teams that just played. Only they move; `mkWeekend` writes the swings.
 - Shows: `pwIntro` (before your game), `pwLive` (watch a window), `pwFlexShow`, `pwSched`. `window.PW_OFF=true` turns them off for tests.
 - `pwNow()` gives the slot of the game on the field: light (`pwWash`), scoreboard emblem, crowd, 1.5x gate for home night games.
+
+### Pregame at the home team's stadium (prime/home.py, run once after prime.py)
+- `pwIntro`, one-game `pwLive` and `pwFlexShow` draw the host's real building through `clDraw` (`PS.home={t,c}`, camera `pwCam`, `pwStadium`). Anything added to the club record or `clStage` shows up there by itself.
+- `clStage`/`clDraw` take a window sky (`o.sky`, or the game being played), so cutaways match the time of day.
+- Rivals upgrade each offseason: `clGrown(N,S)` sets `N.sl` (levels) and `N.slN` (who just built). `clRival(ab)` reads it. A club the user ran before keeps what they built.
+- The old stadium intro before the coin toss is skipped when the pregame show has played (`CL_SEEN`).
