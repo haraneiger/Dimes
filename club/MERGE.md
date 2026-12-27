@@ -67,3 +67,6 @@ Adds: dive (`dive()`, `P.dv`), flip (`G.flip`, `P.flip`, `flipPlay`; use `runOf(
 
 ## Ratings +6 and growth (Dec 27)
 Source: `fixes/grow.py`, `fixes/grow.js` (already applied). Ratings are stored on the old scale (76 = average starter); always print them with `SV(v)`, never raw. In-season changes live in `S.gr` (id -> points) and are re-applied on load; season-end growth comes from `grYear(S)`.
+
+## Onside kicks (Dec 27)
+Source: `fixes/onside.py`, `fixes/onside.js` (already applied). `G.onside` = your call, `P.kick.onside` yours, `P.kick.on` theirs; the scramble is kick state `'onside'` (`onStep`). Odds in `ON_P`.
