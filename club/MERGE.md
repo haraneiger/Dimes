@@ -111,3 +111,7 @@ Early-window cloud shadows are placed in field yards (clClouds) and drift on the
 
 ## The edit, second cut (reel/v2.py, applied after reel/apply.py)
 Edit music ignores the menu Music switch (only Sound mutes it) and is loaded in the 4th quarter; crowd bed is hushed under it. Every play carries a small scoreboard and runs in game order. Only blowout losses and blown leads get the joke edit. reel/*.js are the first cut: index.html is the source of truth.
+
+
+## Kicks (kicks/apply.py, kicks2.js)
+A muffed kick is a loose ball with a pile-up (muStart/muStep, states muff and pile, muZoom camera). Opponent field goals use the kick camera in watched drives (WD.fgv) and stop simmed drives for a few seconds (WD.simfg, tap skips).
