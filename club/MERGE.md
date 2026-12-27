@@ -99,3 +99,7 @@ Source: `fixes/onside.py`, `fixes/onside.js` (already applied). `G.onside` = you
 ### Calm hub (prime/quiet.py, run once after moves/moves.py)
 - The hub's window strip and the "week isn't over" card are off (`pwStrip`, `pwRestCard` and `ACT.pww`/`pwLive` are still in the code, unused). After your game the hub card is already about the next one.
 - `lvLand` plays the other windows by itself every ~9 s while you're in the menus (not in a pop-up, a show, a paused game or a match). `lvTrade` nudges prices between results on the Markets tab. Play and Sim finish whatever is left first (`lvDone`).
+
+
+## The edit (reel/)
+After every season game you play, a 9-20 s highlight edit runs by itself (reel/rec.js tape, story.js story picker, edit.js cameras and effects, play.js player and sound; reel/apply.py put them in once, don't rerun on a file that has them). The tape hooks hlRec, seasonTally, wdResolve, applyKick, updHUD; the player hooks seasonFinal, showResult, showPoResult, hlFrame, resize. Tests: set window.PW_OFF to stop it, plus window.ED_ON to allow it.
