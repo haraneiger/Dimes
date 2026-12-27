@@ -95,3 +95,7 @@ Source: `fixes/onside.py`, `fixes/onside.js` (already applied). `G.onside` = you
 - A roster is 37 seats, ids are "TEAM:JOB". `tmAfter` works out who a team would have, `tmCommit` re-seats both teams, `tmRemap` moves everything filed by id (stats, growth, award odds, bets, feed). If you add new data keyed by player id, add it to `tmRemap`.
 - From the first hub visit the league is stored in `S.lg` (also in season one). `S.tm` = market scale, free agents, news, calls, block. `S.pk["BUF:1"]` = who owns a pick; the draft reads it through `ofOn` and `ofPicksOf`.
 - `tmWeek` runs after each week: AI signings, new free agents, AI trades, calls to you. `tmShow` is the deal show.
+
+### Calm hub (prime/quiet.py, run once after moves/moves.py)
+- The hub's window strip and the "week isn't over" card are off (`pwStrip`, `pwRestCard` and `ACT.pww`/`pwLive` are still in the code, unused). After your game the hub card is already about the next one.
+- `lvLand` plays the other windows by itself every ~9 s while you're in the menus (not in a pop-up, a show, a paused game or a match). `lvTrade` nudges prices between results on the Markets tab. Play and Sim finish whatever is left first (`lvDone`).
