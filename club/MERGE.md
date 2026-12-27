@@ -64,3 +64,6 @@ If you renamed or replaced any of these, update the wrapper in club.js.
 ## Feel pass (Dec 27)
 Source: `fixes/feel.py` (anchored edits), `fixes/feel.js`, `fixes/feel.css`, `sound/` (crowd audio, built by `crowd.py`). Already applied to index.html; do not run again.
 Adds: dive (`dive()`, `P.dv`), flip (`G.flip`, `P.flip`, `flipPlay`; use `runOf(P)` for run direction, never `PLAYS[k].run.side`), drain clock (`drainClock`), new returner steering, field goal chase camera (`kvFollow`), box scores (`g.bx`, `bxHTML`), careers (`S.car`, `crHTML`), unique names (`nmFix`), voiced crowd (`CR`), compact result banner, new report card.
+
+## Ratings +6 and growth (Dec 27)
+Source: `fixes/grow.py`, `fixes/grow.js` (already applied). Ratings are stored on the old scale (76 = average starter); always print them with `SV(v)`, never raw. In-season changes live in `S.gr` (id -> points) and are re-applied on load; season-end growth comes from `grYear(S)`.
