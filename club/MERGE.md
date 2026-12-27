@@ -123,3 +123,7 @@ After every season game you play: every score and the biggest moments, both team
 
 ## Share (share/apply.py, share.js)
 The highlight tape has a Share button: shBuild picks the plays, shMake draws and encodes 720x1280 H.264 with VideoEncoder, shMp4 writes the file with ready-made AAC music (share/theme.aac), then navigator.share. share-card.jpg is the link preview.
+
+
+## Share, second cut (share/v2.py, sum.js)
+Share now makes one thing: a vertical summary of the whole game (every score by both teams, big moments, running score, quarter table), at most 46 s. shBuild and ECARD.sum are in sum.js.
