@@ -107,3 +107,7 @@ After every season game you play, a 9-20 s highlight edit runs by itself (reel/r
 
 ## Cloud shadows (fixes/cloud.py)
 Early-window cloud shadows are placed in field yards (clClouds) and drift on their own, instead of moving with the camera.
+
+
+## The edit, second cut (reel/v2.py, applied after reel/apply.py)
+Edit music ignores the menu Music switch (only Sound mutes it) and is loaded in the 4th quarter; crowd bed is hushed under it. Every play carries a small scoreboard and runs in game order. Only blowout losses and blown leads get the joke edit. reel/*.js are the first cut: index.html is the source of truth.
