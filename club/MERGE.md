@@ -88,3 +88,4 @@ Source: `fixes/onside.py`, `fixes/onside.js` (already applied). `G.onside` = you
 ## Bottom bar and screen size (fixes/bar.py, run once after prime/home.py)
 - Before the snap: play card + flip left of the scoreboard, drain + snap right of it. `--bl` caps the card so nothing goes under the scoreboard.
 - `fixes/screen.js`: in the iPhone home-screen app the page can be told the screen is 47pt too short (black strip at the bottom). It uses the real screen size while that is wrong (`html.appfix`, `--app`), and `innerHeight` returns the corrected height.
+- `fixes/kickdrain.py` (after bar.py): Drain clock also on punts and field goals. Draining waits at 14 on the play clock until both sides are set, and stops with 3 seconds left in the half or game.
