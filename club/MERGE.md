@@ -143,3 +143,7 @@ fixes/screen2.py replaces fixes/screen.js: in the iPhone home-screen app the pag
 
 ## Step-by-step tutorial
 tutorial/tut.js: each lesson has a spelled-out part (steps with drill 'co', lists in CO) where the game waits for one thumb movement at a time, then the normal drill. TUT.quick skips the spelled-out parts. flickOf now remembers where a resting thumb was, so a lob flick no longer drags the aim (applies to real games too).
+
+
+## Soundtrack
+Four tracks (TRK: menu, office, day, tape) and nine short sounds (STG), all in the last section of the script (mx.js in sound/music). musWant() picks the track for the screen, sting(name) plays a short sound. The Dudefest theme is no longer in index.html; the file is kept at sound/music/dudefest-theme.mp3. Shared videos now use SHARE_AAC cut from the highlights track at 156 bpm. Instrument samples: FluidR3 GM, CC BY 3.0, credited in How to play.
