@@ -131,3 +131,7 @@ Share now makes one thing: a vertical summary of the whole game (every score by 
 
 ## Loose-ball fumbles
 P.phase can now be 'fum' (fuStart/fuStep/fuEnd, state in P.fum) between 'run' and 'dead'. fumbleP went 10% to 13.4% and the ball carrier's side recovers 25%, so turnovers are as common as before; a recovered fumble ends as type 'tackle' with kept:1. Fumbles now spot the ball where it is recovered, not at the line of scrimmage. hrLine lists the biggest yardage first. Kick returns are filmed only if somebody actually returned it.
+
+
+## Lighting engine and new tutorial
+gfx/gfx.js: WebGL layers (sky, ground, air) at pixel-art size drawn into the 2D canvas from drawField_ (gxSky, gxGround) and before the field text (gxAir); GX.q 2/1/0 steps itself down on slow phones; gxWx is per-game weather, looks only. pwWash and clClouds only run at GX.q 0. Highlight tapes now film in the stadium the game was played in. tutorial/tut.js replaces the TUT_STEPS content: 7 lessons, then a practice menu (steps with x and stop). First tap on New season or Quick game asks new players once (dime.tutAsk). dive() works in the tutorial only while tutDive().

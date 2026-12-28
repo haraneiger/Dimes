@@ -1,0 +1,22 @@
+  /* the tutorial, second edition */
+  body.tutOn #stats, body.tutOn #menuBtn, body.tutOn #dbgBtn, body.tutOn #helpBtn, body.tutOn #streak{display:none!important} body.tutDrill #bug, body.tutDrill #calls, body.tutDrill #snap{display:none!important}
+  #tut .tcard,#tAsk .tcard{box-sizing:border-box;padding:12px 16px 12px;border:0;border-radius:14px;background:linear-gradient(180deg,rgba(18,26,54,.97),rgba(9,13,28,.97));box-shadow:inset 0 0 0 2px #ffd84a,0 10px 34px #000a;font:500 16px/1.35 'Rubik',sans-serif;overflow:hidden}
+  #tut .tcard.good{box-shadow:inset 0 0 0 2px #5ee08a,0 10px 34px #000a} #tut .tcard.miss{box-shadow:inset 0 0 0 2px #ff8a6a,0 10px 34px #000a}
+  #tut .tseg{display:flex;gap:4px;margin-bottom:8px} #tut .tseg i{flex:1;height:5px;border-radius:3px;background:#2c375f} #tut .tseg i.d{background:#ffd84a} #tut .tseg i.c{background:#fff;box-shadow:0 0 8px #ffd84a}
+  #tut .ttop{gap:10px;margin-bottom:3px} #tut .tstep{font-size:12px;padding:3px 8px;white-space:nowrap} #tut .ttl,#tAsk .ttl{font:400 20px/1.15 Bungee,sans-serif;color:#ffd84a}
+  #tut .tskip{min-height:32px;min-width:52px;font-size:13px} #tut .tsub{color:#ffe680;white-space:nowrap}
+  #tut.m-drill .tcard{top:6px;width:min(500px,60vw);padding:9px 14px 10px;font-size:15.5px;line-height:1.3} #tut.m-drill .ttl{font-size:18px}
+  #tut.m-book .tcard{top:4px;width:min(440px,46vw);font-size:14px;padding:7px 12px} #tut.m-book .tseg{display:none} #tut.m-book .ttl{font-size:16px}
+  #tut.hi .tcard,#tut.menu .tcard{top:50%;transform:translate(-50%,-50%);width:min(520px,72vw);padding:18px 22px 18px} #tut.hi .ttl,#tut.menu .ttl{font-size:27px} #tut.menu .tcard.enter,#tut.hi .tcard.enter{animation:none}
+  #tut.hi,#tut.menu{background:radial-gradient(ellipse at center,rgba(4,8,20,.25),rgba(4,8,20,.72))}
+  #tut .tprog{margin-top:6px;font-size:13px} #tut .tprog i{width:12px;height:12px}
+  #tut .tbtns,#tAsk .tbtns{display:flex;gap:10px;margin-top:14px} #tut .tgo,#tut .tgo2,#tAsk .tgo,#tAsk .tgo2{flex:1;min-height:48px;padding:8px 10px;border:0;border-radius:11px;font:400 17px Bungee,sans-serif;cursor:pointer}
+  #tut .tgo,#tAsk .tgo{background:#ffd84a;color:#3a2a00;box-shadow:0 4px 0 #a88a00} #tut .tgo2,#tAsk .tgo2{background:#24305e;color:#e8ecf6;box-shadow:0 4px 0 #121a38}
+  #tut .tmore{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px} #tut .tmore span{flex-basis:100%;font:700 12px 'Rubik',sans-serif;color:#9fb0d0} #tut .tmore button{flex:1 1 30%;min-height:38px;border-radius:9px;border:1.5px solid #3a4a72;background:#141c34;color:#dfe6f5;font:600 14px 'Rubik',sans-serif;cursor:pointer} #tut .tmore button.dn{border-color:#5ee08a;color:#a9f0c2}
+  #tut .tgest em{position:absolute;font:700 13px 'Rubik',sans-serif;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;transform:translate(-50%,0);white-space:nowrap} #tut .tgest em.l{left:22%;top:78%} #tut .tgest em.r{left:86%;top:84%} #tut .g-pad:after{content:'pull back';font-size:13px;color:#fff}
+  #tAsk{position:absolute;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;background:rgba(4,8,20,.7)} #tAsk .tcard{width:min(440px,72vw);padding:20px 22px;color:#e8ecf6} #tAsk .ttl{font-size:23px;margin-bottom:5px}
+  #tStamp{position:absolute;left:50%;top:50%;z-index:97;pointer-events:none;font:400 46px Bungee,sans-serif;white-space:nowrap;-webkit-text-stroke:2px #0b1020;text-shadow:0 5px 0 #0b1020,0 0 26px #000a;transform:translate(-50%,-50%);animation:tStamp 1.5s cubic-bezier(.2,1.4,.4,1) both} #tStamp.ok{color:#ffd84a} #tStamp.no{color:#ffb39e;font-size:30px}
+  @keyframes tStamp{0%{transform:translate(-50%,-50%) scale(2.1) rotate(-5deg);opacity:0}16%{transform:translate(-50%,-50%) scale(1) rotate(-3deg);opacity:1}76%{transform:translate(-50%,-50%) scale(1) rotate(-3deg);opacity:1}100%{transform:translate(-50%,-70%) scale(.96) rotate(-3deg);opacity:0}}
+  @media (prefers-reduced-motion:reduce){#tStamp{animation:none}}
+  #tut.party .tcard,#tut.party .tpill{display:none} body.tutOn #banner .tap{display:none}
+  #help{z-index:120;align-items:flex-start!important;overflow-y:auto} #help .box{margin:auto}
