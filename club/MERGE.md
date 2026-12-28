@@ -139,3 +139,7 @@ gfx/gfx.js: WebGL layers (sky, ground, air) at pixel-art size drawn into the 2D 
 
 ## Screen height locked
 fixes/screen2.py replaces fixes/screen.js: in the iPhone home-screen app the page is locked to the real screen size (html.appfix always on, --app constant) instead of switching on and off with what iOS reports, which fed back into itself. Native resize events that change nothing are not passed on. Test: fixes/test_screen.py.
+
+
+## Step-by-step tutorial
+tutorial/tut.js: each lesson has a spelled-out part (steps with drill 'co', lists in CO) where the game waits for one thumb movement at a time, then the normal drill. TUT.quick skips the spelled-out parts. flickOf now remembers where a resting thumb was, so a lob flick no longer drags the aim (applies to real games too).

@@ -8,15 +8,42 @@ with sync_playwright() as p:
     b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"]); pg=b.new_page(viewport={"width":W,"height":H},device_scale_factor=1.5); er=[]; pg.on("pageerror",lambda e: er.append(str(e.stack)[:400])); pg.on("console",lambda m: er.append(m.text[:300]) if m.type=='error' and 'ERR_F' not in m.text and 'version' not in m.text else None)
     pg.goto("file:///tmp/t/n.html"); pg.wait_for_timeout(3000); pg.evaluate("window.GX_HOLD=1"); n=[0]
     def shot(t): pg.screenshot(path=f'pt_{n[0]:02d}_{t}.png'); n[0]+=1
-    pg.click('[data-a="newseason"]'); pg.wait_for_timeout(700); shot('ask'); pg.click('#tAsk .tgo'); pg.wait_for_timeout(1500); shot('hi'); pg.click('#tut .tgo')
+    pg.click('[data-a="newseason"]'); pg.wait_for_timeout(700); shot('ask'); pg.click('#tAsk .tgo'); pg.wait_for_timeout(1500); shot('hi'); shot('hi2'); pg.click('#tut .tgo2' if 'fast' in sys.argv else '#tut .tgo')
     import time; t0=time.time(); seen=set(); dn=False; last=None; missed=set(); down=False; m=pg.mouse; ls=t0
-    while time.time()-t0<240:
-        try: s=pg.evaluate("()=>{ if(!TUT) return null; const s=TUT_STEPS[TUT.i],D=P.drill||{},c=P.carrier,pj=(y,x)=>{const q=proj(y,x);return [q.X,q.Y]}; return {id:s.id,i:TUT.i,ph:P.phase,st:D.st,tst:TUT.st,msg:TUT.msg,tg:D.tg,qb:P.qb&&pj(P.qb.y,P.qb.x),tp:D.tg&&pj(D.tg.y,D.tg.x),c:c&&[c.x,c.y],cone:D.cones&&(D.cones.find(q=>!q.hit)||null),inR:D.inRange,beat:D.beat,dive:D.dive,gain:AIM_GAIN,h:c&&P.def[0]&&[P.def[0].x,P.def[0].y],pb:G.pbOpen,rec:P.recs.map(r=>{const q=predictRec(P,r,1);return {p:pj(q.y,q.x),op:Math.min(...P.def.map(d=>Math.hypot(d.x-q.x,d.y-q.y)))}})} }")
+    while time.time()-t0<330:
+        try: s=pg.evaluate("()=>{ if(!TUT) return null; const s=TUT_STEPS[TUT.i],D=P.drill||{},c=P.carrier,pj=(y,x)=>{const q=proj(y,x);return [q.X,q.Y]}; return {co:D.co&&D.st==='go'?{k:D.k,btn:!!D.co[D.k].btn,hand:D.co[D.k].hand,on:!!(D.tg&&D.tg.on),aim:!!D.co[D.k].aim,need:!!D.co[D.k].need,n:D.co.length}:null,id:s.id,i:TUT.i,ph:P.phase,st:D.st,tst:TUT.st,msg:TUT.msg,tg:D.tg,qb:P.qb&&pj(P.qb.y,P.qb.x),tp:D.tg&&pj(D.tg.y,D.tg.x),c:c&&[c.x,c.y],cone:D.cones&&(D.cones.find(q=>!q.hit)||null),inR:D.inRange,beat:D.beat,dive:D.dive,gain:AIM_GAIN,h:c&&P.def[0]&&[P.def[0].x,P.def[0].y],pb:G.pbOpen,rec:P.recs.map(r=>{const q=predictRec(P,r,1);return {p:pj(q.y,q.x),op:Math.min(...P.def.map(d=>Math.hypot(d.x-q.x,d.y-q.y)))}})} }")
         except Exception as e: print('ev',e); break
         if not s: break
         k=s['id']
         if k!=last: print(round(time.time()-t0,1),k); last=k; pg.wait_for_timeout(350); shot(k); continue
         if k=='end': break
+        if s['co']:
+            c=s['co']; key=k+str(c['k']); pull=globals().setdefault('PULL',[0,0]); new=key not in seen
+            if new: seen.add(key); pg.wait_for_timeout(500); shot(f"{k}_{c['k']}")
+            if c['btn']: pg.wait_for_timeout(200); pg.click('.tbtns.one .tgo'); continue
+            h=c['hand'] or ['','']; LX,LY,RX,RY=W*.17,H*.62,W*.83,H*.62
+            if MISS and h[1] in('left','lift') and h[0]=='R' and k not in missed and down: missed.add(k); m.up(); down=False; pg.wait_for_timeout(500); shot(k+'_slip'); continue
+            if h[0]=='L' and h[1]!='lift':
+                if not down: m.move(LX,LY); m.down(); down=True
+                d={'press':(0,0),'right':(50,0),'up':(0,-50),'down':(0,50)}[h[1]]; m.move(LX+d[0],LY+d[1])
+            elif h[0]=='L': 
+                if down: m.up(); down=False
+            elif h[1]=='flick' and k=='jk1':
+                pg.evaluate("([x,y])=>{const o={pointerId:77,bubbles:true,clientX:x,clientY:y,pointerType:'touch'};cv.dispatchEvent(new PointerEvent('pointerdown',o));setTimeout(()=>{cv.dispatchEvent(new PointerEvent('pointermove',{...o,clientY:y-60}));cv.dispatchEvent(new PointerEvent('pointerup',{...o,clientY:y-60}))},40)}",[RX,RY])
+            elif h[1]=='press':
+                if not down: m.move(RX,RY); m.down(); down=True
+            elif s['ph']=='live' and (c['aim'] or h[1]=='left' or c['need']):
+                if s['tp'] and (c['aim'] or c['k']>4):
+                    g=s['gain']; pull[:]=[(s['tp'][0]-s['qb'][0])/g,(s['tp'][1]-s['qb'][1])/g]
+                    if h[1] in('lift','flick') and c['on']:
+                        if h[1]=='lift': m.up(); down=False
+                        else:
+                            shot(k+'_fl'); pg.evaluate('([x,y])=>new Promise(r=>{let i=0;const o=k=>({pointerId:1,bubbles:true,clientX:x,clientY:y-13*k,pointerType:"mouse"});const f=()=>{i++;cv.dispatchEvent(new PointerEvent("pointermove",o(i)));if(i<6)setTimeout(f,12);else{cv.dispatchEvent(new PointerEvent("pointerup",o(i)));r()}};f()})',[RX-pull[0],RY-pull[1]]); m.up(); down=False
+                        pg.wait_for_timeout(300); continue
+                else: pull[:]=[60,0]
+                if new and c['aim']: m.move(RX-pull[0]*.5,RY-pull[1]*.5); pg.wait_for_timeout(400); shot(f"{k}_{c['k']}h")
+                m.move(RX-pull[0],RY-pull[1])
+            pg.wait_for_timeout(120); continue
         if k=='call':
             q=pg.query_selector('#cards .tPick'); 
             if q: q.click(); pg.wait_for_timeout(500)
