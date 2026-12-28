@@ -135,3 +135,7 @@ P.phase can now be 'fum' (fuStart/fuStep/fuEnd, state in P.fum) between 'run' an
 
 ## Lighting engine and new tutorial
 gfx/gfx.js: WebGL layers (sky, ground, air) at pixel-art size drawn into the 2D canvas from drawField_ (gxSky, gxGround) and before the field text (gxAir); GX.q 2/1/0 steps itself down on slow phones; gxWx is per-game weather, looks only. pwWash and clClouds only run at GX.q 0. Highlight tapes now film in the stadium the game was played in. tutorial/tut.js replaces the TUT_STEPS content: 7 lessons, then a practice menu (steps with x and stop). First tap on New season or Quick game asks new players once (dime.tutAsk). dive() works in the tutorial only while tutDive().
+
+
+## Screen height locked
+fixes/screen2.py replaces fixes/screen.js: in the iPhone home-screen app the page is locked to the real screen size (html.appfix always on, --app constant) instead of switching on and off with what iOS reports, which fed back into itself. Native resize events that change nothing are not passed on. Test: fixes/test_screen.py.

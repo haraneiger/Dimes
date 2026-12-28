@@ -780,13 +780,17 @@
 </head>
 <body>
 <script>
-// iPhone home-screen apps sometimes get told the screen is one status bar shorter than it is (after a rotation, or coming back to the app).
-// There the real size is known, so use it, only while the two disagree: --app is the height everything fills, and innerHeight agrees with it.
-(function(){ var R=document.documentElement, d=Object.getOwnPropertyDescriptor(window,'innerHeight'), raw=function(){ return d&&d.get?d.get.call(window):R.clientHeight; }, now=0;
-  function real(){ var h=raw(), w=window.innerWidth; if (navigator.standalone!==true) return h; var a=Math.min(screen.width,screen.height), b=Math.max(screen.width,screen.height), t=w>h?a:b, side=w>h?b:a; return Math.abs(w-side)<2&&t>h&&t-h<80?t:h; }
-  function fit(){ var h=real(), off=h!==raw(); if (h+(off?.5:0)!==now){ now=h+(off?.5:0); R.classList.toggle('appfix',off); if (off) R.style.setProperty('--app',h+'px'); else R.style.removeProperty('--app'); window.dispatchEvent(new Event('resize')); } if (window.scrollY) window.scrollTo(0,0); }
+// iPhone home-screen apps sometimes get told the screen is one status bar shorter than it is (on opening, after a rotation, or coming back to the app).
+// The real size is known there, so the page is locked to it the whole time. It must never depend on what iOS says from moment to moment:
+// stretching the page makes iOS change its answer, and following that answer made the whole game jump between two heights.
+(function(){ var R=document.documentElement, d=Object.getOwnPropertyDescriptor(window,'innerHeight'), raw=function(){ return d&&d.get?d.get.call(window):R.clientHeight; }, now='', seen='';
+  function lock(){ if (navigator.standalone!==true) return 0; var h=raw(), w=window.innerWidth, a=Math.min(screen.width,screen.height), b=Math.max(screen.width,screen.height), t=w>h?a:b, side=w>h?b:a; return Math.abs(w-side)<2&&t-h<80&&h-t<2?t:0; }
+  function real(){ return lock()||raw(); }
+  function fit(){ var t=lock(), k=t?'lock'+t:'raw'+raw(); if (k!==now){ now=k; R.classList.toggle('appfix',!!t); if (t) R.style.setProperty('--app',t+'px'); else R.style.removeProperty('--app'); window.dispatchEvent(new Event('resize')); } if (window.scrollY) window.scrollTo(0,0); }
   try{ if (d&&d.configurable&&d.get) Object.defineProperty(window,'innerHeight',{configurable:true,get:real}); }catch(e){}
-  fit(); ['resize','orientationchange','pageshow','focus'].forEach(function(e){ window.addEventListener(e,function(){ fit(); setTimeout(fit,150); setTimeout(fit,600); }); }); document.addEventListener('visibilitychange',function(){ setTimeout(fit,60); setTimeout(fit,500); }); setInterval(fit,1000); })();
+  // iOS can announce a new size when nothing the game can see has changed: don't pass that on, every listener would redraw from scratch
+  window.addEventListener('resize',function(e){ fit(); if (!e.isTrusted) return; var k=window.innerWidth+'x'+real(); if (lock()&&k===seen) e.stopImmediatePropagation(); seen=k; },true);
+  fit(); ['orientationchange','pageshow','focus'].forEach(function(e){ window.addEventListener(e,function(){ fit(); setTimeout(fit,150); setTimeout(fit,600); }); }); document.addEventListener('visibilitychange',function(){ setTimeout(fit,60); setTimeout(fit,500); }); setInterval(fit,1000); })();
 </script>
 <div id="wrap">
   <canvas id="c"></canvas>
@@ -8871,7 +8875,7 @@ function shSave(u,n){ const a=document.createElement('a'); a.href=u; a.download=
 </script>
 <button id="krBtn" style="display:none;position:fixed;right:18px;bottom:34%;z-index:30;padding:12px 20px 10px;border-radius:12px;border:0;background:#ffd84a;color:#111;font:400 19px Bungee,'Arial Black',sans-serif;letter-spacing:.5px;box-shadow:0 5px 0 #b8901a,0 9px 18px #0009"></button>
 <script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');</script>
-<script>(function(){ var B='1798477784', pend=false;
+<script>(function(){ var B='1798478610', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';
