@@ -127,3 +127,7 @@ The highlight tape has a Share button: shBuild picks the plays, shMake draws and
 
 ## Share, second cut (share/v2.py, sum.js)
 Share now makes one thing: a vertical summary of the whole game (every score by both teams, big moments, running score, quarter table), at most 46 s. shBuild and ECARD.sum are in sum.js.
+
+
+## Loose-ball fumbles
+P.phase can now be 'fum' (fuStart/fuStep/fuEnd, state in P.fum) between 'run' and 'dead'. fumbleP went 10% to 13.4% and the ball carrier's side recovers 25%, so turnovers are as common as before; a recovered fumble ends as type 'tackle' with kept:1. Fumbles now spot the ball where it is recovered, not at the line of scrimmage. hrLine lists the biggest yardage first. Kick returns are filmed only if somebody actually returned it.
