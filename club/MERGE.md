@@ -147,3 +147,7 @@ tutorial/tut.js: each lesson has a spelled-out part (steps with drill 'co', list
 
 ## Soundtrack
 Four tracks (TRK: menu, office, day, tape) and nine short sounds (STG), all in the last section of the script (mx.js in sound/music). musWant() picks the track for the screen, sting(name) plays a short sound. The Dudefest theme is no longer in index.html; the file is kept at sound/music/dudefest-theme.mp3. Shared videos now use SHARE_AAC cut from the highlights track at 156 bpm. Instrument samples: FluidR3 GM, CC BY 3.0, credited in How to play.
+
+
+## Real crowd
+Seven CC0 recordings (sources in sound/CROWD.md, cut by sound/crowd_real.py) replace the synthetic crowd in CR.src. Full roar for touchdowns and field goals, cheer for gains of 8+, groans for incompletions, sacks and turnovers; short gains only lift the murmur. Long runs now get a cheer. A new reaction fades out the previous one. The Game Day track and touchdown sting were re-rendered with the real crowd.
