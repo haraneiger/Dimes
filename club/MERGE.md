@@ -171,3 +171,7 @@ No arrows, text or playbook notes when the defense adapts (adDraw and AD_TXT rem
 
 ## Catching and corners
 Visual only, sim results identical over 200 games. contactPose rewritten (catchForm: run, high, low, toe, dive; ball flies into the hands via pose.fly, FLY=0.085). Hand points added to the sprite meta. Sprite sheet: look-back heads, tuck, plant, hip-turn frames redrawn in the clean style. Corners: turned() keeps them turned, cbSide offsets the drawing beside the receiver, contestPose for the ball.
+
+
+## Rejecting calls, scrolling players
+Calls can be rejected (ACT.tmNo in the Calls list, Reject on the incoming-call popup, tmDrop); that club stays quiet for three weeks (S.tm.no, tmCold). TG in the trades wiring makes sure a drag in the season menus never counts as a tap, and moves the list itself if the phone doesn't. Each trades list remembers its scroll position (TPOS). Edits are in fixes/calls_scroll.json (old_text, new_text pairs).
