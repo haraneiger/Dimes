@@ -175,3 +175,7 @@ Visual only, sim results identical over 200 games. contactPose rewritten (catchF
 
 ## Rejecting calls, scrolling players
 Calls can be rejected (ACT.tmNo in the Calls list, Reject on the incoming-call popup, tmDrop); that club stays quiet for three weeks (S.tm.no, tmCold). TG in the trades wiring makes sure a drag in the season menus never counts as a tap, and moves the list itself if the phone doesn't. Each trades list remembers its scroll position (TPOS). Edits are in fixes/calls_scroll.json (old_text, new_text pairs).
+
+
+## Throw styles, QB legs, juked cover men
+Auto arc is gone (saved 'auto' loads as flick). Lesson 5 teaches flick (lob1, loft) then hold (lob2, loft2), then a choice card (pick, tutPick). A step's pm borrows a style without saving it (tutStyle). Frames Qr0-7: cocked arm on running legs, used while aiming and moving. retPursue skips men with stumble>0, who used to keep chasing while drawn on the ground; return yardage unchanged.
