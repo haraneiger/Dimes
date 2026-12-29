@@ -151,3 +151,7 @@ Four tracks (TRK: menu, office, day, tape) and nine short sounds (STG), all in t
 
 ## Real crowd
 Seven CC0 recordings (sources in sound/CROWD.md, cut by sound/crowd_real.py) replace the synthetic crowd in CR.src. Full roar for touchdowns and field goals, cheer for gains of 8+, groans for incompletions, sacks and turnovers; short gains only lift the murmur. Long runs now get a cheer. A new reaction fades out the previous one. The Game Day track and touchdown sting were re-rendered with the real crowd.
+
+
+## Steady graphics
+gxWatch used to fall back to the pre-WebGL look when frames ran slow, which phones in Low Power Mode (30 fps cap) always triggered on the first live play. Now every quality step keeps the same look at a coarser size, changes only at a huddle, and is undone if it didn't help. A lost WebGL context is rebuilt on a fresh canvas (gxAgain) instead of dropping to the old look for good.
