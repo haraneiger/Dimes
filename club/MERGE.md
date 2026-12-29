@@ -155,3 +155,7 @@ Seven CC0 recordings (sources in sound/CROWD.md, cut by sound/crowd_real.py) rep
 
 ## Steady graphics
 gxWatch used to fall back to the pre-WebGL look when frames ran slow, which phones in Low Power Mode (30 fps cap) always triggered on the first live play. Now every quality step keeps the same look at a coarser size, changes only at a huddle, and is undone if it didn't help. A lost WebGL context is rebuilt on a fresh canvas (gxAgain) instead of dropping to the old look for good.
+
+
+## Showing new owners around
+GD holds every card's words, GD_TOUR the order. The tour runs once on a device's first franchise; each offseason step and the playoffs show one card the first time (localStorage dime.gd). The ? in the nav bar reopens the card for the page (ACT.tips). Home screen slots have a trash button (ACT.delslot) that asks first and also clears a game in progress from that slot.

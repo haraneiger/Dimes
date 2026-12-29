@@ -687,6 +687,17 @@
   #season .mut{color:#8f9bbd} #season .zlt{color:#bfe3ff}
   #season .chip{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:5px;font-family:'Bungee',sans-serif}
   #season .chip.lg{background:none!important;box-shadow:none!important} #season .chip.lg img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+  #gd{position:fixed;inset:0;z-index:60;background:rgba(5,8,20,.58);font-family:Rubik,sans-serif;color:#eef2ff;animation:gdIn .18s ease-out} @keyframes gdIn{from{opacity:0}to{opacity:1}}
+  #gd .gdRing{position:absolute;border:3px solid #ffd84a;border-radius:11px;box-shadow:0 0 0 3px rgba(255,216,74,.25),0 0 22px rgba(255,216,74,.5);pointer-events:none}
+  #gd .gdC{position:absolute;box-sizing:border-box;width:min(380px,calc(100vw - 20px));max-height:calc(100vh - 20px);overflow:auto;background:#121a38;border:2px solid #ffd84a;border-radius:12px;padding:14px 16px 12px;box-shadow:0 10px 30px rgba(0,0,0,.55);overflow:visible}
+  #gd .gdA{position:absolute;top:-9px;width:14px;height:14px;background:#121a38;border:2px solid #ffd84a;border-right:0;border-bottom:0;transform:rotate(45deg)}
+  #gd small{display:block;font-size:12px;font-weight:700;color:#9fb0dc;margin-bottom:2px} #gd .bung{display:block;font-family:'Bungee',sans-serif;font-size:18px;color:#ffd84a;line-height:1.2;font-weight:400}
+  #gd p,#gd li{font-size:15px;line-height:1.4;margin:0} #gd p{margin-top:6px} #gd ul{margin:8px 0 0;padding-left:18px} #gd li{margin-bottom:5px} #gd p b,#gd li b{color:#fff} #gd b.g{color:#5fd38a} #gd b.r{color:#ff8a7c}
+  #gd .gdB{display:flex;justify-content:flex-end;gap:8px;margin-top:12px} #gd button{min-height:44px;border:0;border-radius:9px;font:700 15px Rubik,sans-serif;padding:0 18px;cursor:pointer} #gd .gd1{background:#ffd84a;color:#10152a;box-shadow:0 3px 0 #b8902a;min-width:104px} #gd .gd1:active{transform:translateY(2px);box-shadow:0 1px 0 #b8902a} #gd .gd2{background:none;color:#c3cff2} #gd button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  #gd.mid{display:flex;align-items:center;justify-content:center} #gd.mid .gdC{position:relative;width:min(480px,calc(100vw - 20px))}
+  #season .gdQ{flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid #46558a;background:#141c3c;color:#dfe7ff;font:700 15px Rubik,sans-serif;padding:0;cursor:pointer;position:relative} #season .gdQ::after{content:'';position:absolute;inset:-7px}
+  #season .slW{position:relative;display:inline-flex} #season .slX{position:absolute;right:0;top:0;width:44px;height:40px;border:0;background:none;color:#9fb0dc;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;z-index:2;animation:gdIn .3s .95s backwards} #season .slX:active{color:#ff8a7c} #season .slX:focus-visible{outline:2px solid #ffd84a;border-radius:8px}
+  #season .nav:has(.zseg) .ztab{padding:0 7px} #season .nav:has(.zseg) .zseg button{padding:0 8px}
   #season .nav{height:48px;flex:none;display:flex;align-items:center;gap:6px;padding:0 10px;background:#0a0e1a;border-bottom:2px solid #1d2540}
   #season .ztab{min-height:34px;padding:0 10px;border-radius:8px;border:0;background:none;font-size:13px;font-weight:700}
   #season .zseg{display:flex;flex:none;background:#070b18;border:1.5px solid #2a3558;border-radius:9px;padding:2px;gap:2px}
@@ -5396,7 +5407,7 @@ const scrHome=()=>{ const slots=[1,2,3].map(n=>saveSummary(n)); const recent=slo
    +'<button data-a="logo" aria-label="Dime" class="bung logoD" style="align-self:flex-start;background:none;border:0;padding:0;font-size:min(112px,20vh);line-height:.95;letter-spacing:2px;display:flex">'+L+'</button>'
    +'<div class="tagline">Arcade football. Thumb on the ball.</div>'
    +'<div style="margin-top:auto;margin-bottom:calc(2vh + 30px);display:flex;gap:8px;flex-wrap:wrap">'+slots.map((s,i)=>s
-      ? '<button class="jb inU dark glass" data-a="load" data-v="'+(i+1)+'" style="animation-delay:'+(0.35+i*0.08)+'s;width:132px;padding:7px 10px;text-align:left;display:flex;flex-direction:column;gap:2px;border-color:'+(recent&&recent.slot===i+1?'#ffd84a':'#3a4563')+'"><span style="font-size:11px;font-weight:700;color:#ffd84a">SLOT '+(i+1)+'</span><span style="font-size:13px">'+esc(shortCity(s.team.city))+' · '+s.rec+'</span><span class="zlt" style="font-size:11px">'+s.year+' · '+s.when+'</span></button>'
+      ? '<span class="slW"><button class="slX" data-a="delslot" data-v="'+(i+1)+'" aria-label="Delete slot '+(i+1)+'"><svg width="15" height="16" viewBox="0 0 15 16" aria-hidden="true"><path d="M1 4h13M5 4V1.5h5V4M3 4l.8 10.5h7.4L12 4M6 7v5M9 7v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="jb inU dark glass" data-a="load" data-v="'+(i+1)+'" style="animation-delay:'+(0.35+i*0.08)+'s;width:132px;padding:7px 10px;text-align:left;display:flex;flex-direction:column;gap:2px;border-color:'+(recent&&recent.slot===i+1?'#ffd84a':'#3a4563')+'"><span style="font-size:11px;font-weight:700;color:#ffd84a">SLOT '+(i+1)+'</span><span style="font-size:13px">'+esc(shortCity(s.team.city))+' · '+s.rec+'</span><span class="zlt" style="font-size:11px">'+s.year+' · '+s.when+'</span></button></span>'
       : '<button class="jb inU glass" data-a="newseason" style="animation-delay:'+(0.35+i*0.08)+'s;width:132px;padding:7px 10px;text-align:left;display:flex;flex-direction:column;gap:2px;border:2px dashed #3a4563;border-radius:12px"><span class="zlt" style="font-size:11px;font-weight:700">SLOT '+(i+1)+'</span><span style="font-size:13px">Empty · start one</span></button>').join('')+'</div></div>'
    +'<div style="width:min(340px,44vw);display:flex;flex-direction:column;gap:10px">'
    +liveBtn()
@@ -5602,7 +5613,7 @@ function playoffsTab(){ const S=S_(), P=S.playoffs;
     +'<div style="flex:1;display:flex;gap:8px;min-height:230px">'+col('WILD CARD','E',0)+col('DIVISIONAL','E',1)+col('CONFERENCE','E',2)+final+col('CONFERENCE','W',2)+col('DIVISIONAL','W',1)+col('WILD CARD','W',0)+'</div></div>'; }
 
 function modalHTML(){ const m=SZ.modal; if (!m) return '';
-  return '<div class="modal"><div class="zbox fadeIn">'+m.html+'<div class="zrow" style="justify-content:center;gap:10px">'+m.btns.map((b,i)=>'<button class="jb '+(i===0?'gold':'dark')+'" data-a="modal" data-v="'+i+'" data-l="'+(b.l||'')+'" style="min-height:44px;padding:0 18px;font-weight:700;font-size:14px">'+b.t+'</button>').join('')+'</div></div></div>'; }
+  return '<div class="modal"><div class="zbox fadeIn">'+m.html+'<div class="zrow" style="justify-content:center;gap:10px">'+m.btns.map((b,i)=>'<button class="jb '+(i===0?'gold':'dark')+'" data-a="modal" data-v="'+i+'" data-l="'+(b.l||'')+'" style="'+(b.red?'background:#a5302c!important;color:#fff!important;box-shadow:0 3px 0 #641a18;':'')+'min-height:44px;padding:0 18px;font-weight:700;font-size:14px">'+b.t+'</button>').join('')+'</div></div></div>'; }
 
 function szRender(){ const el=$('season'); let html=''; const before=navSnap(); teamVars(el); { const k=SZ.screen+'/'+SZ.tab+'/'+(SZ.modal?1:0); TITLE_FRESH=k!==TITLE_KEY; TITLE_KEY=k; }
   if (SZ.screen==='home') html=scrHome();
@@ -5746,7 +5757,7 @@ const ACT={
   nextseason:()=>{ SZ.sel=SEASON.me; szShow('teams'); },
   pickteam:v=>{ SZ.sel=v; szRender(); },
   startseason:()=>{ const s=freeSlot(); if (s) return beginSeason(SZ.sel,s);
-    SZ.modal={html:'<div class="bung" style="font-size:20px;color:#ffd84a">All three slots are full</div><div class="zlt" style="font-size:13px">Pick one to replace. That season is deleted.</div>', btns:[1,2,3].map(n=>({t:'Slot '+n, f:()=>beginSeason(SZ.sel,n)})).concat([{t:'Cancel',f:()=>{}}])}; szRender(); },
+    SZ.modal={html:'<div class="bung" style="font-size:20px;color:#ffd84a">All three slots are full</div><div class="zlt" style="font-size:13px">Pick one to replace. That season is deleted.</div>', btns:[1,2,3].map(n=>({t:(q=>q?esc(shortCity(q.team.city))+' '+q.rec:'Slot '+n)(saveSummary(n)), f:()=>beginSeason(SZ.sel,n)})).concat([{t:'Cancel',f:()=>{}}])}; szRender(); },
   load:v=>{ const S=loadSeason(+v); if (!S) return; SEASON=S; SEASON.slot=+v; SZ.tab='hub';
     { const L=liveRead(); if (L && L.season && L.slot===+v)   // a game is in progress: ask, don't drop you straight onto the field
       SZ.modal={html:'<div class="lbl">GAME IN PROGRESS</div><div class="bung" style="font-size:22px;color:#ffd84a">'+liveScore(L)+'</div><div class="zlt" style="font-size:13px">Pick it back up at the same down, or look around your season first.</div>',
@@ -8996,10 +9007,56 @@ let JR=null; { const _h=SFX.horn, _c=SFX.chime;
 const MXF=new WeakSet(); { const _b=banner; banner=function(r,x){ const y=_b.apply(this,arguments); if (r&&x==='FINAL'&&!DEMO&&!MXF.has(G)){ MXF.add(G); const d=r.type==='td'?4.4:0.5; if (G.score>G.opp){ sting('win',d); MUS.party=1; } else if (G.score<G.opp) sting('loss',d,0.5); } return y; }; }
 { const _c=critSound; critSound=function(){ return sting('unlock',0,0.45)||_c.apply(this,arguments); }; }
 { const _s=clScene; clScene=function(k){ const r=_s.apply(this,arguments); if (r&&k==='built') sting('win',0.2,0.5); return r; }; }
+// ======================= SHOWING NEW OWNERS AROUND =======================
+// First franchise: a short walk through the tabs. After that, one card the first time each offseason step (and the playoffs) comes up. The ? in the bar brings any card back.
+const GD_TOUR=['hub','schedule','standings','roster','trade','markets','club'];
+const GD={
+  hub:['Hub','Home base','Your next game is always here. Play it yourself, or sim it to jump to the score.'],
+  schedule:['Schedule','Who you play, and when','17 games over 18 weeks. Tap <b>Sim to here</b> to skip ahead to any week.'],
+  standings:['League','Where you stand','Seven teams from each conference make the playoffs. Win your division and you\'re in. <b>Stats</b> has the league\'s best players.'],
+  stats:['League','The league\'s best','See who leads in passing, rushing, receiving and defense. <b>Standings</b> shows who is in the playoff race.'],
+  roster:['Roster','Your players','Tap anyone to see what he\'s good at. The number is how good he is: 90 is a star, 70 is a backup. <b>Start backup</b> swaps in the next man.'],
+  trade:['Trades','Make your team better','Sign free agents, trade with other clubs, or see who wants your players. Every deal has to fit under your <b>cap space</b>. Trading stops after week 12.'],
+  markets:['Markets','Call your shot','Think you know who wins it all? Buy Yes or No with Dime Dollars. Each share pays D$1 if you\'re right and nothing if you\'re wrong. It\'s never real money.'],
+  club:['Club','Build your stadium','Home games earn Dime Dollars. Spend them on a bigger stadium, your field, uniforms and touchdown shows. More seats bring in more money.'],
+  playoffs:['Schedule','The playoffs','One loss and your season is over. The bracket lives here. Rosters are locked until the offseason.'],
+  'off.wrap':[0,'Your first offseason','Everyone is a year older. <b class="g">Green</b> players got better, <b class="r">red</b> ones slipped. Next you\'ll re-sign your players, chase free agents, then draft.'],
+  'off.sign':[0,'Keep your guys','These contracts are up. Tap a player to make him an offer. Happy players ask for less. Anyone you don\'t sign leaves.'],
+  'off.fa':[0,'Free Agency Night',['Eight players take the stage, one at a time.','Set your offer and watch the bar. The fuller it is, the more he likes it.','Other clubs are bidding too. Save some cap space, because the biggest name comes last.']],
+  'off.draft':[0,'Your first draft',['This is how you add young players. The worst teams pick first.','A range like <b>72–84</b> is the scouts\' best guess. You find out who he really is at camp.','Look for <b>upgrade</b>. It means he should beat your current starter.','You get 45 seconds a pick. If time runs out, you get whoever is highlighted.']],
+  'off.camp':[0,'Rookie camp','Tap each card to see how good he really is. A <b class="g">steal</b> is better than the scouts thought. A <b class="r">bust</b> is worse.']};
+let GDS={}; try{ GDS=JSON.parse(localStorage.getItem('dime.gd')||'null')||([1,2,3].some(n=>!!saveSummary(n))?{tour:1}:{}); }catch(e){}   // anyone with a franchise already knows the tabs
+const gdSaw=k=>{ GDS[k]=1; try{ localStorage.setItem('dime.gd',JSON.stringify(GDS)); }catch(e){} };
+let GDO=null;   // the card on screen: {k, i} with i set during the tour
+function gdKey(){ const S=S_(); return S&&S.off&&SZ.tab==='off'?'off.'+S.off.step:SZ.tab; }
+function gdHide(){ const e=$('gd'); if (e) e.remove(); GDO=null; }
+function gdShow(k,i){ const T=GD[k]; if (!T) return; gdHide(); GDO={k,i}; const tour=i!=null, last=tour&&i===GD_TOUR.length-1, e=document.createElement('div'); e.id='gd'; e.setAttribute('role','dialog'); e.setAttribute('aria-label',T[1]);
+  e.innerHTML='<div class="gdRing"></div><div class="gdC"><i class="gdA"></i>'+(tour?'<small>'+(i+1)+' of '+GD_TOUR.length+'</small>':'')+'<b class="bung">'+T[1]+'</b>'+(Array.isArray(T[2])?'<ul>'+T[2].map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<p>'+T[2]+'</p>')
+    +'<div class="gdB">'+(tour?(last?'':'<button class="gd2" data-g="skip">Skip tour</button>'):k.startsWith('off.')?'':'<button class="gd2" data-g="tour">Show me every tab</button>')+'<button class="gd1" data-g="'+(tour?'next':'ok')+'">'+(tour?(last?'Let\'s play':'Next'):'Got it')+'</button></div></div>';
+  e.addEventListener('click',ev=>{ ev.stopPropagation(); const b=ev.target.closest('[data-g]'); if (!b) return; try{ if (SND.on&&AC) note(7); }catch(x){} const a=b.dataset.g; if (a==='tour') gdTour(0); else if (a==='next'&&!last) gdTour(i+1); else { const was=GDO; gdHide(); if (was&&was.i!=null){ gdSaw('tour'); if (SZ.tab!=='hub'&&!(S_()&&S_().off)) ACT.tab('hub'); } } });
+  for (const v of ['pointerdown','touchstart']) e.addEventListener(v,ev=>ev.stopPropagation(),{passive:true}); document.body.appendChild(e); gdPlace(); }
+// the card hangs from the tab it is talking about; offseason cards sit in the middle
+function gdPlace(){ const e=$('gd'); if (!e||!GDO) return; const C=e.querySelector('.gdC'), R=e.querySelector('.gdRing'), A=e.querySelector('.gdA'), n=GD[GDO.k][0], t=n&&[...document.querySelectorAll('#season .tabs .ztab')].find(b=>b.textContent.startsWith(n)), r=t&&t.getBoundingClientRect();
+  if (!r||!r.width){ e.classList.add('mid'); R.style.display=A.style.display='none'; C.style.left=C.style.top=''; return; } const w=C.offsetWidth, m=innerWidth, x=clamp(r.left+r.width/2-w/2,10,m-w-10);
+  R.style.cssText='left:'+(r.left-3)+'px;top:'+(r.top-3)+'px;width:'+(r.width+6)+'px;height:'+(r.height+6)+'px'; C.style.left=x+'px'; C.style.top=(r.bottom+16)+'px'; A.style.left=(r.left+r.width/2-x-8)+'px'; }
+addEventListener('resize',()=>{ if (GDO) gdPlace(); });
+function gdTour(i){ if (SZ.tab!==GD_TOUR[i]) ACT.tab(GD_TOUR[i]); gdShow(GD_TOUR[i],i); }
+ACT.tips=()=>gdShow(GD[gdKey()]?gdKey():'hub');
+{ const _n=navBar; navBar=function(){ const h=_n.apply(this,arguments); return SZ.screen==='hub'&&h.endsWith('</div>')?h.slice(0,-6)+'<button class="gdQ" data-a="tips" aria-label="What is this page?">?</button></div>':h; }; }
+{ const _s=szShow; szShow=function(k){ if (GDO&&(k!=='hub')) gdHide(); return _s.apply(this,arguments); }; }
+// nothing pops up over a show, a popup or a game
+setInterval(()=>{ const S=S_(); if (GDO||!S||document.hidden||SZ.screen!=='hub'||SZ.modal||PS.on||CLS||window.FAN&&FAN.on||$('season').style.display==='none'||$('tAsk')) return;
+  if (S.off){ const k='off.'+S.off.step; if (SZ.tab==='off'&&!GDS[k]&&GD[k]){ gdSaw(k); gdShow(k); } return; }
+  if (S.phase==='reg'){ if (!GDS.tour&&SZ.tab==='hub'&&!recordOf(S,S.me).gp&&!(S.hist&&S.hist.length)) gdTour(0); return; }
+  if (S.playoffs&&!GDS.playoffs&&(SZ.tab==='hub'||SZ.tab==='playoffs')&&['E','W'].some(c=>S.playoffs.seeds&&S.playoffs.seeds[c].includes(S.me))&&S.phase==='post'){ gdSaw('playoffs'); if (SZ.tab!=='playoffs') ACT.tab('playoffs'); gdShow('playoffs'); } },400);
+
+// ======================= CLEARING A SLOT =======================
+ACT.delslot=v=>{ const n=+v, s=saveSummary(n); if (!s) return; SZ.modal={html:'<div class="lbl">SLOT '+n+'</div><div class="bung" style="font-size:22px;color:#ffd84a">Delete '+esc(s.team.city)+'?</div><div class="zlt" style="font-size:13px">'+s.rec+' in '+s.year+'. Your players, stadium and Dime Dollars go with it.<br>You can\'t undo this.</div>',
+  btns:[{t:'Keep it',f:()=>{}},{t:'Delete',red:1,f:()=>{ try{ const L=liveRead(); if (L&&L.season&&L.slot===n) liveClear(); }catch(e){} if (SEASON&&SEASON.slot===n){ SEASON=null; MATCH.season=false; MATCH.game=null; } deleteSave(n); }}]}; szRender(); };
 </script>
 <button id="krBtn" style="display:none;position:fixed;right:18px;bottom:34%;z-index:30;padding:12px 20px 10px;border-radius:12px;border:0;background:#ffd84a;color:#111;font:400 19px Bungee,'Arial Black',sans-serif;letter-spacing:.5px;box-shadow:0 5px 0 #b8901a,0 9px 18px #0009"></button>
 <script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');</script>
-<script>(function(){ var B='1798506621', pend=false;
+<script>(function(){ var B='1798507646', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';
