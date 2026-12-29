@@ -179,3 +179,7 @@ Calls can be rejected (ACT.tmNo in the Calls list, Reject on the incoming-call p
 
 ## Throw styles, QB legs, juked cover men
 Auto arc is gone (saved 'auto' loads as flick). Lesson 5 teaches flick (lob1, loft) then hold (lob2, loft2), then a choice card (pick, tutPick). A step's pm borrows a style without saving it (tutStyle). Frames Qr0-7: cocked arm on running legs, used while aiming and moving. retPursue skips men with stumble>0, who used to keep chasing while drawn on the ground; return yardage unchanged.
+
+
+## Overtime
+Tied after four: otStart sets G.ot={first,done} and G.after='otoss' (otToss). Both teams get the ball, then next score wins (otOver); no try after a winning touchdown (otWalk). 5:00 periods, two timeouts. Regular season can tie, playoffs and quick games roll on (otMust). Their drives defer the final whistle until applyDrive has added the points (OTD). Also: a pick six or safety by your defense as time expires now counts. G.qs has a fifth column for overtime, g.ot marks the result.
