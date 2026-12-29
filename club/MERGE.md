@@ -159,3 +159,7 @@ gxWatch used to fall back to the pre-WebGL look when frames ran slow, which phon
 
 ## Showing new owners around
 GD holds every card's words, GD_TOUR the order. The tour runs once on a device's first franchise; each offseason step and the playoffs show one card the first time (localStorage dime.gd). The ? in the nav bar reopens the card for the page (ACT.tips). Home screen slots have a trash button (ACT.delslot) that asks first and also clears a game in progress from that slot.
+
+
+## Throws, defense, tackles, touchdowns
+Ball trails and sounds show how good a throw is (b.g, no odds changes). Defense shifts visibly before the snap when you lean on deep, run or short (T.log, adOf, P.adj). Six tackle types move both men along the hit (P.tk, tkTick, tkPose); a sideline shove is out of bounds. Touchdown celebration TDC with a stand behind the end zone, longer for late tying or go-ahead scores, one tap skips. All appended before the second closing script tag.
