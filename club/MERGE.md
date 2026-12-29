@@ -167,3 +167,7 @@ Ball trails and sounds show how good a throw is (b.g, no odds changes). Defense 
 
 ## Defense adjustments are silent
 No arrows, text or playbook notes when the defense adapts (adDraw and AD_TXT removed, keyOn and adaptNote no longer shown). The player reads it from the alignment. Owner's call: announcing it felt like cheating. Behaviour is unchanged.
+
+
+## Catching and corners
+Visual only, sim results identical over 200 games. contactPose rewritten (catchForm: run, high, low, toe, dive; ball flies into the hands via pose.fly, FLY=0.085). Hand points added to the sprite meta. Sprite sheet: look-back heads, tuck, plant, hip-turn frames redrawn in the clean style. Corners: turned() keeps them turned, cbSide offsets the drawing beside the receiver, contestPose for the ball.
