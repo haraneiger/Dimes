@@ -5007,14 +5007,14 @@ function buildCards(){
       for (const k of plays) c.appendChild(btn('card'+(G.sel===k&&G.form===fk&&!G.special?' sel':''), playArt(k,fk)+'<div class="n">'+PLAYS[k].name+' <small class="ty">'+playType(k)+'</small></div><div class="d">Beats: '+(PLAYS[k].beats||'')+'</div>',
         ()=>pickPlay(fk,k))); }
   }
-  if (G.calling){ const d=G.fd-G.los; $('tell').innerHTML='<b>In the huddle</b> · '+ordinal(G.down)+' & '+(G.fd>=100?'Goal':Math.max(1,Math.round(d)))+' · '+((A=>A?'<b style="color:#ffb86b">'+AD_TXT[A.k][0]+'</b> · '+AD_TXT[A.k][1]:'pick the play and they break to the line')(adOf(G))); return; }
+  if (G.calling){ const d=G.fd-G.los; $('tell').innerHTML='<b>In the huddle</b> · '+ordinal(G.down)+' & '+(G.fd>=100?'Goal':Math.max(1,Math.round(d)))+' · '+'pick the play and they break to the line'; return; }
   if (G.special==='pr'){ $('tell').innerHTML='<b>Punt return</b> · the punt goes up by itself · steer with the left thumb, swipe up or down to juke'; return; }
   if (G.special==='kr'){ $('tell').innerHTML='<b>Kick return</b> · the kick goes up by itself · steer with the left thumb, swipe up or down to juke'; return; }
   if (G.special==='ko'){ $('tell').innerHTML='<b>Kickoff</b> · pull back and release to kick, harder goes deeper · '+windText(G); return; }
   if (G.special==='pat'){ $('tell').innerHTML='<b>Extra point</b> · '+windText(G); return; }
   if (G.twoPt){ $('tell').innerHTML='<b>Two-point try</b> from the 2 · score or it\'s nothing'; return; }
   if (G.special){ $('tell').innerHTML=(G.special==='fg'?'<b>'+fgDist(G)+'-yard field goal</b> · ':'<b>Punt</b> from '+yardTxt(G.los)+' · ')+windText(G); return; }
-  $('tell').innerHTML=(P.adj?'<b style="color:#ffb86b">'+AD_TXT[P.adj.k][0]+'</b> · '+AD_TXT[P.adj.k][1]:'')||'Showing: '+(SHOW_TELL[P.show]||SHELLS[G.defCall].tell)+(P.keyOn?' · <b style="color:#ffb86b">they\'re keying on your '+P.keyOn+'</b>':'')+(G.adaptNote?' · <span style="color:#ffb86b">'+G.adaptNote+'</span>':'');
+  $('tell').innerHTML='Showing: '+(SHOW_TELL[P.show]||SHELLS[G.defCall].tell);
 }
 const presnapCam=()=>P.los+0.17*W/sMid();
 function oldSpot(o,role,i){ if (role==='OL') return o.ol[i] && !o.ol[i].te ? o.ol[i] : null;
@@ -9056,7 +9056,6 @@ ACT.delslot=v=>{ const n=+v, s=saveSummary(n); if (!s) return; SZ.modal={html:'<
   btns:[{t:'Keep it',f:()=>{}},{t:'Delete',red:1,f:()=>{ try{ const L=liveRead(); if (L&&L.season&&L.slot===n) liveClear(); }catch(e){} if (SEASON&&SEASON.slot===n){ SEASON=null; MATCH.season=false; MATCH.game=null; } deleteSave(n); }}]}; szRender(); };
 // ======================= A DEFENSE YOU CAN READ =======================
 // They chart your last ten plays. Lean on one thing and they line up to stop it, in plain sight: nobody gets faster or smarter, they just stand somewhere else. That always leaves something open.
-const AD_TXT={deep:['They\'re backing up','runs and short throws are open'],run:['They\'re loading up on the run','throw over them'],short:['Corners are in your receivers\' faces','go deep']};
 function adOf(G){ const L=G&&G.tend&&G.tend.log; if (!L||L.length<5) return null; const n=L.length, s=k=>L.filter(x=>x===k).length/n, R=[['deep',s('deep'),0.36],['run',s('run'),0.6],['short',s('short'),0.55]].map(([k,v,m])=>({k,v,over:v-m})).filter(x=>x.over>=0).sort((a,b)=>b.over-a.over)[0];
   return R?{k:R.k,lv:R.over>=0.18?2:1}:null; }
 { const _l=learn; learn=function(G,P){ const o=_l.apply(this,arguments), T=G.tend, b=P.ball, air=b?hyp(b.tx-b.x0,b.ty-P.los):0, pl=PLAYS[P.playKey]; T.log=T.log||[]; const deep=playType(P.playKey)==='Deep'||!!b&&b.ty-P.los>17;
@@ -9072,10 +9071,7 @@ const AD_W={deep:{C1:1.5,C2:0.2,C3:1.7,BLITZ:0.7},run:{C1:1.5,C2:0.45,C3:1.2,BLI
     else D.forEach(d=>{ if (d.role==='CB'||d.role==='NB'){ mv(d,0,d.role==='CB'?1.6:2.2); if (d.c0!=null) d.c0=1.2; } else if (d.mode==='hook'||d.mode==='curl') mv(d,-1.4); });
     const S0=SHOWS[key]; SHOWS[key]=[[1,'honest']]; try{ _d.apply(this,arguments); } finally { SHOWS[key]=S0; } for (const d of D) if (d.adj){ d.x=d.sx=d.ax; d.y=d.sy=d.ay; }   // no disguise when they've made up their minds
     return; }; }
-// arrows over the men who moved, and one line of text, before the snap
-function adDraw(){ if (P.phase!=='presnap'||!P.adj||P.kick||WD||DEMO||G.calling||TUT) return; const t=(P.adT=(P.adT||0)+(rdt||1/60)), A=P.adj, up=A.k==='deep', b=REDUCED?0:Math.sin(performance.now()/170)*2.5; cx.save(); cx.lineJoin='round';
-  for (const d of P.def){ if (!d.adj||d.walk) continue; const q=proj(d.y,d.x,2.75), r=Math.max(5,q.s*0.32), X=q.X, Y=q.Y, s=up?1:-1; cx.globalAlpha=0.95; cx.lineWidth=5; for (const [c,w] of [['#0b1020',6],['#ffb03c',3]]){ cx.strokeStyle=c; cx.lineWidth=w; cx.beginPath(); for (let k=0;k<2;k++){ const x=X+s*(b+k*r*0.75-r*0.5); cx.moveTo(x-s*r*0.4,Y-r*0.7); cx.lineTo(x+s*r*0.4,Y); cx.lineTo(x-s*r*0.4,Y+r*0.7); } cx.stroke(); } }
-  const T=AD_TXT[A.k], a=G.pbOpen?(P.adT=0):clamp(t*4,0,1)*clamp((5-t)*2,0,1); if (a>0){ cx.globalAlpha=a; cx.font='700 14px Rubik,sans-serif'; const m=T[0]+': '+T[1], w=cx.measureText(m).width+24, x=W/2-w/2, y=proj(P.los,CFG.fieldW+0.6).Y-30; cx.fillStyle='rgba(11,16,32,.86)'; cx.fillRect(x,y,w,26); cx.fillStyle='#ffb03c'; cx.fillRect(x,y,4,26); cx.fillStyle='#fff'; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText(m,W/2+2,y+13.5); cx.textBaseline='alphabetic'; } cx.restore(); }
+// Nothing announces the change: the player reads it from where they line up.
 // ======================= THE THROW: you know it off the hand =======================
 // b.g: 2 = right on the money, 1 = catchable, 0 = off. It only names what the throw already is; no odds change here.
 let THN=0;   // dimes in a row
@@ -9104,7 +9100,7 @@ drawBall=function(){ const b=P.ball; if (!b||P.phase!=='air'||P.t-P.thrownAt<0.0
   const lace=Math.sin(b.t*(b.lob?16:26))*0.1*a.s; cx.beginPath(); cx.moveTo(-0.13*a.s,lace); cx.lineTo(0.13*a.s,lace); cx.stroke(); cx.restore(); };
 // a dime: a clean ring off his hands
 function thRing(){ if (P._th==null||WD||!P.catchInfo) return; P._th+=rdt||1/60; const t=P._th/0.38; if (t>=1) return; const q=proj(P.catchInfo.by,P.catchInfo.bx,P.catchInfo.bh); cx.save(); cx.strokeStyle='rgba(125,240,255,'+(1-t)+')'; cx.lineWidth=4*(1-t)+1; const r=q.s*(0.4+1.5*t); cx.beginPath(); for (let i=0;i<8;i++){ const a=i*Math.PI/4+0.4; cx.moveTo(q.X+Math.cos(a)*r*0.6,q.Y+Math.sin(a)*r*0.6); cx.lineTo(q.X+Math.cos(a)*r,q.Y+Math.sin(a)*r); } cx.stroke(); cx.restore(); }
-{ const _d=drawDust; drawDust=function(){ const o=_d.apply(this,arguments); try{ thRing(); adDraw(); }catch(e){ console.error(e); } return o; }; }
+{ const _d=drawDust; drawDust=function(){ const o=_d.apply(this,arguments); try{ thRing(); }catch(e){ console.error(e); } return o; }; }
 // ======================= SIX SECONDS NOBODY SKIPS =======================
 // The scorer runs it out, celebrates like his position, the others get there and pile on the noise. A late go-ahead or tying score gets the long version. One tap ends it.
 let TDC=null;
@@ -9186,7 +9182,7 @@ function tkPose(p){ const K=P.tk; if (!K||P.phase!=='dead'||p.hud||WD&&!P.wd) re
 </script>
 <button id="krBtn" style="display:none;position:fixed;right:18px;bottom:34%;z-index:30;padding:12px 20px 10px;border-radius:12px;border:0;background:#ffd84a;color:#111;font:400 19px Bungee,'Arial Black',sans-serif;letter-spacing:.5px;box-shadow:0 5px 0 #b8901a,0 9px 18px #0009"></button>
 <script>if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js');</script>
-<script>(function(){ var B='1798511019', pend=false;
+<script>(function(){ var B='1798512150', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';

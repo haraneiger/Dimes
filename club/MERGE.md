@@ -163,3 +163,7 @@ GD holds every card's words, GD_TOUR the order. The tour runs once on a device's
 
 ## Throws, defense, tackles, touchdowns
 Ball trails and sounds show how good a throw is (b.g, no odds changes). Defense shifts visibly before the snap when you lean on deep, run or short (T.log, adOf, P.adj). Six tackle types move both men along the hit (P.tk, tkTick, tkPose); a sideline shove is out of bounds. Touchdown celebration TDC with a stand behind the end zone, longer for late tying or go-ahead scores, one tap skips. All appended before the second closing script tag.
+
+
+## Defense adjustments are silent
+No arrows, text or playbook notes when the defense adapts (adDraw and AD_TXT removed, keyOn and adaptNote no longer shown). The player reads it from the alignment. Owner's call: announcing it felt like cheating. Behaviour is unchanged.
