@@ -5,3 +5,6 @@ Data goes to PostHog using the project token in KEY. With no token, up to 500 ev
 
 ## Where players came from
 Share https://haraneiger.github.io/Dimes/?from=tiktok (or instagram, youtube, reddit, friends). The first tag seen is kept and sent as `source` on every event; no tag is `direct`. Any short tag works, but only those five have a manifest-<tag>.webmanifest that carries the tag into the Home Screen app.
+
+## Short visits (Dec 30)
+play_time goes out after 5 s, then 15 s, 15 s, then every 60 s, and by sendBeacon on leaving. game_open has `upright`; play_time has `upright_seconds`. game_ready (art loaded, load_seconds), first_tap (on, after_seconds), game_error (message, where; 3 a visit at most).
