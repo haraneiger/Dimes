@@ -9303,11 +9303,11 @@ function otSay(t){ let e=$('otSay'); if (!e){ e=document.createElement('div'); e
 { const _s=showDriveChoice; showDriveChoice=function(){ const r=_s.apply(this,arguments), t=G.ot&&otNeed(false), p=$('drvBox')&&$('drvBox').querySelector('p'); if (t&&p) p.insertAdjacentHTML('beforeend','<br><b style="color:#ffd84a">'+t+'</b>'); return r; }; }
 { const off=()=>{ const e=$('otSay'); if (e) e.classList.remove('on'); }, _d=doSnap, _b=banner, _s=szShow; doSnap=function(){ off(); return _d.apply(this,arguments); }; banner=function(r){ if (r) off(); return _b.apply(this,arguments); }; szShow=function(){ off(); return _s.apply(this,arguments); }; }
 </script>
-<script id="dimeStats">window.DIME_B='1798636006';
+<script id="dimeStats">window.DIME_B='1798636444';
 // ======================= PLAY STATS (stats/README.md) =======================
 // Anonymous: a random ID per install, no name, no location. Off switch behind the ? button during a game.
 (function(){
- var KEY='', HOST='https://us.i.posthog.com';          // PostHog project token: write-only, meant to be public. Empty = events wait on the phone.
+ var KEY='phc_BxGKVvzV9ZeNyVKHrcaMgWkjPUDZBNh5P7LK5QKZk6CS', HOST='https://us.i.posthog.com';          // PostHog project token: write-only, meant to be public. Empty = events wait on the phone.
  if (location.hostname!=='haraneiger.github.io') return;   // never counts test copies
  var IDLE=120000, GAP=1800000, CAP=500;
  function get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -9368,7 +9368,7 @@ function otSay(t){ let e=$('otSay'); if (!e){ e=document.createElement('div'); e
  set('dime.telV',window.DIME_B||''); visit(); send();
 })();
 </script><!--/dimeStats-->
-<script>(function(){ var B='1798636006', pend=false;
+<script>(function(){ var B='1798636444', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';

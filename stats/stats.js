@@ -1,7 +1,7 @@
 // ======================= PLAY STATS (stats/README.md) =======================
 // Anonymous: a random ID per install, no name, no location. Off switch behind the ? button during a game.
 (function(){
- var KEY='', HOST='https://us.i.posthog.com';          // PostHog project token: write-only, meant to be public. Empty = events wait on the phone.
+ var KEY='phc_BxGKVvzV9ZeNyVKHrcaMgWkjPUDZBNh5P7LK5QKZk6CS', HOST='https://us.i.posthog.com';          // PostHog project token: write-only, meant to be public. Empty = events wait on the phone.
  if (location.hostname!=='haraneiger.github.io') return;   // never counts test copies
  var IDLE=120000, GAP=1800000, CAP=500;
  function get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
