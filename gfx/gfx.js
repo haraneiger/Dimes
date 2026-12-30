@@ -56,8 +56,7 @@ void main(){ vec2 p=gl_FragCoord.xy-O; vec2 s=vec2(p.x,R.y-p.y)*Px; if(s.y<Fe){ 
 const GX_AIR=GX_N+GX_CAM+`uniform vec4 Tw[4]; uniform vec3 Bc,Hc; uniform float Nt,Fg,Fe,Hh,Hy,Fl; uniform sampler2D Fx;
 float smk(vec2 w){ vec2 q=(w+vec2(14.,5.5))/vec2(128.,64.); return q.x<0.||q.x>1.||q.y<0.||q.y>1.?0.:texture2D(Fx,q).r; }
 void main(){ vec2 p=gl_FragCoord.xy-O; vec2 s=vec2(p.x,R.y-p.y)*Px; float v=clamp((s.y-Fe)/(Hh-Fe),0.,1.); vec3 c=vec3(0.); float a=0., lit=0.;
-  for(int i=0;i<4;i++){ if(Tw[i].z<=0.) continue; vec2 d=s-Tw[i].xy; float r=length(d)/Hh, an=atan(d.x,d.y)-Tw[i].w, m=0.; for(int k=1;k<=6;k++){ vec2 q=Tw[i].xy+d*(float(k)/6.); m+=n2(q*.022+vec2(T*.22,-T*.05)+S)*.65+n2(q*.06-T*.12)*.35; } m/=6.;
-    float ray=.30+.95*smoothstep(.38,.72,n2(vec2(an*11.+S+float(i)*9.,T*.10)))+.25*n2(vec2(an*34.+float(i)*5.,T*.2)); float cone=exp(-an*an*5.)*ray; lit+=Tw[i].z*cone*(.35+.9*smoothstep(.30,.72,m))*exp(-r*2.3)*.95; lit+=Tw[i].z*(.42*exp(-r*20.)+.16*exp(-r*6.)); }
+  for(int i=0;i<4;i++){ if(Tw[i].z<=0.) continue; float r=length(s-Tw[i].xy)/Hh; lit+=Tw[i].z*.42*exp(-r*24.); } // a glow on the lamps themselves, no beams across the field
   c+=Bc*lit*Hy;
   if(s.y>Fe){ vec3 g=gnd(s+vec2(0.,.55*max(4.,(s.y-K.x)/K.y))); vec2 w=g.xy; float bk=n2(w*.12+vec2(T*.10,T*.04)+S)*.6+n2(w*.34-T*.13)*.4; float f=Fg*(.14+.46*smoothstep(.34,.74,bk))*(1.-v*.45); float k=0.;
     if(Fl>.5){ k=smk(w)*.7+smk(w+vec2(0.,.8))*.3; k=clamp(k,0.,1.); f*=.55+.9*clamp(k*2.,0.,1.); k=smoothstep(.05,1.,k); }
