@@ -8,13 +8,17 @@ const LF={ok:false,c:new Map(),made:0,looks:new WeakMap(),kit:{},st:new Map(),pr
 const lfHash=s=>{ let h=2166136261; s=String(s); for (let i=0;i<s.length;i++) h=Math.imul(h^s.charCodeAt(i),16777619); return (h>>>0)/4294967296; };
 // a quick game's players carry a skin tone but no face: give each one a look he keeps
 function lfWho(w){ if (w.look) return w; let q=LF.looks.get(w); if (!q){ const R=lrng(Math.floor(lfHash(w.id+w.last)*1e9)+1), look=makeLook(R,w.pos); if (w.tone!=null) look.skin=w.tone*2+(R()<0.5?0:1); q={...w,look,ref:w.ref||null}; if (!q.ref) delete q.ref; LF.looks.set(w,q); } return q; }
-function lfKit(w){ const k=(w.ref||w).team+'/'+w.team, n=performance.now(), o=LF.kit[k]; if (o&&n-o.at<700) return o.v; const v=hrKitIn(w); LF.kit[k]={at:n,v}; return v; }
+function lfKit(w){ const k=(w.ref||w).team+'/'+w.team+'/'+MATCH.us.ab+MATCH.them.ab+(MATCH.season&&MATCH.kitT?MATCH.kitT.jersey+MATCH.kitU.jersey:''), n=performance.now(), o=LF.kit[k]; if (o&&n-o.at<700) return o.v; const v=hrKitIn(w); LF.kit[k]={at:n,v}; return v; }
 const lfHeavy=w=>/^(OL|DL)$/.test(hrPos(w));
-const lfCell=(w,k)=>k[0]==='d'&&k.length===2&&k[1]<'4'&&lfHeavy(w)?'g'+k[1]:k==='w'?hrCell(w,'w',0):k==='0'||k==='1'?hrPos(w)+k:k;
+// every pose has to look like the same man: big men have their own drawings (…H), and the slighter positions are drawn a little narrower
+const lfWide=(w,cell)=>HERO_META[cell].b&&!lfHeavy(w)&&/^(QB|WR|CB|S|K)$/.test(hrPos(w))?0.9:1, lfSc=cell=>HERO_META[cell].sc||1;
+// a celebration without a second football in it
+const lfYay=w=>/^(QB|RB|WR|TE)$/.test(hrPos(w))?'pr':'1';
+const lfCell=(w,k)=>k[0]==='d'&&k.length===2&&k[1]<'4'&&lfHeavy(w)?'g'+k[1]:HERO_META[k+'H']&&lfHeavy(w)?k+'H':k==='w'?hrCell(w,'w',0):k==='0'||k==='1'?hrPos(w)+k:k;
 const LF_CAP=900;
 function lfKeep(key,cv){ if (LF.c.size>=LF_CAP) LF.c.delete(LF.c.keys().next().value); LF.c.set(key,cv); return cv; }
 // one new drawing a frame at most, so nothing ever hitches; until his is ready he holds the last one
-function lfGet(w,kit,cell,helm,flip,half,now){ const key=w.id+'|'+w.num+'|'+kit.jersey+kit.helmet+cell+(helm?'h':'')+(flip?'f':'')+(half?'s':'')+(w.lookEdited?JSON.stringify(w.look):''), hit=LF.c.get(key); if (hit){ LF.c.delete(key); LF.c.set(key,hit); return hit; }
+function lfGet(w,kit,cell,helm,flip,half,now){ const key=w.id+'|'+w.num+'|'+kit.jersey+kit.helmet+cell+(helm?'h':'')+(flip?'f':'')+(half?'s':'')+Object.values(w.look).join(), hit=LF.c.get(key); if (hit){ LF.c.delete(key); LF.c.set(key,hit); return hit; }
   const n=performance.now(); if (!now&&n-LF.made<9) return null; LF.made=n; const q=hrSprite(w,kit,cell,helm,flip,1); if (!q) return null; if (!half) return lfKeep(key,q);
   const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d'); g.imageSmoothingEnabled=true; g.drawImage(q,0,0,64,64); return lfKeep(key,c); }
 // coaches and trainers: their own face and hair, the club's colour on the shirt
@@ -27,9 +31,9 @@ function lfStaff(cell,kit,v,flip){ const key='#'+cell+kit.jersey+v+(flip?'f':'')
 function lfPut(img,m,z,f,face,o){ o=o||{}; const u=o.wide||1; if (!o.noShadow){ cx.fillStyle='#00000055'; cx.beginPath(); cx.ellipse(z.X,z.Y,(o.sh||0.62)*z.s,0.2*z.s,0,0,7); cx.fill(); }
   cx.save(); cx.translate(z.X+(o.ox||0)*z.s,z.Y-(o.hop||0)*z.s); if (o.rot) cx.rotate(o.rot); cx.scale(face*u,1); cx.imageSmoothingEnabled=true; cx.drawImage(img,-m.fx*f,-m.fy*f,128*f,128*f); cx.restore(); }
 // draws him in a pose. false means nothing of his is ready yet
-function lfMan(p,w0,k,face,helm,o){ const w=lfWho(w0), kit=lfKit(w0), cell=lfCell(w,k), z=proj(p.y,p.x), half=z.s<15&&!(o&&o.full), fl=face<0; let q=lfGet(w,kit,cell,helm,fl,half), m=HERO_META[cell];
-  if (q) p._lf=[q,m,fl,cell]; else if (p._lf){ [q,m]=p._lf; } else return false;
-  const slim=m.b&&lfHeavy(w)&&cell[0]!=='g'; lfPut(q,m,z,2.5*z.s/112*hrSize(w),p._lf&&p._lf[2]?-1:1,{wide:slim?1.2:1,...o}); return true; }
+function lfMan(p,w0,k,face,helm,o){ if (MIR) face=-face; const w=lfWho(w0), kit=lfKit(w0), cell=lfCell(w,k), z=proj(p.y,p.x), half=z.s<15&&!(o&&o.full), fl=face<0, q=lfGet(w,kit,cell,helm,fl,half), m=HERO_META[cell];
+  if (q) p._lf=[q,m,fl,cell]; else if (!p._lf) return false;
+  const [q1,m1,f1,c1]=p._lf; lfPut(q1,m1,z,2.5*z.s/112*hrSize(w)*lfSc(c1),f1?-1:1,{wide:lfWide(w,c1),...o}); return true; }
 
 // ----------------------- the sidelines -----------------------
 // Each side has four benches, a cooler, a fan and a trunk. Every man off the field picks something to do, does it for a while, then picks again.
@@ -42,17 +46,20 @@ const LT={O:null,D:null};
 function lfTeam(t){ let T=LT[t]; if (T&&T.g===G) return T; const R=Math.random, mk=(k,y,x,v)=>({k,v,y,x:lfX(t,x),ty:y,tx:lfX(t,x),face:R()<0.5?1:-1,until:0,pose:'',a:R()*9});
   return LT[t]={g:G,seats:lfSeats(t).map(s=>({...s,who:null})),staff:[mk('hc',P.los,2.0,t==='O'?0:1),mk('ac',P.los+6,2.3,t==='O'?1:2),mk('tr',39,3.4,t==='O'?2:3)],react:null}; }
 const lfNow=()=>performance.now()/1000;
+// the men on each sideline are exactly this game's rosters, less whoever is on the field. A new game clears out the last one's
+function lfMuster(){ const R=G&&G.rost; if (!R||!R.us||!R.them) return; if (SIDE.r!==R){ SIDE.r=R; SIDE.p=null; SIDE.O.clear(); SIDE.D.clear(); LT.O=LT.D=null; } if (SIDE.p===P) return; const fresh=!SIDE.p; SIDE.p=P; const now=onField(P);
+  for (const [t,k] of [['O','us'],['D','them']]){ const M=SIDE[t]; for (const id of [...M.keys()]) if (now.has(id)) M.delete(id); for (const who of R[k].list) if (!now.has(who.id)&&!M.has(who.id)){ const b=benchSpot(who); M.set(who.id,{who,x:b.x,y:b.y,tx:b.x,ty:b.y,vx:0,vy:0,bench:true,role:who.pos}); } } }
 function lfPick(s,t,T,first){ const r=Math.random(), n=lfNow(), L=s.L; if (L.seat){ L.seat.who=null; L.seat=null; } L.with=null; const free=T.seats.filter(q=>!q.who), go=(x,y)=>{ s.tx=x; s.ty=clamp(y,30.5,69.5); if (first&&s.wx==null){ s.x=s.tx; s.y=s.ty; } };
   if (free.length&&r<(L.st==='sit'?0.25:0.62)){ const q=free.sort((a,b)=>Math.abs(a.y-s.y)-Math.abs(b.y-s.y))[Math.floor(Math.random()*Math.min(4,free.length))]; q.who=s; L.seat=q; L.st='sit'; L.lean=Math.random()<0.5?'s0':'s1'; L.until=n+9+Math.random()*16; go(q.x,q.y); }
   else if (r<0.74){ const c=LF_GEAR[Math.random()<0.5?0:2]; L.st='drink'; L.until=n+4+Math.random()*3; go(lfX(t,3.9),c[1]+(Math.random()<0.5?-1.5:1.5)); L.look=s.y<c[1]?1:-1; }
-  else if (r<0.86){ L.st='toss'; L.until=n+7+Math.random()*7; go(lfX(t,2.9+Math.random()*0.5),32+Math.random()*36); }
+  else if (r<0.86&&!lfHeavy(s.who)){ L.st='toss'; L.until=n+7+Math.random()*7; go(lfX(t,2.9+Math.random()*0.5),32+Math.random()*36); }
   else { L.st='stand'; L.until=n+6+Math.random()*10; go(lfX(t,2.4+Math.random()*0.9),31+Math.random()*38); L.idle=Math.random(); }
   L.t0=n; }
 function lfBusy(s){ return s.L&&s.L.moving; }
 function lfWalk(s,v,dt){ const dx=s.tx-s.x, dy=s.ty-s.y, d=Math.hypot(dx,dy); if (d<0.12){ s.vx=s.vy=0; return false; } const u=Math.min(v,d/Math.max(dt,0.001)); s.vx=dx/d*u; s.vy=dy/d*u; s.x+=s.vx*dt; s.y+=s.vy*dt; return true; }
 // what just happened, as each bench sees it
 function lfMood(){ const r=P.result; if (P.phase!=='dead'||!r||P.kick&&r.type!=='fg') return null; const g=(r.spot||0)-P.los, bad=/^(int|fumble|sack)$/.test(r.type); if (r.type==='td') return {O:P.retStart!=null?-2:2,D:P.retStart!=null?2:-2}; if (r.type==='int'||r.type==='fumble') return {O:-2,D:2}; if (bad) return {O:-1,D:1}; if (r.type==='tackle'&&g>=12) return {O:1,D:-1}; if (r.type==='fg'&&/GOOD|3/.test(r.big||'')&&!/NO/.test(r.big||'')) return {O:1,D:0}; return null; }
-{ const _s=sidelineTick; sidelineTick=function(dt){ if (!LF.ok||WD) return _s.apply(this,arguments); const n=lfNow(), mood=lfMood(), hot=mood&&LF.rp===P?null:mood; if (hot){ LF.rp=P; LF.rt=n; LF.rm=mood; } if (!mood) LF.rm=null;
+{ const _s=sidelineTick; sidelineTick=function(dt){ try{ lfMuster(); }catch(e){} if (!LF.ok) return _s.apply(this,arguments); let mood=lfMood(); if (mood&&WD) mood={O:mood.D,D:mood.O}; const n=lfNow(), hot=mood&&LF.rp===P?null:mood; if (hot){ LF.rp=P; LF.rt=n; LF.rm=mood; } if (!mood) LF.rm=null;
   // men still leaving the field finish that first, at a run
   const keep=new Map(); for (const t of ['O','D']) for (const s of SIDE[t].values()){ s.L=s.L||{st:'',t0:n,until:0,o:Math.random()*9,fresh:1}; if (s.wx==null) keep.set(s,[s.x,s.y,s.vx,s.vy]); }
   _s.apply(this,arguments); for (const [s,k] of keep) [s.x,s.y,s.vx,s.vy]=k;
@@ -69,23 +76,23 @@ function lfMood(){ const r=P.result; if (P.phase!=='dead'||!r||P.kick&&r.type!==
 // which pose a man on the sideline is in right now: [cell, facing, extras]
 function lfSidePose(s,t){ const L=s.L, n=lfNow(), o=L.o, m=LF.rm?LF.rm[t]:0, d=n-(LF.rt||0)-(o%1)*0.45, look=(P.carrier?P.carrier.y:P.los)>=s.y?1:-1; if (L.moving) { const c=hrCell(lfWho(s.who),'w',n*5.2+o); return [c,s.vy>=0?1:-1]; }
   if (m&&d>0&&!REDUCED){ const big=Math.abs(m)>1, T=big?4.2:2; if (d<T){ if (m>0){ const j=Math.floor(o*7)%6, up=big||L.st!=='sit'||j<3; if (!up) return ['s0',look]; const h=Math.abs(Math.sin(d*(6+o%2)))*(big?0.34:0.16)*Math.max(0,1-d/T);
-        return j===0?['1',look,{hop:h}]:j===1?['cl',look,{hop:Math.floor(d*6)%2*0.03}]:j===2?['hi',look,{hop:d<0.7?h:0}]:j===3?['pr',look]:j===4?(big?['d'+Math.floor(d*3.4)%3,Math.floor(d*1.7)%2?1:-1]:['cl',look]):['1',look,{hop:h*0.7}]; }
+        const yay=lfYay(s.who); return j===0?[yay,look,{hop:h}]:j===1?['cl',look,{hop:Math.floor(d*6)%2*0.03}]:j===2?['hi',look,{hop:d<0.7?h:0}]:j===3?['pr',look]:j===4?(big?['d'+Math.floor(d*3.4)%3,Math.floor(d*1.7)%2?1:-1]:['cl',look]):[yay,look,{hop:h*0.7}]; }
       if (L.st!=='sit') return [big&&o%3<1.2?'db':'dj',look]; } }
   if (L.st==='sit'){ if (L.water) return [n%2.4<1.7?'s2':'s0',1]; return [Math.floor((n+o*3)/7)%4===3?(L.lean==='s0'?'s1':'s0'):L.lean,Math.floor((n+o*5)/9)%3?look:-look]; }
-  if (L.st==='drink') return [(n-L.t0)%2.6>0.8?'s3':'0',L.look||1];
+  if (L.st==='drink') return [(n-L.t0)%2.6>0.8?'s3':'dj',L.look||1];
   if (L.st==='toss'){ const u=((n+o)%1.5)/1.5; return [u<0.1?'t0':u<0.22?'t1':'t2',look*-1,{ball:u}]; }
-  const i=L.idle, c=(n+o)%8; return [i<0.3?'dj':i<0.45&&c<3?'cl':'0',look]; }
+  const i=L.idle, c=(n+o)%8; return [i<0.4&&c<2.5?'cl':'dj',(c+i*8)%8>6?-look:look]; }
 function lfBall(X,Y,s,r){ cx.save(); cx.translate(X,Y); cx.rotate(r); cx.fillStyle='#8b4a1f'; cx.strokeStyle='#2a1406'; cx.lineWidth=Math.max(0.6,s*0.05); cx.beginPath(); cx.ellipse(0,0,0.3*s,0.18*s,0,0,7); cx.fill(); cx.stroke(); cx.strokeStyle='#fff'; cx.lineWidth=Math.max(0.6,s*0.045); cx.beginPath(); cx.moveTo(-0.1*s,-0.05*s); cx.lineTo(0.1*s,-0.05*s); cx.stroke(); cx.restore(); }
 function lfSideDraw(p,t){ const w=p.who; if (!w||!p.L) return false; const [k,f,o]=lfSidePose(p,t); if (!lfMan(p,w,k,f,false,o)) return false;
-  if (o&&o.ball!=null){ const u=o.ball, z=proj(p.y,p.x), hx=-f*0.62*z.s; const v=clamp((u-0.16)/0.84,0,1), h=1.55+(u<0.16?-0.1*Math.sin(u/0.16*3.1):Math.sin(v*Math.PI)*1.35); lfBall(z.X+hx,z.Y-h*z.s,z.s,v*12.6*f); } return true; }
-{ const _d=drawSpriteAt; drawSpriteAt=function(p,team,opts){ try{ if (LF.ok&&HR.ok&&p.bench&&p.wx==null&&!WD&&lfSideDraw(p,p.who&&SIDE.D.get(p.who.id)===p?'D':'O')) return; }catch(e){ if (!LF.err){ LF.err=1; console.error(e); } } return _d.apply(this,arguments); }; }
+  if (o&&o.ball!=null){ const u=o.ball, z=proj(p.y,p.x), hx=-(MIR?-f:f)*0.62*z.s; const v=clamp((u-0.16)/0.84,0,1), h=1.55+(u<0.16?-0.1*Math.sin(u/0.16*3.1):Math.sin(v*Math.PI)*1.35); lfBall(z.X+hx,z.Y-h*z.s,z.s,v*12.6*f); } return true; }
+{ const _d=drawSpriteAt; drawSpriteAt=function(p,team,opts){ try{ if (LF.ok&&HR.ok&&p.bench&&p.wx==null&&lfSideDraw(p,p.who&&SIDE.D.get(p.who.id)===p?'D':'O')) return; }catch(e){ if (!LF.err){ LF.err=1; console.error(e); } } return _d.apply(this,arguments); }; }
 // staff, benches and gear join the painter's list
-function lfList(list){ if (!LF.ok||WD||P.kick&&P.kick.view==='fg') return; for (const t of ['O','D']){ const T=lfTeam(t), kit=t==='O'?(MATCH.season&&MATCH.kitU?hrNorm(MATCH.kitU):{jersey:MATCH.us.c1,helmet:MATCH.us.c2}):(MATCH.season&&MATCH.kitT?hrNorm(MATCH.kitT):{jersey:MATCH.them.c1,helmet:MATCH.them.c2}), club=t==='O'?{jersey:MATCH.us.c1,helmet:MATCH.us.c2}:{jersey:MATCH.them.c1,helmet:MATCH.them.c2}, n=lfNow();
+function lfList(list){ if (!LF.ok||P.kick&&P.kick.view==='fg') return; for (const t of ['O','D']){ const T=lfTeam(t), kit=t==='O'?(MATCH.season&&MATCH.kitU?hrNorm(MATCH.kitU):{jersey:MATCH.us.c1,helmet:MATCH.us.c2}):(MATCH.season&&MATCH.kitT?hrNorm(MATCH.kitT):{jersey:MATCH.them.c1,helmet:MATCH.them.c2}), club=t==='O'?{jersey:MATCH.us.c1,helmet:MATCH.us.c2}:{jersey:MATCH.them.c1,helmet:MATCH.them.c2}, n=lfNow();
     const add=(y,x,fn)=>{ const z=proj(y,x); if (z.X<-60||z.X>W+60||z.Y>H+z.s*3||!(z.s>0)) return; list.push({side:1,p:{x,y},lf:()=>fn(z)}); };
     for (const y of LF_BY) add(y,lfX(t,4.9)+0.12,z=>{ const q=lfStaff('pb',club,0,0); if (q) lfPut(q,HERO_META.pb,z,2.5*z.s/112*1.62,1,{noShadow:1}); });
     for (const [c,y,x,f] of LF_GEAR) add(y,lfX(t,x),z=>{ const q=lfStaff(c,club,0,0); if (q) lfPut(q,HERO_META[c],z,2.5*z.s/112*f,1,{sh:0.5}); });
     for (const c of T.staff) add(c.y,c.x,z=>{ const mv=Math.hypot(c.vx||0,c.vy||0)>0.2, m=LF.rm?LF.rm[t]:0, d=n-(LF.rt||0); let k; if (c.k==='tr') k=mv?(Math.floor(n*5+c.a)%2?'r1':'r0'):c.st==='give'?(c.tape?'r3':'r2'):'r1'; else k=mv&&!(m>1)?(Math.floor(n*4+c.a)%2?'cw1':'cw0'):m>0&&d<2.6?'c3':m<0&&d<2.6?'c2':c.pose||'c0';
-      const q=lfStaff(k,club,c.v,c.face<0); if (q){ const hop=k==='c3'&&!REDUCED?Math.abs(Math.sin(d*7))*0.12:0; c._q=[q,k,c.face]; } if (c._q) lfPut(c._q[0],HERO_META[c._q[1]],z,2.5*z.s/112*(c.k==='tr'?0.93:0.99),c._q[2],{hop:k==='c3'&&!REDUCED?Math.abs(Math.sin(d*7))*0.12:0}); }); } }
+      const fc=MIR?-c.face:c.face, q=lfStaff(k,club,c.v,fc<0); if (q) c._q=[q,k,fc]; if (c._q) lfPut(c._q[0],HERO_META[c._q[1]],z,2.5*z.s/112*(c.k==='tr'?0.93:0.99),c._q[2],{hop:k==='c3'&&!REDUCED?Math.abs(Math.sin(d*7))*0.12:0}); }); } }
 
 // ----------------------- touchdowns -----------------------
 // The first men there meet him one at a time: a chest bump, a high five. Everyone else reacts in his own way. Then they finish it together.
@@ -124,13 +131,13 @@ function lfTd(p,team){ const K=TDC, L=K&&K.lf; if (!L||K.P!==P||P.phase!=='dead'
     if (L.so==='spike'&&s<0.8) return null;
     if (L.so==='slide'&&s<1.0) return ['kn',1,{noShadow:0}]; if (L.so==='sky'&&s<1.1) return ['pr',1]; if (L.so==='wink'&&s<1.0) return ['wk',1];
     const b=Math.floor(s/0.33); return L.so==='shimmy'?[b%4===3?'d3':'d2',b%2?1:-1,{hop:Math.abs(Math.sin(s*9.5))*0.05}]:L.so==='sky'||L.so==='wink'?(b%6<3?['1',1]:['cl',1]):[...lfDance(b),{hop:Math.abs(Math.sin(s*9.5))*0.07}]; }
-  const q=K.m.find(o=>o.p===p); if (!q){ if (hyp(p.vx||0,p.vy||0)>0.5||t<0.8) return null; return [p===P.qb?(t%3<1.6?'pr':'cl'):t%2.6<1.5?'cl':'1',1]; }
+  const q=K.m.find(o=>o.p===p); if (!q){ if (hyp(p.vx||0,p.vy||0)>0.5||t<0.8) return null; return [p===P.qb?(t%3<1.6?'pr':'cl'):t%2.6<1.5?'cl':lfYay(w),1]; }
   if (hyp(p.vx||0,p.vy||0)>0.6) return hyp(p.vx,p.vy)>4.2?null:run(); if (t<q.go&&!L.go2) return ['hi',1];
   if (G2>=0){ if (L.fin==='crew') return G2<0.75?['cl',1]:[...lfDance(beat),{hop:bob}];
-    if (L.fin==='photo'){ const i=L.row.indexOf(p); return L.front.includes(p)?[L.front[0]===p?'kn':'d2',L.front[0]===p?1:-1]:[['1','pr','wk','hi','d3'][i%5],1]; }
-    if (L.fin==='lift'){ if (L.two.includes(p)) return G2<0.5?['cl',face(c.y)]:['li',face(c.y),{hop:G2>1&&Math.abs(Math.sin(t*6.2))*0.05}]; const j=(q.j+Math.floor((t+q.o)*0.8))%4; return [['cl','1','hi','cl'][j],face(c.y),j===1?{hop:Math.abs(Math.sin(t*7+q.o))*0.2}:null]; } }
+    if (L.fin==='photo'){ const i=L.row.indexOf(p); return L.front.includes(p)?[L.front[0]===p?'kn':'d2',L.front[0]===p?1:-1]:[[lfYay(w),'pr',lfHeavy(w)?'hi':'wk','hi','d3'][i%5],1]; }
+    if (L.fin==='lift'){ if (L.two.includes(p)) return G2<0.5?['cl',face(c.y)]:['li',face(c.y),{hop:G2>1&&Math.abs(Math.sin(t*6.2))*0.05}]; const j=(q.j+Math.floor((t+q.o)*0.8))%4; return [['cl',lfYay(w),'hi','cl'][j],face(c.y),j===1?{hop:Math.abs(Math.sin(t*7+q.o))*0.2}:null]; } }
   if (L.cur&&L.cur.q===q){ const u=clamp((t-L.cur.t0)/L.cur.d,0,1), f=face(c.y); return L.cur.k==='bump'?['ch',f,{hop:Math.sin(u*Math.PI)*0.62,ox:f*Math.sin(u*Math.PI)*0.22}]:['hi',f]; }
-  if (q.kind&&!q.met) return ['hi',face(c.y)]; const j=(q.j+Math.floor((t+q.o)*0.95))%5; return j===0?['pr',1]:j===1?[...lfDance(Math.floor(t/0.36))]:j===2?['1',face(c.y),{hop:Math.abs(Math.sin(t*6.5+q.o))*0.16}]:['cl',face(c.y),{hop:Math.floor(t*6+q.o)%2*0.03}]; }
+  if (q.kind&&!q.met) return ['hi',face(c.y)]; const j=(q.j+Math.floor((t+q.o)*0.95))%5; return j===0?['pr',1]:j===1?[...lfDance(Math.floor(t/0.36))]:j===2?[lfYay(w),face(c.y),{hop:Math.abs(Math.sin(t*6.5+q.o))*0.16}]:['cl',face(c.y),{hop:Math.floor(t*6+q.o)%2*0.03}]; }
 { const _d=drawSpriteAt; drawSpriteAt=function(p,team,opts){ try{ if (TDC&&TDC.lf&&LF.ok&&HR.ok&&!p.bench&&team!=='R'){ const k=lfTd(p,team); if (k&&lfMan(p,p.who,k[0],k[1],true,{full:1,...k[2]})){ const o=pickPose(p,team); p._rk=o.k; p._rf=o.face; return; }
     } }catch(e){ if (!LF.err2){ LF.err2=1; console.error(e); } } return _d.apply(this,arguments); }; }
 // the photo itself
