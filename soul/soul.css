@@ -1,0 +1,14 @@
+  /* close-ups between plays, and the handshake picker */
+  #soCam{position:absolute;left:0;right:0;top:50%;bottom:0;opacity:0;pointer-events:none;transition:opacity .18s;overflow:hidden;z-index:4;background:#1a1226}
+  #soCam.on{opacity:1} #soCam.full.on{pointer-events:auto;z-index:29}
+  #soCam canvas{position:absolute;inset:0;width:100%;height:100%}
+  #soCam .soCap{position:absolute;left:calc(14px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));background:#fff7ea;color:#24131f;padding:6px 12px 6px 11px;border-radius:4px;border-bottom:3px solid var(--tc);max-width:46vw;box-shadow:0 6px 18px rgba(20,6,28,.4)}
+  #soCam .soCap b{display:block;font:700 15px/1.15 Rubik,sans-serif} #soCam .soCap span{display:block;font:500 12px/1.25 Rubik,sans-serif;color:#6d5663}
+  @media (orientation:portrait){#soCam{display:none}}
+  #soPick{position:absolute;inset:0;z-index:93;background:rgba(24,10,34,.9);display:flex;align-items:center;justify-content:center;animation:penIn .25s both;font-family:Rubik,sans-serif;color:#fff} #soPick.out{opacity:0;transition:opacity .25s}
+  #soPick .spIn{width:min(760px,calc(100% - 28px - env(safe-area-inset-left) - env(safe-area-inset-right)));max-height:100%;display:flex;flex-direction:column;gap:10px;padding:10px 0;box-sizing:border-box}
+  #soPick .spHd b{display:block;font-size:22px;font-weight:800;line-height:1.1} #soPick .spHd span{font-size:14px;color:#e3cfe0}
+  #soPick .spRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;min-height:0} #soPick .spRow button{border:2px solid transparent;border-radius:12px;background:linear-gradient(#5b3a5e,#8a4a52 62%,#2f6a44 62.5%,#28583c);padding:0 0 9px;color:#fff;font:700 15px Rubik,sans-serif;overflow:hidden;cursor:pointer} #soPick .spRow button.on{border-color:#ffd9a0}
+  #soPick .spRow canvas{width:100%;height:min(190px,46vh);touch-action:manipulation} #soPick .spRow b{display:block;padding-top:6px}
+  #soPick .spGo{align-self:flex-end;border:0;border-radius:10px;background:#ffd9a0;color:#2a1322;font:800 16px Rubik,sans-serif;padding:11px 22px;min-height:44px;cursor:pointer} #soPick .spGo:disabled{opacity:.4}
+  .soSt{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px} .soSt>div{background:#241a33;border-radius:8px;padding:7px 10px} .soSt b{display:block;font-size:13px} .soSt span{font-size:11.5px;color:#bba9c4}
