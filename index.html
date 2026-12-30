@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Dime">
 <meta name="theme-color" content="#0b1020">
 <link rel="manifest" href="manifest.webmanifest">
+<script>/* a tagged link keeps its tag when added to the Home Screen (stats/README.md) */(function(){ var m=/[?&]from=(tiktok|instagram|youtube|reddit|friends)(?=&|$)/i.exec(location.search); if (m) document.querySelector('link[rel=manifest]').href='manifest-'+m[1].toLowerCase()+'.webmanifest'; })();</script>
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 
 <meta name="claude:search" content="A playable handheld football game in landscape with a broadcast-style sideline camera. You call a play against a read of the defense, slide the quarterback with your left thumb, and pull back with your right thumb like a slingshot to throw bullets or lobs, then steer the receiver and flick to juke. Pixel players on a perspective green field with a yellow first-down line, in the spirit of Retro Bowl style arcade football games.">
@@ -9303,7 +9304,7 @@ function otSay(t){ let e=$('otSay'); if (!e){ e=document.createElement('div'); e
 { const _s=showDriveChoice; showDriveChoice=function(){ const r=_s.apply(this,arguments), t=G.ot&&otNeed(false), p=$('drvBox')&&$('drvBox').querySelector('p'); if (t&&p) p.insertAdjacentHTML('beforeend','<br><b style="color:#ffd84a">'+t+'</b>'); return r; }; }
 { const off=()=>{ const e=$('otSay'); if (e) e.classList.remove('on'); }, _d=doSnap, _b=banner, _s=szShow; doSnap=function(){ off(); return _d.apply(this,arguments); }; banner=function(r){ if (r) off(); return _b.apply(this,arguments); }; szShow=function(){ off(); return _s.apply(this,arguments); }; }
 </script>
-<script id="dimeStats">window.DIME_B='1798636444';
+<script id="dimeStats">window.DIME_B='1798638526';
 // ======================= PLAY STATS (stats/README.md) =======================
 // Anonymous: a random ID per install, no name, no location. Off switch behind the ? button during a game.
 (function(){
@@ -9318,15 +9319,17 @@ function otSay(t){ let e=$('otSay'); if (!e){ e=document.createElement('div'); e
  function dayNo(t){ var d=new Date(t); return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5); }
  var off=get('dime.telOff')==='1'||navigator.globalPrivacyControl===true;
  var had=false; try{ for (var i=0;i<localStorage.length;i++) if (/^dime/i.test(localStorage.key(i))) had=true; }catch(e){}
- var id=null, first=0, opens=0, ses=null, lastIn=Date.now(), acc={menu:0,season:0,quick:0,tutorial:0}, busy=false;
+ var id=null, first=0, opens=0, src='direct', ses=null, lastIn=Date.now(), acc={menu:0,season:0,quick:0,tutorial:0}, busy=false;
+ // ?from=tiktok on a shared link: where this player first came from, kept from then on
+ function from(){ var m=/[?&]from=([a-z0-9_-]{1,20})(?=&|$)/i.exec(location.search); return m?m[1].toLowerCase():'direct'; }
  function who(){ var o=null; try{ o=JSON.parse(get('dime.tel')||'null'); }catch(e){}
-  if (!o||!o.id){ o={id:v7(Date.now()),first:Date.now(),opens:0,early:had}; }
-  id=o.id; first=o.first; opens=o.opens; return o; }
+  if (!o||!o.id){ o={id:v7(Date.now()),first:Date.now(),opens:0,early:had,from:from()}; }
+  id=o.id; first=o.first; opens=o.opens; src=o.from=o.from||'direct'; return o; }
  function q(){ try{ var a=JSON.parse(get('dime.telQ')||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
  var app=navigator.standalone===true||(window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches));
  var dev=/iPhone|iPod/.test(navigator.userAgent)?'iPhone':/iPad/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(navigator.userAgent)?'Android':'computer';
  function ev(name,props){ if (off||!id||!ses) return; var now=Date.now(), a=q(), p={ $session_id:ses.id, $process_person_profile:false, $geoip_disable:true, $ip:'0.0.0.0', $lib:'dime',
-   version:(get('dime.telV')||''), home_screen_app:!!app, device:dev, day:dayNo(now)-dayNo(first), visit:opens };
+   version:(get('dime.telV')||''), home_screen_app:!!app, device:dev, source:src, day:dayNo(now)-dayNo(first), visit:opens };
   for (var k in props||{}) p[k]=props[k];
   a.push({uuid:v7(now),event:name,distinct_id:id,properties:p,timestamp:new Date(now).toISOString()}); if (a.length>CAP) a=a.slice(-CAP); set('dime.telQ',JSON.stringify(a)); }
  function send(){ if (off||!KEY||busy||navigator.onLine===false) return; var a=q().slice(0,50); if (!a.length) return; busy=true;
@@ -9368,7 +9371,7 @@ function otSay(t){ let e=$('otSay'); if (!e){ e=document.createElement('div'); e
  set('dime.telV',window.DIME_B||''); visit(); send();
 })();
 </script><!--/dimeStats-->
-<script>(function(){ var B='1798636444', pend=false;
+<script>(function(){ var B='1798638526', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';

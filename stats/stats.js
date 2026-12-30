@@ -12,15 +12,17 @@
  function dayNo(t){ var d=new Date(t); return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5); }
  var off=get('dime.telOff')==='1'||navigator.globalPrivacyControl===true;
  var had=false; try{ for (var i=0;i<localStorage.length;i++) if (/^dime/i.test(localStorage.key(i))) had=true; }catch(e){}
- var id=null, first=0, opens=0, ses=null, lastIn=Date.now(), acc={menu:0,season:0,quick:0,tutorial:0}, busy=false;
+ var id=null, first=0, opens=0, src='direct', ses=null, lastIn=Date.now(), acc={menu:0,season:0,quick:0,tutorial:0}, busy=false;
+ // ?from=tiktok on a shared link: where this player first came from, kept from then on
+ function from(){ var m=/[?&]from=([a-z0-9_-]{1,20})(?=&|$)/i.exec(location.search); return m?m[1].toLowerCase():'direct'; }
  function who(){ var o=null; try{ o=JSON.parse(get('dime.tel')||'null'); }catch(e){}
-  if (!o||!o.id){ o={id:v7(Date.now()),first:Date.now(),opens:0,early:had}; }
-  id=o.id; first=o.first; opens=o.opens; return o; }
+  if (!o||!o.id){ o={id:v7(Date.now()),first:Date.now(),opens:0,early:had,from:from()}; }
+  id=o.id; first=o.first; opens=o.opens; src=o.from=o.from||'direct'; return o; }
  function q(){ try{ var a=JSON.parse(get('dime.telQ')||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
  var app=navigator.standalone===true||(window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches));
  var dev=/iPhone|iPod/.test(navigator.userAgent)?'iPhone':/iPad/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(navigator.userAgent)?'Android':'computer';
  function ev(name,props){ if (off||!id||!ses) return; var now=Date.now(), a=q(), p={ $session_id:ses.id, $process_person_profile:false, $geoip_disable:true, $ip:'0.0.0.0', $lib:'dime',
-   version:(get('dime.telV')||''), home_screen_app:!!app, device:dev, day:dayNo(now)-dayNo(first), visit:opens };
+   version:(get('dime.telV')||''), home_screen_app:!!app, device:dev, source:src, day:dayNo(now)-dayNo(first), visit:opens };
   for (var k in props||{}) p[k]=props[k];
   a.push({uuid:v7(now),event:name,distinct_id:id,properties:p,timestamp:new Date(now).toISOString()}); if (a.length>CAP) a=a.slice(-CAP); set('dime.telQ',JSON.stringify(a)); }
  function send(){ if (off||!KEY||busy||navigator.onLine===false) return; var a=q().slice(0,50); if (!a.length) return; busy=true;
