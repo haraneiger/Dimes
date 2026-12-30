@@ -4,7 +4,7 @@
 const SO_SRC='/*SOSRC*/';
 Object.assign(HERO_META,/*SOMETA*/);
 const SO={ok:false};
-{ const im=new Image(); im.onload=()=>{ try{ const c=document.createElement('canvas'); c.width=im.width; c.height=im.height; const g=c.getContext('2d',{willReadFrequently:true}); g.drawImage(im,0,0); SO.w=im.width; SO.h=im.height/2; SO.px=g.getImageData(0,0,im.width,im.height).data; Object.assign(JR_FIX,{da1:[61,48],da1H:[61,56],hf1:[62,66],hf2:[68,62],nn1:[61,58]}); SO.ok=true; }catch(e){} }; im.src=SO_SRC; }
+{ const im=new Image(); im.onload=()=>{ try{ const c=document.createElement('canvas'); c.width=im.width; c.height=im.height; const g=c.getContext('2d',{willReadFrequently:true}); g.drawImage(im,0,0); SO.w=im.width; SO.h=im.height/2; SO.px=g.getImageData(0,0,im.width,im.height).data; Object.assign(JR_FIX,{da1:[61,48],da1H:[61,56],gr3:[58,57],hf3:[61,76],hf3H:[60,74],wh1:[60,73],wh1H:[60,71],nn1:[63,70],hf0:[65,57],hf5:[64,57],hf0H:[62,57],hf5H:[65,57]}); SO.ok=true; }catch(e){} }; im.src=SO_SRC; }
 const SO_SHAKE=8, SO_DUO=15;            // touchdowns together before they get a handshake, and before they are a duo
 const soKey=p=>{ p=p&&(p.ref||p); return p?p.first+'_'+p.last+'_'+p.pos:''; };
 const soS=()=>MATCH.season&&SEASON?SEASON:null;
@@ -32,9 +32,9 @@ const SO_HS={
   lift:{n:'Going up',by:'bro',s:[['lo','lo',.36,{gap:1.7,hit:1}],['fb','fb',.36,{gap:2.15,hit:1}],['hi','hi',.6,{gap:1.35,hop:.75,hit:1}],['cl','cl',.65]]},
   chicken:{n:'Chicken run',by:'goof',s:[['ck','ck',.24],['ck','ck',.24,{away:1}],['ck','ck',.24],['ck','ck',.24,{away:1}],['ch','ch',.5,{bump:1}],['sh','sh',.75]]},
   miss:{n:'The miss',by:'goof',s:[['hi','lo',.5,{gap:1.4}],['lo','hi',.5,{gap:1.4}],['sh','sh',.65],['fb','fb',.45,{gap:2.15,hit:1}],['d3','d3',.6,{away:1}]]},
-  steppers:{n:'Side by side',by:'show',s:[['fb','fb',.36,{gap:2.15,hit:1}],['gr0','gr0',.18,{gap:2.5}],['gr4','gr4',.09,{gap:2.5}],['gr1','gr1',.18,{gap:2.5,away:1}],['gr4','gr4',.09,{gap:2.5,away:1}],['gr0','gr0',.18,{gap:2.5}],['gr5','gr5',.1,{gap:2.3}],['gr2','gr2',.26,{gap:2.5}],['gr3','gr3',.5,{gap:2.3,away:1}]]},
-  hitters:{n:'Heavy hitters',by:'hot',s:[['lo','lo',.34,{gap:1.7,hit:1}],['hf0','hf0',.32,{gap:2.1}],['hf1','hf1',.34,{gap:2.1}],['hf0','hf0',.32,{gap:2.1,away:1}],['hf2','hf2',.6,{gap:2.1,away:1}]]},
-  dabs:{n:'Dab it up',by:'kid',s:[['hi','hi',.38,{gap:1.35,hit:1}],['da0','da0',.24,{gap:2}],['da1','da1',.8,{gap:2,away:1}],['fb','fb',.45,{gap:2.15,hit:1}]]},
+  steppers:{n:'Side by side',by:'show',s:[['fb','fb',.36,{gap:2.15,hit:1}],['er','er',.55,{gap:1.5,away:1}],['hi','hi',.42,{gap:1.35,hit:1}],['d3','d3',.75,{gap:1.6,away:1}]]},
+  hitters:{n:'Heavy hitters',by:'hot',s:[['lo','lo',.34,{gap:1.7,hit:1}],['ch','ch',.46,{bump:1}],['fb','fb',.34,{gap:2.15,hit:1}],['ch','ch',.46,{bump:1}],['yl','yl',.7]]},
+  dabs:{n:'Dap it up',by:'kid',s:[['lo','lo',.28,{gap:1.7,hit:1}],['fb','fb',.28,{gap:2.15,hit:1}],['lo','lo',.28,{gap:1.7,hit:1}],['hi','hi',.36,{gap:1.35,hit:1}],['db','db',.7]]},
   after:{n:'After you',by:'kid',s:[['bo','no',.5],['no','bo',.5],['bo','bo',.4,{gap:2.2}],['fb','fb',.4,{gap:2.15,hit:1}],['1','1',.75,{hop:.35}]]},
   check:{n:'Double check',by:'kid',s:[['ne','ne',.5],['fb','fb',.3,{gap:2.15,hit:1}],['fb','fb',.3,{gap:2.15,hit:1}],['db','db',.55],['hi','hi',.6,{gap:1.35,hop:.45,hit:1}]]} };
 const soLen=q=>q.reduce((a,s)=>a+s[2],0);
@@ -71,7 +71,7 @@ const soFind=(S,k,ab)=>{ const r=S.rosters[ab||S.me]; return r&&[...r.list,...r.
 
 // ----------------------- drawing -----------------------
 // the big men have their own versions of the talking and shouting poses
-const SO_BIG={gr1:'gr0H',gr3:'gr2H',da0:'g1',hf0:'spH',hf2:'hf1H',wh0:'spH',nn1:'nn0H',nn2:'nn0H',d0:'g0',d1:'g1',d2:'g2',d3:'prH',ck:'g0',er:'g3',wk:'prH',no:'lsH',hs:'ylH',st:'s0H',tw:'s0H',bh:'s0H',lf:'s1H'};
+const SO_BIG={gr4:'gr3H',hf4:'hf2H',da0:'g1',d0:'g0',d1:'g1',d2:'g2',d3:'prH',ck:'g0',er:'g3',wk:'prH',no:'lsH',hs:'ylH',st:'s0H',tw:'s0H',bh:'s0H',lf:'s1H'};
 const soCell=(w,k)=>lfHeavy(w)?SO_BIG[k]||(HERO_META[k+'H']?k+'H':k):k;
 // a little run of poses: [pose, seconds, {away, hop}]; the last one is held
 function soRun(q,t,loop){ const L=q.reduce((a,s)=>a+s[1],0); if (loop) t%=L; let i=0; while (i<q.length-1&&t>=q[i][1]) t-=q[i++][1]; const s=q[i], o=s[2]||{}; return {i,cell:s[0],dir:o.away?-1:1,hop:o.hop?Math.abs(Math.sin(Math.min(1,t/s[1])*Math.PI*(o.hop<0.25?2:1)))*o.hop:0,t,o}; }
@@ -80,18 +80,20 @@ function soRun(q,t,loop){ const L=q.reduce((a,s)=>a+s[1],0); if (loop) t%=L; let
 const SO_SOLO={ show:[[['er',.65],['er',.5,{away:1}],['d2',.35],['d3',.5]],[['kn',.75],['er',.7],['wk',.6]]], ice:[[['no',1.9]],[['ls',1.9]]], hot:[[['sp',.4],['yl',.9],['pt',.6]],[['1',.4,{hop:.3}],['yl',.7],['yl',.6,{away:1}]]], bro:[[['pr',.8],['ar',1.1]],[['cl',.5],['pr',.7],['ar',.8]]], goof:[[['ck',.24],['ck',.24,{away:1}],['ck',.24],['ck',.24,{away:1}],['sh',.8]],[['d0',.33],['d1',.33],['db',.45],['sh',.7]]], kid:[[['db',.9],['ne',.35],['1',.65,{hop:.35}]],[['pr',.6],['db',.6],['1',.7,{hop:.35}]]] };
 const SO_ACT={ show:[['d2',.32],['d2',.32,{away:1}],['er',.6],['wk',.7]], ice:[['no',.8],['fb',1.1]], hot:[['yl',.7],['ch',.45,{hop:.5}],['yl',.8]], bro:[['hi',.5],['ar',1.4]], goof:[['ck',.24],['ck',.24,{away:1}],['ck',.24],['lo',.5],['sh',.7]], kid:[['ne',.4],['hi',.5],['1',1,{hop:.3}]] };
 const SO_REACT={ show:[['cl',.5],['d2',.32],['d2',.32,{away:1}],['er',.8]], ice:[['ls',1.1],['no',.9]], hot:[['yl',.7],['ch',.45,{hop:.5}],['1',.8,{hop:.2}]], bro:[['cl',.5],['ar',1.4]], goof:[['lo',.6],['db',.5],['d3',.8]], kid:[['bo',.6],['cl',.5],['1',.9,{hop:.3}]] };
-// the dances everybody knows. Each man has one he's known for; Ice almost never bothers
-const SO_AW={away:1}, SO_DANCE={
-  griddy:[['gr0',.17],['gr4',.09,{hop:.1}],['gr1',.17,SO_AW],['gr4',.09,{away:1,hop:.1}],['gr0',.17],['gr4',.09,{hop:.1}],['gr1',.17,SO_AW],['gr4',.09,{away:1,hop:.1}],['gr2',.2],['gr5',.09,{hop:.1}],['gr3',.2,SO_AW],['gr5',.09,{away:1,hop:.1}],['gr2',.2],['gr5',.09,{hop:.1}],['gr3',.26,SO_AW]],
+// the dances everybody knows, timed off footage of the people who made them famous. One man, on his own: nobody joins in, they watch him the way they are.
+// griddy: bent over, both arms swinging back and through, a heel down on every step, and he covers ground (SO_GO yards a second), goggles on the way out
+// folks: forearms rolling, arms up, a knee up, slam. whip: the arm comes round to the wheel and he leans on it, then the nae nae, rocking
+const SO_AW={away:1}, SO_GO=1.8, soX=(n,...q)=>Array.from({length:n},()=>q).flat(), SO_ROLL=o=>soX(3,['hf0',.1,o],['hf5',.1,o]), SO_DANCE={
+  griddy:[...soX(4,['gr0',.16],['gr1',.1],['gr2',.16],['gr1',.1]),...soX(4,['gr3',.18],['gr4',.14,{hop:.05}]),['gr0',.16],['gr1',.1],['gr2',.16],['gr1',.1]],
   dab:[['da0',.3],['da1',.8],['da0',.22,SO_AW],['da1',.95,SO_AW]],
-  folks:[['hf0',.34],['hf1',.3],['hf2',.32],['hf0',.34,SO_AW],['hf1',.3,SO_AW],['hf2',.5,SO_AW]],
-  whip:[['wh0',.26],['wh1',.72],['nn2',.13],['nn0',.27],['nn2',.13],['nn1',.27],['nn2',.13],['nn0',.27],['nn2',.13],['nn1',.36]] };
-const SO_SIG={show:['griddy','whip','griddy','dab'],hot:['folks','folks','folks','dab'],goof:['whip','griddy','dab','whip'],kid:['dab','griddy','whip','griddy'],bro:['whip','griddy','folks','whip'],ice:['dab']};
-const soSig=p=>{ const l=SO_SIG[soul(p)]; return l[Math.floor(lfHash(soKey(p)+'/dance')*l.length)]; };
+  folks:[...SO_ROLL(),['hf1',.16],['hf4',.26],['hf1',.14],['hf2',.38],['hf3',.5],...SO_ROLL(),['hf1',.16,SO_AW],['hf4',.26,SO_AW],['hf1',.14,SO_AW],['hf2',.38,SO_AW],['hf3',.65,SO_AW]],
+  whip:[['wh0',.28],['wh1',.32],['wh1',.3,{rot:-.13}],['wh1',.3,{rot:.07}],['wh0',.28,SO_AW],['wh1',.32,SO_AW],['wh1',.3,{away:1,rot:-.13}],['wh1',.3,{away:1,rot:.07}],...soX(5,['nn0',.25],['nn1',.25])] };
+const SO_SIG={show:['griddy','griddy','griddy','whip'],hot:['folks','folks','folks','dab'],goof:['whip','whip','whip','griddy'],kid:['griddy','dab','griddy','whip'],bro:['whip','folks','whip','dab'],ice:['dab']};
+// how he signs it off, and how a teammate watches it
+const SO_END={show:[['er',.7]],hot:[['yl',.7]],goof:[['sh',.8]],kid:[['1',.7,{hop:.3}]],bro:[['pr',.7]],ice:[['no',.8]]}, SO_WATCH={show:[['cl',.8],['er',.8]],hot:[['yl',.8],['pt',.7]],goof:[['d0',.3],['d1',.3],['cl',.7]],kid:[['1',.7,{hop:.25}],['db',.8]],bro:[['cl',9]],ice:[['no',9]]};
+const soSig=p=>{ const l=SO_SIG[soul(p)]; return l[Math.floor(lfHash(soKey(p)+'/dance')*l.length)]; }, soSum=q=>q.reduce((a,s)=>a+s[1],0);
 HERO_META.da1.nf=HERO_META.da1H.nf=1;
-// one frame of a dance; a lineman turns round where the others switch arms
-const soStep=(w,r,t,f)=>[soCell(w,r.cell),(f||1)*r.dir*(r.cell==='nn1'&&lfHeavy(w)?-1:1),{hop:r.hop,rot:soRock(r.cell,t)}];
-const soRock=(c,t)=>/^(nn|wh1)/.test(c)&&!REDUCED?Math.sin(t*9)*0.055:0;
+const soStep=(w,r,f)=>{ const d=(f||1)*r.dir; return [soCell(w,r.cell),d,{hop:r.hop,rot:r.o.rot&&!REDUCED?d*r.o.rot*Math.sin(Math.min(1,r.t/0.24)*Math.PI*0.5):0}]; };
 { const _t=tdStart; tdStart=function(r){ _t.apply(this,arguments); try{ const K=TDC; if (!K||K.P!==P||!K.lf||K.so||!SO.ok||!K.c.who) return; const c=K.c, o=soMate(P,c); if (!o||!o.who||o===c) return; { const x=clamp(K.ex,13,CFG.fieldW-9); if (x!==K.ex){ K.ex=x; K.Tr=clamp(hyp(K.ex-K.x0,K.ey-K.y0)/7.5,K.Tr,1.5); } /* in from the sideline, so the camera can reach them */ } const S=soS(), k=soPair(c.who,o.who), hs=S&&soHs(k), g=soG(), W_=CFG.fieldW;
   // somebody he had a handshake with is gone: he starts it, and nobody is there
   let sad=null; if (S&&S.soul&&!hs) for (const q in S.soul.b){ const b=S.soul.b[q], me=soKey(c.who), two=q.split('|'); if (!b.h||b.sad||!two.includes(me)||(g.sad||[]).includes(q)) continue; const gone=two.find(x=>x!==me); if (!soFind(S,gone)){ sad=[q,b.h]; break; } }
@@ -99,24 +101,31 @@ const soRock=(c,t)=>/^(nn|wh1)/.test(c)&&!REDUCED?Math.sin(t*9)*0.055:0;
   let q=K.m.find(x=>x.p===o); if (!q){ q={p:o,i:9,at:null,o:Math.random()*9,j:0}; K.m.unshift(q); if (K.m.length>(K.big?8:5)) K.m.pop(); }
   // the passer is often half a field away: he comes in from the edge of the shot
   const half=0.5*W/sMid(), edge=K.ey-half-1; if (o.y<edge){ o.y=edge; o.x=lerp(o.x,K.ex,0.6); }
-  const pa=soul(c.who), pb=soul(o.who), first=!g.tds; g.tds=(g.tds||0)+1; const steps=hs&&SO_HS[hs]?SO_HS[hs].s:null, his=g.dn||(g.dn={}), id=c.who.id, dn=!sad&&Math.random()<(pa==='ice'?0.15:steps?0.35:his[id]?0.6:1)?soSig(c.who):null, both=dn&&!steps&&pb!=='ice'&&Math.random()<0.75; if (dn) his[id]=1;
-  const solo=dn?SO_DANCE[dn]:sad?[...SO_HS[sad[1]].s.slice(0,2).map(s=>[s[0],s[2]+0.35]),['no',.7],['dj',.9]]:SO_SOLO[pa][Math.floor(Math.random()*SO_SOLO[pa].length)];
-  K.so={o,q,pa,pb,steps,solo,sad,dn,both,len:steps?soLen(steps):both?SO_DANCE[dn].reduce((a,s)=>a+s[1],0):2,tp:null,z:0,hit:-1,grp:K.big||!steps&&!sad&&(first||Math.random()<0.4)}; K.T=9; K.lf.at=1e9; if (!K.so.grp) K.lf.fin='loose'; else if (dn&&!steps&&Math.random()<0.65) K.lf.fin='crew';
-  K.lf.row=[c,...K.m.map(x=>x.p)].slice(0,K.big?7:6); q.kind=null; q.tx=K.ex; q.ty=K.ey-1.7; q.go=0.1;
-  K.m.filter(x=>x!==q).forEach((x,i)=>{ x.kind=null; x.tx=clamp(K.ex+1.5+0.5*(i%2),1,W_-1); x.ty=clamp(K.ey+[2.1,-3.7,3.6,-5.2,4.9,-6.6,6.1][i%7],99,109.4); x.go=0.35+i*0.16; });
+  const pa=soul(c.who), pb=soul(o.who), first=!g.tds; g.tds=(g.tds||0)+1; const steps=hs&&SO_HS[hs]?SO_HS[hs].s:null, his=g.dn||(g.dn={}), id=c.who.id, dn=!sad&&Math.random()<(pa==='ice'?0.15:steps?0.35:his[id]?0.6:1)?soSig(c.who):null; if (dn) his[id]=1;
+  const solo=dn?[...SO_DANCE[dn],...SO_END[pa]]:sad?[...SO_HS[sad[1]].s.slice(0,2).map(s=>[s[0],s[2]+0.35]),['no',.7],['dj',.9]]:SO_SOLO[pa][Math.floor(Math.random()*SO_SOLO[pa].length)];
+  K.so={o,q,pa,pb,steps,solo,sad,dn,len:steps?soLen(steps):2,tp:null,z:0,hit:-1,face:1,grp:K.big||!dn&&!steps&&!sad&&(first||Math.random()<0.4)}; K.T=9; K.lf.at=1e9; if (!K.so.grp) K.lf.fin='loose';
+  // the griddy goes somewhere: across the end zone from where he came in, or back out of it if he was already deep
+  if (dn==='griddy'){ const d=K.y0<104.6?1:-1, y=clamp(K.y0+d*0.5,100.4,108.6), T=soSum(SO_DANCE.griddy), e=clamp(y+d*SO_GO*T,101.6,107.5); K.ey=y; K.Tr=clamp(hyp(K.ex-K.x0,y-K.y0)/7.5,0.25,1.5); K.so.go={a:y,b:e,T}; K.so.face=d; } K.so.cy=K.ey;
+  K.lf.row=[c,...K.m.map(x=>x.p)].slice(0,K.big?7:6); q.kind=null; q.tx=K.ex; q.ty=K.ey-1.7; q.go=0.1; if (dn){ q.tx=clamp(K.ex-1.3,1,W_-1); q.ty=clamp(K.so.go?Math.min(K.so.go.a,K.so.go.b)-1.6:K.ey-3.1,98.6,109); K.so.wait=1; }   /* room to dance */
+  K.m.filter(x=>x!==q).forEach((x,i)=>{ x.kind=null; x.tx=clamp(K.ex+(dn?2.6:1.5)+0.5*(i%2),1,W_-1); x.ty=clamp(K.ey+[2.1,-3.7,3.6,-5.2,4.9,-6.6,6.1][i%7],99,109.4); x.go=0.35+i*0.16; });
   if (g.b&&k in g.b&&K.big&&K.lead>0&&S) g.m.push({a:soKey(c.who),k:'gw',w:S.week,y:S.year||0,o:MATCH.them.ab,po:MATCH.game&&MATCH.game.po?1:0}); }catch(e){ console.error(e); } }; }
 { const _t=tdTick; tdTick=function(dt){ const K=TDC; _t.apply(this,arguments); const S=K&&K.so; if (!S||TDC!==K||K.P!==P) return; const t=K.t, o=S.o;
-  if (S.tp==null){ const L=S.solo.reduce((a,s)=>a+s[1],0), d=hyp(S.q.tx-o.x,S.q.ty-o.y); if (d>2) o.y+=Math.min(4.5*dt,d-2)*(S.q.ty>o.y?1:-1); const min=K.Tr+(S.steps?S.dn?L:Math.min(1.1,L):S.dn?L:Math.min(1.9,L)); if (t>min&&(d<0.25||t>4.2)){ S.tp=t; o.x=S.q.tx; o.y=S.q.ty; if (S.sad) S.tp=t-S.len; } }
-  if (S.tp!=null){ const u=t-S.tp; if (S.steps&&u<S.len){ const s=soDuo(S.steps,0,u); if (s.i!==S.hit){ S.hit=s.i; if (s.hit) setTimeout(()=>{ if (TDC===K){ try{ SFX.slap(); }catch(e){} P.shake=Math.max(P.shake||0,0.035); } },110); } } if (u>=S.len&&!S.done){ S.done=1; if (S.grp) K.lf.at=t; K.T=S.grp?t+(S.dn?3.6:3.1):t+0.7; } }
-  { const crew=S.dn&&S.done&&S.grp&&K.lf.fin==='crew'&&t<K.T-0.25, quiet=S.dn&&t>K.Tr+0.3&&!S.done||crew||S.tp!=null&&t>S.tp-0.05&&t-S.tp<S.len; S.crew=crew; if (quiet!==!!S.q0){ S.q0=quiet; const b=$('banner'); b.style.transition='opacity .25s'; b.style.opacity=quiet?0:1; } }
-  const on=S.tp!=null&&t-S.tp<S.len?(S.steps?1:0.8):t>K.Tr&&S.tp==null?(S.dn?0.85:0.5):S.crew?0.62:0; S.z+=(on-S.z)*Math.min(1,dt*(on>S.z?4.5:3)); }; }
-{ const _l=lfTd; lfTd=function(p,team){ const K=TDC, S=K&&K.so; if (!S||K.P!==P||P.phase!=='dead'||team==='D'||p.hud||!p.who) return _l.apply(this,arguments); const c=K.c, me=p===c, t=K.t; { const L=K.lf; if (S.dn&&L.fin==='crew'&&L.go2&&t>L.go2+0.5&&(me||K.m.some(x=>x.p===p))&&(hyp(p.vx||0,p.vy||0)<0.6||t>L.go2+0.95)){ if (soul(p.who)==='ice'&&!me) return [soCell(p.who,'ls'),1,{}]; const r=soRun(SO_DANCE[S.dn],t-L.go2-0.5,true); return soStep(p.who,r,t); } }
+  if (S.go&&t>K.Tr){ const u=clamp((t-K.Tr)/S.go.T,0,1); K.ey=lerp(S.go.a,S.go.b,u); K.c.y=K.ey; }
+  if (S.wait&&t>K.Tr+soSum(SO_DANCE[S.dn])+0.15){ S.wait=0; S.q.tx=K.ex; S.q.ty=K.ey-1.7; S.q.at=null; S.q.go=0; }
+  S.cy+=((S.go&&S.tp==null&&S.wait?lerp((S.go.a+S.go.b)/2,K.ey,0.35):S.wait?K.ey:K.ey-0.85)-S.cy)*Math.min(1,dt*3.5);
+  if (S.tp==null){ const L=S.solo.reduce((a,s)=>a+s[1],0), d=hyp(S.q.tx-o.x,S.q.ty-o.y); if (d>2) o.y+=Math.min(4.5*dt,d-2)*(S.q.ty>o.y?1:-1); const min=K.Tr+(S.steps?S.dn?L:Math.min(1.1,L):S.dn?L:Math.min(1.9,L)); if (t>min&&!S.wait&&(d<0.25||t>Math.max(4.2,min+1.6))){ S.tp=t; o.x=S.q.tx; o.y=S.q.ty; if (S.sad) S.tp=t-S.len; } }
+  if (S.tp!=null){ const u=t-S.tp; if (S.steps&&u<S.len){ const s=soDuo(S.steps,0,u); if (s.i!==S.hit){ S.hit=s.i; if (s.hit) setTimeout(()=>{ if (TDC===K){ try{ SFX.slap(); }catch(e){} P.shake=Math.max(P.shake||0,0.035); } },110); } } if (u>=S.len&&!S.done){ S.done=1; if (S.grp) K.lf.at=t; K.T=S.grp?t+3.1:t+0.7; } }
+  { const quiet=S.dn&&t>K.Tr+0.3&&!S.done||S.tp!=null&&t>S.tp-0.05&&t-S.tp<S.len; if (quiet!==!!S.q0){ S.q0=quiet; const b=$('banner'); b.style.transition='opacity .25s'; b.style.opacity=quiet?0:1; } }
+  const on=S.tp!=null&&t-S.tp<S.len?(S.steps?1:0.8):t>K.Tr&&S.tp==null?(S.go&&S.wait?0.7:S.dn?0.85:0.5):0; S.z+=(on-S.z)*Math.min(1,dt*(on>S.z?4.5:3)); }; }
+{ const _l=lfTd; lfTd=function(p,team){ const K=TDC, S=K&&K.so; if (!S||K.P!==P||P.phase!=='dead'||team==='D'||p.hud||!p.who) return _l.apply(this,arguments); const c=K.c, me=p===c, t=K.t;
   if (!me&&p!==S.o) return _l.apply(this,arguments); if (me&&t<K.Tr) return null; const w=p.who, ex=r=>[soCell(w,r.cell),r.face,{hop:r.hop,ox:r.ox}];
-  if (S.tp!=null&&t-S.tp<S.len){ const u=t-S.tp; if (S.both){ const r=soRun(S.solo,u); return soStep(w,r,u); } if (S.steps) return ex(soDuo(S.steps,me?0:1,u,lfHeavy(c.who)||lfHeavy(S.o.who))); const r=soRun((me?SO_ACT:SO_REACT)[me?S.pa:S.pb],u), dir=me?-1:1; return [soCell(w,r.cell),dir*r.dir,{hop:r.hop,ox:r.cell==='fb'||r.cell==='ar'?-dir*0.12:r.cell==='ch'?dir*0.3:0}]; }
-  if (S.tp==null){ if (me){ const r=soRun(S.solo,t-K.Tr); return soStep(w,r,t,S.sad?-1:1); } if (hyp(S.q.tx-p.x,S.q.ty-p.y)>0.6) return hyp(p.vx||0,p.vy||0)>1?null:_l.apply(this,arguments); return [soCell(w,S.pb==='ice'?'ls':'cl'),1,{}]; }
+  if (S.tp!=null&&t-S.tp<S.len){ const u=t-S.tp; if (S.steps) return ex(soDuo(S.steps,me?0:1,u,lfHeavy(c.who)||lfHeavy(S.o.who))); const r=soRun((me?SO_ACT:SO_REACT)[me?S.pa:S.pb],u), dir=me?-1:1; return [soCell(w,r.cell),dir*r.dir,{hop:r.hop,ox:r.cell==='fb'||r.cell==='ar'?-dir*0.12:r.cell==='ch'?dir*0.3:0}]; }
+  if (S.tp==null){ if (me){ const r=soRun(S.solo,t-K.Tr); return soStep(w,r,S.sad?-1:S.face); } if (hyp(S.q.tx-p.x,S.q.ty-p.y)>0.6) return hyp(p.vx||0,p.vy||0)>1?null:_l.apply(this,arguments); if (S.wait){ const r=soRun(SO_WATCH[S.pb],t,true); return [soCell(w,r.cell),K.c.y>=p.y?1:-1,{hop:r.hop}]; } return [soCell(w,S.pb==='ice'?'ls':'cl'),1,{}]; }
   if (S.sad&&me) return ['dj',-1,{}]; return _l.apply(this,arguments); }; }
 // the camera leans in on the two of them
-{ const _m=muZoom; muZoom=function(){ _m.apply(this,arguments); const K=TDC, S=K&&K.P===P&&K.so; if (!S||S.z<0.01||REDUCED) return; const q=proj(K.ey-0.85*Math.min(1,S.z*2),K.ex,1.1), z=1+1.25*S.z*S.z*(3-2*S.z), tx=clamp(W*(0.5*S.z+q.X/W*(1-S.z))-q.X*z,W-W*z,0), ty=clamp(H*(0.6*S.z+q.Y/H*(1-S.z))-q.Y*z,H-H*z,0); cx.translate(tx,ty); cx.scale(z,z); }; }
+{ const _m=muZoom; muZoom=function(){ const A=cx.getTransform(); _m.apply(this,arguments); const K=TDC, S=K&&K.P===P&&K.so; if (!S||S.z<0.01||REDUCED) return; const B=cx.getTransform(), q=proj(S.cy,K.ex,1.1), z=1+1.25*S.z*S.z*(3-2*S.z);
+  // the touchdown camera has already moved the picture (A to B): aim from where he is on the screen now, wherever on the field he scored
+  const aim=(a0,e0,a,e,v,L,f)=>clamp((lerp(a*v+e,a0*L*f+e0,S.z)-e)/a-v*z,(a0*L+e0-e)/a-L*z,(e0-e)/a); cx.translate(aim(A.a,A.e,B.a,B.e,q.X,W,0.5),aim(A.d,A.f,B.d,B.f,q.Y,H,0.6)); cx.scale(z,z); }; }
 // right after the whistle: a drop or an interception, each in his own way
 const SO_DROP={show:[['sh',1.3],['er',.8]],ice:[['no',3]],hot:[['yl',.45],['hs',1.0],['dj',1]],bro:[['pr',.9],['cl',1.2]],goof:[['sh',.9],['db',.5],['sh',1]],kid:[['db',1.1],['ne',1.4]]};
 { const _d=drawSpriteAt; drawSpriteAt=function(p,team,o){ try{ const r=P.result; if (SO.ok&&HR.ok&&!REDUCED&&!DEMO&&!WD&&!TUT&&team==='O'&&!p.bench&&!p.hud&&r&&P.phase==='dead'&&!P.kick&&p.who&&(P.deflect&&P.deflect.kind==='drop'&&r.type==='inc'&&P.deflect.r===p||r.type==='int'&&p===P.qb)){ const t=(performance.now()-deadReal)/1000-0.45; if (t>0&&t<2.2&&hyp(p.vx||0,p.vy||0)<1.1&&!(p.stumble>0)){ const s=soRun(SO_DROP[soul(p.who)],t); if (lfMan(p,p.who,soCell(p.who,s.cell),s.dir,s.cell!=='hs',{full:1,hop:s.hop})) return; } } }catch(e){ if (!SO.e1){ SO.e1=1; console.error(e); } } return _d.apply(this,arguments); }; }
@@ -137,11 +146,11 @@ const SO_SAY={ // the one talking
   goof:{bad:[['sh',1],['ta',.7],['ck',.24],['ck',.24,{away:1}],['ck',.24],['sh',1]],good:[['ck',.24],['ck',.24,{away:1}],['ck',.24],['hi',.7],['sh',.8]],calm:[['ta',.9],['sh',.9],['ck',.3],['ck',.3,{away:1}]],tense:[['sh',1],['ta',1]]},
   kid:{bad:[['ne',1],['ta',.8],['bo',.8]],good:[['1',1,{hop:9}],['hi',.7]],calm:[['ta',1],['ne',.9]],tense:[['ne',1.3],['ta',.8]]} };
 const SO_HEAR={ // the one listening
-  show:{bad:[['ls',.9],['sh',1.2],['ls',1]],good:[...SO_DANCE.griddy,['er',.8]],calm:[['ls',1.5],['wk',.8]],tense:[['ls',2]]},
+  show:{bad:[['ls',.9],['sh',1.2],['ls',1]],good:[['er',.9],['d2',.32],['d2',.32,{away:1}],['wk',.8]],calm:[['ls',1.5],['wk',.8]],tense:[['ls',2]]},
   ice:{bad:[['no',2.6],['ls',2]],good:[['no',1.1],['fb',1],['no',1]],calm:[['ls',2.4],['no',1.4]],tense:[['no',3]]},
   hot:{bad:[['ls',.9],['yl',.7],['pt',.8],['dj',1]],good:[['yl',.9],['1',.8,{hop:9}]],calm:[['dj',2],['ta',.8]],tense:[['dj',1],['yl',.8]]},
   bro:{bad:[['pr',1],['ls',1.4],['cl',.8]],good:[['cl',.8],['hi',.7],['ar',1]],calm:[['ls',1.6],['ar',1]],tense:[['ls',1.2],['cl',.8]]},
-  goof:{bad:[['ls',.8],['sh',1.1],['db',.8]],good:[...SO_DANCE.whip],calm:[['ls',1],['ck',.26],['ck',.26,{away:1}],['ls',1]],tense:[['ls',1],['sh',1]]},
+  goof:{bad:[['ls',.8],['sh',1.1],['db',.8]],good:soX(6,['nn0',.27],['nn1',.27]),calm:[['ls',1],['ck',.26],['ck',.26,{away:1}],['ls',1]],tense:[['ls',1],['sh',1]]},
   kid:{bad:[['ne',1.5],['bo',.7],['ne',1.3]],good:[['db',.8],['1',.9,{hop:9}]],calm:[['ls',1.4],['ne',1]],tense:[['ne',3]]} };
 const SO_ALONE={ show:[['er',1],['d3',.8],['wk',1],['d2',.4],['d2',.4,{away:1}]], ice:[['ls',2.6],['no',2.4]], hot:[['yl',.9],['pt',.8],['yl',.8,{away:1}],['dj',1]], bro:[['cl',1.2],['ta',1.2],['pr',1]], goof:[['ck',.26],['ck',.26,{away:1}],['ck',.26],['ck',.26,{away:1}],['sh',1],['d3',.8]], kid:[['ne',1.7],['pr',.9],['ne',1.4]] };
 const SO_SAD={ show:[['st',1.3],['s1',1.6]], ice:[['tw',4]], hot:[['bh',1.8],['st',1.1],['bh',1.4]], bro:[['tw',1.8],['s0',1.4]], goof:[['bh',1.6],['s0',1.4]], kid:[['bh',4]] };

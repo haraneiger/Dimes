@@ -6,9 +6,10 @@ D=os.path.dirname(os.path.abspath(__file__))+'/'; L=D+'../life/'
 src=open(L+'build.py').read(); src=src[:src.index('P={}\n')].replace("S=D+'src/'","S=SRC"); g={'__file__':L+'build.py','SRC':D+'src/','__name__':'lifebuild'}; exec(compile(src,'lifebuild','exec'),g)
 cell,anchor,B=g['cell'],g['anchor'],g['B']
 P={}
-for f,ks in dict(fire='sp yl pt hs',talk='ta ls ar sh',hands='lo fb bo sa',char='no ck ne er',sit2='st tw bh lf',heavy='taH ylH shH ptH',hhands='loH fbH boH saH',hchar='lsH arH neH spH',griddy='gr0 gr1 gr2 gr3',between='gr4 gr5 nn2 hf2',dab='da0 da1 hf0 hf1',whip='wh0 wh1 nn0 nn1',hgriddy='gr0H gr4H gr2H gr5H',hdance='da1H hf1H wh1H nn0H').items():
-    for i,k in enumerate(ks.split()): P[k]=(f,i)
-OPEN='sp yl pt hs ck lf ylH ptH st spH gr0 gr1 gr2 gr3 gr4 gr5 nn0 nn1 nn2 wh0 wh1 gr0H gr4H gr2H gr5H wh1H nn0H'.split(); OVER='sa er bh hs sp saH spH gr2 gr3 gr5 da1 gr2H gr5H da1H'.split()
+for f,ks in dict(fire='sp yl pt hs',talk='ta ls ar sh',hands='lo fb bo sa',char='no ck ne er',sit2='st tw bh lf',heavy='taH ylH shH ptH',hhands='loH fbH boH saH',hchar='lsH arH neH spH',griddy='gr0 gr1 gr2 gr3',step='gr4 nn1 - hf4',roll='hf0 hf5 hf0H hf5H',folks='- hf1 hf2 hf3',whip='wh0 wh1 nn0 -',dab='da0 da1 - -',hgriddy='gr0H gr1H gr2H gr3H',hfolks='- hf1H hf2H hf3H',hwhip='wh0H wh1H nn0H nn1H',hdance='da1H - - -').items():
+    for i,k in enumerate(ks.split()):
+        if k!='-': P[k]=(f,i)
+OPEN='hf5 sp yl pt hs ck lf ylH ptH st spH gr0 gr1 gr2 gr3 gr4 nn0 nn1 wh0 wh1 hf0 hf1 hf2 hf3 hf4 gr0H gr1H gr2H gr3H hf2H nn0H nn1H wh0H wh1H'.split(); OVER='sa er bh hs sp saH spH gr3 gr4 da1 gr3H da1H hf1 hf1H wh1'.split()
 ABS={}; FIX={}
 if os.path.exists(D+'fix.json'): j=json.load(open(D+'fix.json')); ABS=j.get('abs',{}); FIX=j.get('fix',{})
 cols=7; rows=-(-len(P)//cols); art=np.zeros((rows*128,cols*128,4),np.uint8); cls=np.zeros(art.shape[:2],np.uint8); meta={}
@@ -27,14 +28,14 @@ for i,(k,(f,n)) in enumerate(P.items()):
     meta[k]=dict(b=1,z=1,i=i,hx=int(hx),hy=int(hy),fy=int(ys.max()),nx=int(nx),fx=int((lo.min()+lo.max())//2),**({'o':1} if k in OPEN else {}),**({'v':1} if k in OVER else {}))
     print(k,round(float(sc),2),tk,(w,h),hx,hy,nx)
 # same height as the life/ sheets once drawn
-for f,k in dict(fire='pt',talk='ta',hands='fb',char='no',sit2='tw',heavy='taH',hhands='fbH',hchar='lsH',between='gr4',hgriddy='gr4H').items():
+for f,k in dict(fire='pt',talk='ta',hands='fb',char='no',sit2='tw',heavy='taH',hhands='fbH',hchar='lsH').items():
     u=meta[k]; sc=round({'tw':74}.get(k,95 if k[-1]=='H' else 98)/(u['fy']-u['hy']),3)
     for q,(g_,_) in P.items():
         if g_==f: meta[q]['sc']=sc
     print(f,sc)
-for f,k in dict(griddy='gr4',dab='gr4',whip='gr4',hdance='gr4H').items():
+for f,v in dict(griddy=.97,step=.99,folks=.95,roll=.95,whip=1.0,dab=.97,hgriddy=1.0,hfolks=1.0,hwhip=1.0,hdance=.99).items():
     for q,(g_,_) in P.items():
-        if g_==f: meta[q]['sc']=meta[k]['sc']
+        if g_==f: meta[q]['sc']=v
 m=np.zeros_like(art); m[...,0]=m[...,1]=m[...,2]=cls*50; m[...,3]=255
 Image.fromarray(np.concatenate([art,m],0)).save(D+'soul.png',optimize=True)
 import importlib.util as _v; _t=_v.spec_from_file_location('st',D+'../jersey/stripes.py'); _q=_v.module_from_spec(_t); _t.loader.exec_module(_q); _q.mark(D+'soul.png',D+'soul.png',len(P),rows)   # sleeve stripes, for the uniforms
