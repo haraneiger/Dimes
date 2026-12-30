@@ -1,21 +1,34 @@
-// ---- the uniform: every club wears its own symbol on the chest, its own trim on the sleeves and collar ----
-const JR_EMB=/*EMB*/;
+// ---- the uniform, cut like a real one: a block number with an outline, banded sleeves, a thin collar ----
 const JR_KIT=new Map(), JR_C=new Map();
 // whose shirt is this? The colours say so first (a man who just signed is already in the new club's kit), then his team
 function jrClub(p,kit){ if (/^#(343b52|5a6484)$/i.test(kit.jersey)) return ''; if (!JR_KIT.size) for (const id of ['throw','black','white','alt','home']) for (const t of TEAMS){ const k=clKit(t,id); JR_KIT.set((k.jersey+k.helmet).toLowerCase(),t.ab); }
-  const hit=JR_KIT.get((kit.jersey+kit.helmet).toLowerCase()); if (hit) return hit; let ab=(p.ref||p).team; if (ab==='O') ab=MATCH.us.ab; else if (ab==='D') ab=MATCH.them.ab; return JR_EMB[ab]?ab:''; }
-function jrLook(p,kit){ const ab=jrClub(p,kit), key=ab+kit.jersey+kit.helmet, o=JR_C.get(key); if (o) return o; const t=teamBy(ab), far=(c,n)=>clDist(c,kit.jersey)>=n, light=clLum(kit.jersey)>150, dark=t&&clLum(t.c1)<130?t.c1:'#1a1f33';
-  const trim=[kit.helmet,t&&t.c2,t&&t.c1,'#ffffff'].find(c=>c&&far(c,95))||(light?'#1a1f33':'#ffffff'), e=ab&&JR_EMB[ab];
-  // a colour that would vanish into this shirt is swapped for one that won't
-  const cols=e?e[0].map((c,i)=>far(c,i?70:110)?c:light?(i?clMix(dark,'#ffffff',0.35):dark):(i?trim:'#ffffff')):null;
-  const v={ab,trim,ink:light?dark:'#ffffff',emb:e?e[1]:null,cols:cols&&cols.map(hexRGB),jersey:hexRGB(kit.jersey)}; JR_C.set(key,v); return v; }
-// collar and chest. Returns how far the number moves down to make room for the symbol
-function jrFront(d,what,m,p,J,flip,cell,put){ if (m.hx==null) return 0; const tc=hexRGB(J.trim), hit=[];
-  for (let y=m.hy+8;y<m.hy+21;y++) for (let x=m.hx-11;x<m.hx+14;x++){ const i=y*128+x; if (what[i]===100&&(what[i-128]===50||what[i-129]===50&&what[i-1]!==100||what[i-127]===50&&what[i+1]!==100)) hit.push(i); } for (const i of hit) put(i*4,tc[0],tc[1],tc[2]);
-  if (!J.emb||!m.nx) return 0; const X0=m.nx-5, Y0=m.hy+17, free=(x0,y0,w,h)=>{ let n=0; for (let y=0;y<h;y++) for (let x=0;x<w;x++) if (what[(y0+y)*128+x0+x]===100) n++; return n/(w*h); };
-  const num=p.num!=null&&!/^(QB0|S0|RB0|K1)$/.test(cell); let drop=0, x0=X0, y0=Y0; const mid=free(X0,Y0,11,11)>=0.8;
-  if (mid&&(!num||free(m.nx-6,m.hy+30,12,7)>0.72)) drop=num?10:0;
-  else { // a ball or crossed arms in the way: wear it on whatever part of the chest shows, clear of the number
-    let best=null; for (let y=m.hy+12;y<m.hy+34;y++) for (let x=m.nx-25;x<m.nx+16;x++){ if (x<1||x>115||num&&x+11>m.nx-7&&x<m.nx+7&&y+11>m.hy+19&&y<m.hy+28) continue; const f=free(x,y,11,11); if (f<0.86) continue; const c=(1-f)*60+Math.abs(x+5-m.nx)*0.5+Math.abs(y-m.hy-17)*0.7; if (!best||c<best[0]) best=[c,x,y]; }
-    if (!best) return 0; x0=best[1]; y0=best[2]; }
-  for (let k=0;k<121;k++){ const c='abc'.indexOf(J.emb[k]); if (c<0) continue; const x=x0+(flip?10-k%11:k%11), i=(y0+Math.floor(k/11))*128+x; if (what[i]===100){ const q=J.cols[c]; put(i*4,q[0],q[1],q[2]); } } return drop; }
+  const hit=JR_KIT.get((kit.jersey+kit.helmet).toLowerCase()); if (hit) return hit; let ab=(p.ref||p).team; if (ab==='O') ab=MATCH.us.ab; else if (ab==='D') ab=MATCH.them.ab; return teamBy(ab)?ab:''; }
+// block numbers, 6 by 9: a bit over half the width of the chest once there are two of them and an outline
+const JR_DIG=["011110111111110011110011110011110011110011111111011110", "001100011100001100001100001100001100001100011110011110", "011110111111110011000011000110001100011000111111111111", "011110111111110011000110001110000011110011111111011110", "000110001110011110110110110110111111111111000110000110", "111111111111110000111110111111000011110011111111011110", "011110111111110000111110111111110011110011111111011110", "111111111111000011000110000110001100001100001100001100", "011110111111110011011110111111110011110011111111011110", "011110111111110011110011111111011111000011111111011110"];
+// clubs whose second colour is close to white need another one for the outline
+const JR_ACC={BUF:'#d8323e',MIA:'#ff8a5c',IND:'#d8323e',JAX:'#f0b429',CHI:'#e8822e',BAL:'#c9a03a',SF:'#e2603c',NYE:'#c9a03a'};
+function jrLook(p,kit){ const ab=jrClub(p,kit), key=ab+kit.jersey+kit.helmet, o=JR_C.get(key); if (o) return o; const t=teamBy(ab), far=(c,n)=>clDist(c,kit.jersey)>=n, light=clLum(kit.jersey)>150, dark=t&&clLum(t.c1)<130?t.c1:'#1a1f33', main=light?dark:'#f6f5f0';
+  const edge=[JR_ACC[ab],kit.helmet,t&&t.c2,t&&t.c1].find(c=>c&&far(c,95)&&clDist(c,main)>=95)||clMix(kit.jersey,light?'#ffffff':'#000000',0.45);
+  // a pale outline round a white number is mush: those clubs wear the number itself in their colour, with a dark edge
+  const pale=!light&&clLum(edge)>172, v={ab,main:hexRGB(main),edge:hexRGB(edge),num:hexRGB(pale?edge:main),rim:hexRGB(pale?clMix(kit.jersey,'#000000',0.62):edge),base:kit.jersey,light}; JR_C.set(key,v); return v; }
+// where the number goes on each pose: centred on the chest, clear of the collar and of the waist. Worked out once per pose
+const JR_AT={}; function jrAt(cell,what,m){ if (JR_AT[cell]) return JR_AT[cell]; const cloth=(x,y)=>what[y*128+x]===100; let low=0, xs=[]; for (let y=m.hy+8;y<m.hy+24;y++) for (let x=m.nx-9;x<m.nx+10;x++) if (cloth(x,y)&&what[(y-1)*128+x]===50){ if (y>low+1){ low=y; xs=[x]; } else { if (y>low) low=y; xs.push(x); } }
+  if (!low) low=m.hy+15; const v=xs.length?xs.reduce((a,b)=>a+b)/xs.length:m.nx, mid=[]; for (let y=low+5;y<low+18;y++){ let a=m.nx, b=m.nx; if (!cloth(a,y)) continue; while (a>1&&cloth(a-1,y)) a--; while (b<126&&cloth(b+1,y)) b++; if (b-a>=20&&b-a<=44) mid.push((a+b)/2); }
+  const c=mid.length?mid.sort((a,b)=>a-b)[mid.length>>1]:m.nx, cx=Math.round(c*0.65+clamp(v,c-5,c+5)*0.35); let end=low+4; while (end<120&&(cloth(cx,end)||cloth(cx,end+1)||cloth(cx,end+2))) end++; const room=end-low-11; return JR_AT[cell]={x:cx,y:low+clamp(Math.round(room*0.4),4,9)}; }
+// painted only where cloth shows, so arms and the ball pass in front of it, and with the cloth's own light and shade
+function jrFront(d,what,m,p,J,flip,cell,put){ if (m.hx==null) return; const B=hexRGB(J.base), bl=Math.max(30,B[0]*0.3+B[1]*0.59+B[2]*0.11), cloth=i=>what[i]===100, sh=i=>clamp((d[i*4]*0.3+d[i*4+1]*0.59+d[i*4+2]*0.11)/bl,0.72,1), set=(i,q)=>{ const k=0.35+0.65*sh(i); put(i*4,q[0]*k,q[1]*k,q[2]*k); };
+  // the shirt itself: everything joined to the chest
+  const A=jrAt(cell,what,m), seen=new Uint8Array(16384), q=[]; for (let y=A.y;y<A.y+12;y++) for (let x=A.x-4;x<A.x+5;x++) if (cloth(y*128+x)){ seen[y*128+x]=1; q.push(y*128+x); } while (q.length){ const i=q.pop(); for (const j of [i-1,i+1,i-128,i+128]) if (j>=0&&j<16384&&!seen[j]&&cloth(j)){ seen[j]=1; q.push(j); } }
+  // reds in and around a face were filed as cloth on some poses: inside the mouth they stay dark red, anywhere else they take the skin beside them
+  for (let y=m.hy-10;y<m.hy+16;y++) for (let x=m.hx-13;x<m.hx+14;x++){ const i=y*128+x; if (i<130||!cloth(i)||seen[i]) continue; let n=0, at=0; for (let r=1;r<4&&!at;r++) for (const j of [i-r,i+r,i-128*r,i+128*r]) if (what[j]===50){ n++; at=j; } if (!n) continue; if (y>m.hy+4&&y<m.hy+14&&x>m.hx-2&&x<m.hx+11) put(i*4,112,34,34); else put(i*4,d[at*4]*0.92,d[at*4+1]*0.9,d[at*4+2]*0.9); }
+  // sleeves: the club's colour fills the gap between the two white bands
+  const gap=[]; for (let x=1;x<127;x++) for (let y=1;y<122;y++){ if (what[(y-1)*128+x]!==250||what[y*128+x]===250) continue; let n=0; while (n<4&&cloth((y+n)*128+x)) n++; if (n&&n<4&&what[(y+n)*128+x]===250) for (let k=0;k<n;k++) gap.push((y+k)*128+x); } for (const i of gap) set(i,J.edge);
+  for (let i=129;i<16000;i++) if (!what[i]&&d[i*4+3]&&d[i*4]>d[i*4+1]+45&&(what[i-1]===250||what[i+1]===250)&&(what[i-128]===250||what[i+128]===250||what[i-128]===100||what[i+128]===100)) put(i*4,J.edge[0],J.edge[1],J.edge[2]);   // specks of the old red
+  // collar: one unbroken line under the neck
+  const neck=new Set(), sk=i=>what[i]===50; for (let y=m.hy+8;y<m.hy+24;y++) for (let x=m.hx-12;x<m.hx+15;x++){ const i=y*128+x; if (seen[i]&&cloth(i+128)&&cloth(i+256)&&(sk(i-128)||sk(i-127)&&cloth(i-1)||sk(i-129)&&cloth(i+1))) neck.add(i); }
+  for (let x=m.hx-11;x<m.hx+14;x++){ const at=x=>{ for (let y=m.hy+8;y<m.hy+25;y++) if (neck.has(y*128+x)) return y; return 0; }, a=at(x-1), b=at(x+1); if (!at(x)&&a&&b&&Math.abs(a-b)<4){ const i=Math.round((a+b)/2)*128+x; if (cloth(i)) neck.add(i); } } if (neck.size>7) for (const i of neck) put(i*4,J.main[0]*0.97,J.main[1]*0.97,J.main[2]*0.97);
+  // below the waist: a white shirt still goes with the club's own socks and trouser stripe
+  { const Y=(A.y+22)*128, pant=i=>!what[i]&&d[i*4+3]&&d[i*4+1]>150; for (let i=Y;i<16384;i++){ if (J.light&&cloth(i)&&!seen[i]) set(i,J.main); else if (!what[i]&&d[i*4+3]&&d[i*4]>d[i*4+1]+42&&Math.abs(d[i*4+1]-d[i*4+2])<26&&(cloth(i-1)||cloth(i+1)||cloth(i-128)||cloth(i+128)||pant(i-1)&&pant(i+1))) set(i,J.light?J.main:B); } }
+  if (p.num==null) return; const n=String(p.num), w=n.length*7-1, x0=A.x-(w>>1), y0=A.y+1, on=(x,y)=>{ if (y<0||y>8||x<0||x>=w) return false; const k=Math.floor(x/7), c=x-k*7; return c<6&&JR_DIG[+n[k]][y*6+c]==='1'; };
+  let all=0, vis=0; for (let y=0;y<9;y++) for (let x=0;x<w;x++) if (on(x,y)){ all++; if (cloth((y0+y)*128+x0+(flip?w-1-x:x))) vis++; } if (vis<all*0.45) return;   // mostly behind the ball or his arms: a stray corner of a number only looks like a mistake
+  for (let y=-1;y<10;y++) for (let x=-1;x<=w;x++){ const X=x0+(flip?w-1-x:x), i=(y0+y)*128+X; if (!cloth(i)) continue; if (on(x,y)) set(i,J.num); else if (on(x-1,y)||on(x+1,y)||on(x,y-1)||on(x,y+1)||on(x-1,y-1)||on(x+1,y-1)||on(x-1,y+1)||on(x+1,y+1)) set(i,J.rim); } }

@@ -36,7 +36,7 @@ for f,ks in dict(toss='t0 t1 t2 wk',dance='d0 d1 d2 d3',big='g0 g1 g2 g3',sit='s
     for i,k in enumerate(ks.split()): P[k]=(f,i)
 OPEN='wk d0 d1 d2 d3 g0 g1 g2 g3 ch hi kn cl db li dbH liH chH hiH knH clH prH'.split(); OVER='db d3 dbH'.split()
 staff={'c0':('coach',0),'c1':('coach',1),'c2':('coach',2),'c3':('coach',3),'cw0':('cwalk',0),'cw1':('cwalk',1),'r0':('staff',0),'r1':('staff',1),'r2':('staff',2),'r3':('staff',3),'pb':('props',0),'pc':('props',1),'pt':('props',2),'pf':('props',3)}
-FIX={}; ABS={'db':(30,13),'dbH':(33,14)}
+FIX={}; ABS={'db':(30,13),'dbH':(33,14),'li':(29, 30),'liH':(29, 30)}
 if os.path.exists(D+'fix.json'): FIX=json.load(open(D+'fix.json'))
 N=len(P)+len(staff); cols=7; rows=-(-N//cols); art=np.zeros((rows*128,cols*128,4),np.uint8); cls=np.zeros(art.shape[:2],np.uint8); meta={}; i=0
 for k,(f,j) in P.items():
