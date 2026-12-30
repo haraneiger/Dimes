@@ -1,0 +1,16 @@
+  /* the player cam: a canvas under the title screen's own controls */
+  #season .homeScr #lfCam{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .28s}
+  body.lfcam #season .homeScr #lfCam{opacity:1}
+  body.lfcam #season .homeScr .night,body.lfcam #season .homeScr #flashes{display:none}
+  body.lfcam #season .homeScr .shade{background:linear-gradient(90deg,rgba(38,12,44,.62) 0%,rgba(38,12,44,.28) 26%,rgba(38,12,44,0) 44%),linear-gradient(0deg,rgba(24,10,34,.62) 0%,rgba(24,10,34,0) 26%)}
+  body.lfcam #season .homeScr .beam{opacity:.5}
+  #lfCard{align-self:flex-start;flex:none;margin-top:min(48px,7vh);width:min(240px,29vw);display:grid;grid-template-columns:auto 1fr;border-radius:4px;overflow:hidden;color:#fff;opacity:0;transform:translateX(-18px);transition:opacity .25s,transform .3s cubic-bezier(.2,.9,.3,1);pointer-events:none;box-shadow:0 8px 22px rgba(24,6,30,.4)}
+  #lfCard.on{opacity:1;transform:none}
+  #lfCard .lfNo{background:var(--tc);color:var(--ti);font:400 27px/1 Bungee,sans-serif;display:flex;align-items:center;justify-content:center;min-width:56px;padding:0 8px}
+  #lfCard .lfWho{background:#fff7ea;color:#24131f;padding:7px 10px 6px;min-width:0}
+  #lfCard .lfWho b{display:block;font-size:16px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #lfCard .lfWho span{display:block;font-size:11.5px;font-weight:500;color:#6d5663;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #lfCard .lfSt{grid-column:1/3;background:rgba(36,14,40,.86);padding:6px 11px;display:flex;gap:16px;font-size:12px;font-weight:500;color:#f4dfe3;white-space:nowrap}
+  #lfCard .lfSt b{font-size:15px;font-weight:800;color:#fff}
+  @media (orientation:portrait){#lfCam,#lfCard{display:none}}
+  @media (max-width:740px){#lfCard{margin-top:6px}}
