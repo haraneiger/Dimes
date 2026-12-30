@@ -187,3 +187,7 @@ Tied after four: otStart sets G.ot={first,done} and G.after='otoss' (otToss). Bo
 
 ## Play stats
 Anonymous usage counts live in their own tag, <script id="dimeStats">, built from stats/stats.js by stats/apply.py (see stats/README.md). Keep that tag when merging; it wraps seasonFinal, quickFinal, beginSeason, tutStart and tutEnd from outside, and G.tel marks a game already counted as started.
+
+
+## READ FIRST: art and sound moved to assets/ (Dec 30, 2026)
+index.html went from 20.7 MB to 1.5 MB. Start from this file, never from an older copy or the artifact, or the split is undone. Patches anchored on base64 strings (ATLAS_SRC, TRK, STG, CR.src, LOGOS, HERO_SRC, STANDS_SRC, PW_ART, SHARE_AAC) no longer match: those hold file paths now. shAudio() is async. See load/README.md.

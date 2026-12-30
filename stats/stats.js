@@ -61,5 +61,6 @@
   function lab(){ b.textContent=off?'Off · turn on':'On · turn off'; b.setAttribute('aria-pressed',String(!off)); }
   b.onclick=function(){ off=!off; if (off){ set('dime.telOff','1'); del('dime.telQ'); del('dime.tel'); del('dime.telS'); id=ses=null; } else { del('dime.telOff'); visit(); } acc={menu:0,season:0,quick:0,tutorial:0}; lab(); };
   p.textContent='Anonymous play stats (time played, games finished) help improve Dime.'; p.appendChild(b); lab(); go.parentNode.insertBefore(p,go); });
+ window.DIME_EV=function(n,p){ ev(n,p); send(); };
  set('dime.telV',window.DIME_B||''); visit(); send();
 })();
