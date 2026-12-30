@@ -1,0 +1,4 @@
+# Play stats
+stats.js is injected by apply.py as <script id="dimeStats">. Edit stats.js, bump the version in index.html, then rerun apply.py.
+Events: game_open (a visit: opened, or back after 30+ min; returning, day = days since first visit), play_time (seconds on screen with a touch in the last 2 min, split by mode), game_start, game_finish, season_start, tutorial_start, tutorial_end.
+Data goes to PostHog using the project token in KEY. With no token, up to 500 events wait on each phone and go out once one is set. Only runs on haraneiger.github.io.

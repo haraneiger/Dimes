@@ -183,3 +183,7 @@ Auto arc is gone (saved 'auto' loads as flick). Lesson 5 teaches flick (lob1, lo
 
 ## Overtime
 Tied after four: otStart sets G.ot={first,done} and G.after='otoss' (otToss). Both teams get the ball, then next score wins (otOver); no try after a winning touchdown (otWalk). 5:00 periods, two timeouts. Regular season can tie, playoffs and quick games roll on (otMust). Their drives defer the final whistle until applyDrive has added the points (OTD). Also: a pick six or safety by your defense as time expires now counts. G.qs has a fifth column for overtime, g.ot marks the result.
+
+
+## Play stats
+Anonymous usage counts live in their own tag, <script id="dimeStats">, built from stats/stats.js by stats/apply.py (see stats/README.md). Keep that tag when merging; it wraps seasonFinal, quickFinal, beginSeason, tutStart and tutEnd from outside, and G.tel marks a game already counted as started.

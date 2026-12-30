@@ -9303,7 +9303,72 @@ function otSay(t){ let e=$('otSay'); if (!e){ e=document.createElement('div'); e
 { const _s=showDriveChoice; showDriveChoice=function(){ const r=_s.apply(this,arguments), t=G.ot&&otNeed(false), p=$('drvBox')&&$('drvBox').querySelector('p'); if (t&&p) p.insertAdjacentHTML('beforeend','<br><b style="color:#ffd84a">'+t+'</b>'); return r; }; }
 { const off=()=>{ const e=$('otSay'); if (e) e.classList.remove('on'); }, _d=doSnap, _b=banner, _s=szShow; doSnap=function(){ off(); return _d.apply(this,arguments); }; banner=function(r){ if (r) off(); return _b.apply(this,arguments); }; szShow=function(){ off(); return _s.apply(this,arguments); }; }
 </script>
-<script>(function(){ var B='1798582348', pend=false;
+<script id="dimeStats">window.DIME_B='1798636006';
+// ======================= PLAY STATS (stats/README.md) =======================
+// Anonymous: a random ID per install, no name, no location. Off switch behind the ? button during a game.
+(function(){
+ var KEY='', HOST='https://us.i.posthog.com';          // PostHog project token: write-only, meant to be public. Empty = events wait on the phone.
+ if (location.hostname!=='haraneiger.github.io') return;   // never counts test copies
+ var IDLE=120000, GAP=1800000, CAP=500;
+ function get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+ function set(k,v){ try{ localStorage.setItem(k,v); return true; }catch(e){ return false; } }
+ function del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+ function v7(t){ var b=new Uint8Array(16), i, h=''; crypto.getRandomValues(b); for (i=5;i>=0;i--){ b[i]=t%256; t=Math.floor(t/256); }
+  b[6]=b[6]&15|112; b[8]=b[8]&63|128; for (i=0;i<16;i++) h+=(b[i]+256).toString(16).slice(1)+(i===3||i===5||i===7||i===9?'-':''); return h; }
+ function dayNo(t){ var d=new Date(t); return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5); }
+ var off=get('dime.telOff')==='1'||navigator.globalPrivacyControl===true;
+ var had=false; try{ for (var i=0;i<localStorage.length;i++) if (/^dime/i.test(localStorage.key(i))) had=true; }catch(e){}
+ var id=null, first=0, opens=0, ses=null, lastIn=Date.now(), acc={menu:0,season:0,quick:0,tutorial:0}, busy=false;
+ function who(){ var o=null; try{ o=JSON.parse(get('dime.tel')||'null'); }catch(e){}
+  if (!o||!o.id){ o={id:v7(Date.now()),first:Date.now(),opens:0,early:had}; }
+  id=o.id; first=o.first; opens=o.opens; return o; }
+ function q(){ try{ var a=JSON.parse(get('dime.telQ')||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+ var app=navigator.standalone===true||(window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches));
+ var dev=/iPhone|iPod/.test(navigator.userAgent)?'iPhone':/iPad/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(navigator.userAgent)?'Android':'computer';
+ function ev(name,props){ if (off||!id||!ses) return; var now=Date.now(), a=q(), p={ $session_id:ses.id, $process_person_profile:false, $geoip_disable:true, $ip:'0.0.0.0', $lib:'dime',
+   version:(get('dime.telV')||''), home_screen_app:!!app, device:dev, day:dayNo(now)-dayNo(first), visit:opens };
+  for (var k in props||{}) p[k]=props[k];
+  a.push({uuid:v7(now),event:name,distinct_id:id,properties:p,timestamp:new Date(now).toISOString()}); if (a.length>CAP) a=a.slice(-CAP); set('dime.telQ',JSON.stringify(a)); }
+ function send(){ if (off||!KEY||busy||navigator.onLine===false) return; var a=q().slice(0,50); if (!a.length) return; busy=true;
+  var done={}; a.forEach(function(e){ done[e.uuid]=1; });
+  fetch(HOST+'/batch/',{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify({api_key:KEY,batch:a})}).then(function(r){ busy=false;
+   if (r.ok){ var l=q().filter(function(e){ return !done[e.uuid]; }); set('dime.telQ',JSON.stringify(l)); if (l.length) send(); } }).catch(function(){ busy=false; }); }
+ function keep(){ if (ses){ ses.at=Date.now(); set('dime.telS',JSON.stringify(ses)); } }
+ // a visit: opening the game, or coming back to it after 30 minutes away
+ function visit(){ if (off) return; var o=who(), s=ses; if (!s) try{ s=JSON.parse(get('dime.telS')||'null'); }catch(e){}
+  if (s&&s.id&&Date.now()-s.at<GAP){ ses=s; keep(); return; }
+  o.opens=(o.opens||0)+1; opens=o.opens; if (!set('dime.tel',JSON.stringify(o))) { off=true; return; }
+  var t=Date.now(); ses={id:v7(t),at:t}; keep(); ev('game_open',{returning:opens>1,played_before_stats:!!o.early}); }
+ function flush(){ var t=acc.menu+acc.season+acc.quick+acc.tutorial; if (t<1) return;
+  ev('play_time',{seconds:t,menu_seconds:acc.menu,season_seconds:acc.season,quick_seconds:acc.quick,tutorial_seconds:acc.tutorial}); acc={menu:0,season:0,quick:0,tutorial:0}; }
+ function safe(f){ try{ return f(); }catch(e){ return null; } }
+ function mode(){ return safe(function(){ return TUT?'tutorial':inGame()?(MATCH.game?'season':'quick'):'menu'; })||'menu'; }
+ ['pointerdown','pointermove','touchstart','keydown'].forEach(function(n){ addEventListener(n,function(){ lastIn=Date.now(); },{capture:true,passive:true}); });
+ var lastT=Date.now();
+ setInterval(function(){ var now=Date.now(), dt=now-lastT; lastT=now; if (off||document.hidden||now-lastIn>IDLE) return;
+  if (ses&&now-ses.at>=GAP){ flush(); ses=null; visit(); }      // phone left open on the table, then picked up again
+  var m=mode(); acc[m]+=Math.min(2,Math.round(dt/1000)); keep();
+  if ((m==='season'||m==='quick')&&!G.tel){ G.tel=1; ev('game_start',{mode:m}); }   // saved with the game, so resuming isn't a second start
+  if (acc.menu+acc.season+acc.quick+acc.tutorial>=60){ flush(); send(); } },1000);
+ function away(){ if (off) return; flush(); keep(); send(); }
+ document.addEventListener('visibilitychange',function(){ if (document.hidden) away(); else { lastT=lastIn=Date.now(); visit(); send(); } });
+ addEventListener('pagehide',away); addEventListener('online',send);
+ function fin(m){ safe(function(){ ev('game_finish',{mode:m,result:G.score>G.opp?'win':G.score<G.opp?'loss':'tie',points:G.score,opponent_points:G.opp}); send(); }); }
+ safe(function(){ var f=seasonFinal; seasonFinal=function(){ fin('season'); return f.apply(this,arguments); }; });
+ safe(function(){ var f=quickFinal; quickFinal=function(){ fin('quick'); return f.apply(this,arguments); }; });
+ safe(function(){ var f=beginSeason; beginSeason=function(ab){ ev('season_start',{team:ab}); return f.apply(this,arguments); }; });
+ safe(function(){ var f=tutStart; tutStart=function(){ ev('tutorial_start'); return f.apply(this,arguments); }; });
+ safe(function(){ var f=tutEnd; tutEnd=function(){ safe(function(){ if (TUT){ var s=TUT_STEPS[TUT.i].id; ev('tutorial_end',{finished:s==='end',last_step:s}); } }); return f.apply(this,arguments); }; });
+ // the switch, at the bottom of the help page (? during a game)
+ safe(function(){ var go=document.getElementById('helpGo'), p=document.createElement('p'), b=document.createElement('button'); p.style.cssText='opacity:.75;font-size:12px'; b.id='telBtn'; b.type='button';
+  b.style.cssText='font:inherit;color:inherit;background:none;border:1px solid currentColor;border-radius:8px;padding:8px 12px;margin-left:8px;min-height:36px';
+  function lab(){ b.textContent=off?'Off · turn on':'On · turn off'; b.setAttribute('aria-pressed',String(!off)); }
+  b.onclick=function(){ off=!off; if (off){ set('dime.telOff','1'); del('dime.telQ'); del('dime.tel'); del('dime.telS'); id=ses=null; } else { del('dime.telOff'); visit(); } acc={menu:0,season:0,quick:0,tutorial:0}; lab(); };
+  p.textContent='Anonymous play stats (time played, games finished) help improve Dime.'; p.appendChild(b); lab(); go.parentNode.insertBefore(p,go); });
+ set('dime.telV',window.DIME_B||''); visit(); send();
+})();
+</script><!--/dimeStats-->
+<script>(function(){ var B='1798636006', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';
