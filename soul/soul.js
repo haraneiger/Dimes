@@ -71,7 +71,7 @@ const soFind=(S,k,ab)=>{ const r=S.rosters[ab||S.me]; return r&&[...r.list,...r.
 
 // ----------------------- drawing -----------------------
 // the big men have their own versions of the talking and shouting poses
-const SO_BIG={gr4:'gr1H',hf4:'hf2H',da0:'g1',d0:'g0',d1:'g1',d2:'g2',d3:'prH',ck:'g0',er:'g3',wk:'prH',j1:'w1H',j2:'j0H',j3:'w1H',w3:'w1H',tb:'s1H',tk:'s0H',dk:'s2H',th:'s0H',no:'lsH',hs:'ylH',st:'s0H',tw:'s0H',bh:'s0H',lf:'s1H'};
+const SO_BIG={gr4:'gr1H',hf4:'hf2H',da0:'g1',d0:'g0',d1:'g1',d2:'g2',d3:'prH',ck:'g0',er:'g3',wk:'prH',j1:'w1H',j2:'j0H',j3:'w1H',w3:'w1H',tb:'s1H',tk:'s0H',dk:'s2H',th:'s0H',no:'lsH',hs:"ylH",nh:"djH",st:'s0H',tw:'s0H',bh:'s0H',lf:'s1H'};
 const soCell=(w,k)=>lfHeavy(w)?SO_BIG[k]||(HERO_META[k+'H']?k+'H':k):k;
 // a little run of poses: [pose, seconds, {away, hop}]; the last one is held
 function soRun(q,t,loop){ const L=q.reduce((a,s)=>a+s[1],0); if (loop) t%=L; let i=0; while (i<q.length-1&&t>=q[i][1]) t-=q[i++][1]; const s=q[i], o=s[2]||{}; return {i,cell:s[0],dir:o.away?-1:1,hop:o.hop?Math.abs(Math.sin(Math.min(1,t/s[1])*Math.PI*(o.hop<0.25?2:1)))*o.hop:0,t,o}; }

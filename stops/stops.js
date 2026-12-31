@@ -9,7 +9,9 @@ const dsPick=(k,L)=>{ let i=Math.floor(Math.random()*L.length); if (k+i===DS.las
 const dsOk=()=>HR.ok&&LF.ok&&SO.ok&&!REDUCED&&!DEMO&&!TUT;
 function dsStart(){ const r=P.result, D=DS.d; if (!r||P.kick||PEN||P.flags&&P.flags.length||!D||!/^(tackle|sack|inc|int|fumble)$/.test(r.type)||r.big==='OUT OF BOUNDS') return; const def=P.def.filter(p=>p.who), gain=(Number.isFinite(r.spot)?r.spot:P.los)-P.los, need=D.fd-P.los, dn=D.down, held=dn>=3&&gain<need; let a=P.tackler, lv=0, at=0.95, dk=P.deflect&&P.deflect.kind;
   if (r.type==='sack'){ lv=3; at=0.62; } else if (r.type==='inc'){ if (dk!=='pbu'&&dk!=='bat') return; a=P.deflect.d; lv=dn===4?3:2; at=0.55; } else if (r.type==='int'){ a=P.picker; lv=3; at=r.six?0.3:1.0; } else if (r.type==='fumble'){ lv=3; }
-  else { lv=held?(dn===4?3:2):gain<=0?2:gain<=3&&gain<need?1:0; if (lv===1&&Math.random()<0.25) lv=0; if (lv>1) at=0.72; } if (!a||!a.who||!def.includes(a)) return;
+  else { lv=held?(dn===4?3:2):gain<=0?2:gain<=3&&gain<need?1:0; if (lv>1) at=0.72; } if (!a||!a.who||!def.includes(a)) return;
+  // most stops get no show: he gets up and walks. The big ones always do; the middling ones now and then, and never within three plays of the last one
+  DS.k=(DS.k||0)+1; if (lv===1||lv===2&&(DS.k-(DS.lk==null?-9:DS.lk)<4||Math.random()>(held?0.65:0.3))) lv=0; if (lv>1) DS.lk=DS.k; if (!lv&&r.type==='inc') return;
   const w=dsWho(a.who), me=soul(a.who), db=/^(CB|S|NB)$/.test(hrPos(w)), c=r.type==='inc'?null:P.carrier||P.qb, L=[]; let q;
   if (lv===3) q=dn===4&&held&&r.type!=='sack'||r.type==='fumble'?[['fb',1.0,{down:1}],...dsPick(me+'b',DS_BIG[me])]:dsPick(me+'b',DS_BIG[me]); else if (lv===2) q=dk&&r.type==='inc'&&db&&Math.random()<0.6?[['CB1',1.3]]:dsPick(me+'m',DS_MID[me]); else if (lv===1) q=[[Math.random()<0.5?'cl':'pt',0.9]]; else q=[[gain>=12?'dj':'w1',1.2]];
   // clear of the man on the ground, on the side with more room. A sack takes him running
@@ -18,6 +20,7 @@ function dsStart(){ const r=P.result, D=DS.d; if (!r||P.kick||PEN||P.flags&&P.fl
   if (lv>0){ const heavy=lfHeavy(w), gang=P.gang||[], near=def.filter(p=>p!==a&&!(p.stumble>0.2)).map(p=>[hyp(p.x-tx,p.y-ty)+(gang.includes(p)?1.5:0),p]).filter(q=>q[0]<(lv===3?26:11)).sort((x,y)=>x[0]-y[0]).map(q=>q[1]), n=lv===3?2:lv===2?1:Math.random()<0.5?1:0;
     near.slice(0,n).forEach((p,i)=>{ const side=i?-1:Math.sign(p.y-ty)||1, k=lv===3&&!i?(Math.random()<0.5?'ch':'tp'):Math.random()<0.6?'tp':'bp', gap=k==='ch'?0.95:0.92+(heavy?0.12:0); L.push({p,at:gang.includes(p)?1.1:0.35+0.25*i,go:[clamp(tx+0.05,1,CFG.fieldW-1),ty+side*gap],v:5.6,face:-side,k,mate:1,hold:k==='ch'?0.6:0.75,wait:at+mv+(lv===1?0.3:lv===2?0.55:0.9+0.5*i)}); });
     if (lv>1) near.slice(n).filter(p=>p.y>P.los-2.5).slice(0,lv===3?3:2).forEach((p,i)=>L.push({p,at:0.7+0.35*i+Math.random()*0.3,q:[[['cl',1.3]],[['yl',1.0]],[['pt',1.1]]][(i+Math.floor(Math.random()*3))%3],len:1.2,face:Math.sign(ty-p.y)||1})); }
+  if (lv>1) DS.T=Math.max(DS.T,...L.map(o=>o.mate?o.wait+o.hold+0.7:o===L[0]?0:Math.min(o.at+o.len,DS.T+0.5)));   // it is over when the last of them is done
   for (const o of L){ o.w=dsWho(o.p.who); o.p._lf=null; o.g=0; o.warm=[...new Set([...(o.go?(o.v>4?['j0','j1','j2','j3']:['w0','w1','w2','w3']):[]),...(o.q||[]).map(z=>z[0]),...(o.k?[o.k,'cl']:[])])]; } DS.A=L; }
 // where everyone is in it, once a frame
 function dsTick(dt){ if (!P) return; if (P!==DS.P){ DS.P=P; DS.A=null; DS.t=0; DS.did=0; } if (P.phase==='presnap'||P.phase==='live') DS.d=WD?{down:WD.down,fd:WD.fd}:{down:G.down,fd:G.fd}; if (P.phase!=="dead") return;
@@ -31,8 +34,8 @@ const dsOf=p=>DS.A&&DS.P===P?DS.A.find(o=>o.p===p):null;
 // the men in it join the huddle when they're done, not before
 { const _h=hudStep; hudStep=function(p){ if (DS.A&&dsOf(p)&&DS.t<DS.T) return; return _h.apply(this,arguments); }; }
 { const _r=render; render=function(){ try{ dsTick(Math.min(0.05,rdt||1/60)); }catch(e){ if (!DS.err){ DS.err=1; console.error(e); } } return _r.apply(this,arguments); }; }
-// on their drives your defense gets the same moment: a big stop holds the next snap back a beat
-{ const _w=wdTick; wdTick=function(dt){ const W_=WD; if (W_&&W_.state==='post'&&DS.A&&DS.P===P&&DS.lv>1&&!TV.on&&W_.t>1.55&&DS.t<DS.T&&!W_.tvS) W_.t=1.55; return _w.apply(this,arguments); }; }
+// on their drives your defense gets the same moment: a big stop holds the next snap back until it has played out, and 1.0 is also short of the point where the sideline shot would cut in
+{ const _w=wdTick; wdTick=function(dt){ const W_=WD; if (W_&&W_.state==='post'&&DS.A&&DS.P===P&&DS.lv>1&&!TV.on&&W_.t>1.0&&DS.t<DS.T&&!W_.tvS) W_.t=1.0; return _w.apply(this,arguments); }; }
 // the man who scored has no number out there either; the bench does
 { const _f=hrField; hrField=function(p,w){ if (p&&!p.bench&&w) arguments[1]=dsWho(w); return _f.apply(this,arguments); }; }
 // the big ones get a moment: the camera walks in on them and the playbook waits for it. A tap still skips
