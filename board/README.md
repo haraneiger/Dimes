@@ -3,5 +3,5 @@
 - Upright, rounded, in Rubik like the rest of the game (the family is still called Blade in the code). Down and distance sits next to the score of the team with the ball. A yellow label only ever means a flag. Playoffs get silver, the championship gold.
 - The small shape lives in the strip under the near sideline: no part of the field is covered. On iPhones resize() moves that sideline up to leave room for the home bar.
 - The old #bug is still in the page, hidden. The game writes the clock, downs and scores there and the playbook reads them; the Blade reads them too. T/O moved out of it (its dashes are the timeouts left).
-- blHide fades people on the near bench where they pass behind the bar (used in life/life.js lfPut).
+- People on the near sideline are solid all the way across and simply stand behind the bar. Don't fade them there: it looks like they vanish and come back.
 - After editing: apply.py, then bump `var B='...'` and version.txt. Font: Barlow Condensed italic, cut down to capitals and digits (FONT-LICENSE).

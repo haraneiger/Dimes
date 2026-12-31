@@ -76,8 +76,6 @@ function blTick(){ if (!G||!P||!MATCH) return; const now=performance.now(), e=BL
   if (pour!==BL.po){ const p=e.pour, r=BL.who===1, was=BL.po; BL.po=pour; p.classList.toggle('p0',pour===0); if (pour===1&&was!==1){ p.style.transition='none'; p.style.clipPath=r?'inset(-30px 0 -10px 100%)':'inset(-30px 100% -10px 0)'; e.cut.style.transition='none'; e.cut.style.left=r?px(w-6):'-6px'; void p.offsetWidth; p.style.transition=''; e.cut.style.transition=''; e.cut.style.opacity=1; e.cut.style.left=r?'-6px':px(w-6); setTimeout(()=>{ e.cut.style.opacity=0; },470); }
     p.style.clipPath=pour===1?'inset(-30px 0 -10px 0)':(pour===2)!==r?'inset(-30px 0 -10px 100%)':'inset(-30px 100% -10px 0)'; } }
 function blPop(e){ if (REDUCED) return; e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); }
-// people on the near bench are only heads above the bar: fade them out where they pass behind it
-function blHide(z){ if (!BL.on||QC||z.Y<proj(camY,-0.6).Y+2) return 1; const a=BL.x0-(QC?2:54), b=BL.x1+2; return z.X<=a||z.X>=b?1:clamp(1-Math.min(z.X-a,b-z.X)/14,0,1); }
 { const _b=bugTick; bugTick=function(){ const r=_b.apply(this,arguments); try{ blTick(); }catch(e){ if (!BL.err){ BL.err=1; console.error(e); } } return r; }; }
 { const _t=tvFrame; tvFrame=function(){ const r=_t.apply(this,arguments); try{ blTick(); }catch(e){ if (!BL.err){ BL.err=1; console.error(e); } } return r; }; }   // the field stops drawing during a TV shot, the scoreboard doesn't
 // iPhones keep a strip at the bottom for the home bar: the near sideline moves up just enough for the bar to sit between the two

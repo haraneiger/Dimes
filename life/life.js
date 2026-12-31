@@ -33,7 +33,7 @@ function lfStaff(cell,kit,v,flip){ const key='#'+cell+kit.jersey+v+(flip?'f':'')
   for (let y=0;y<128;y++) for (let x=0;x<128;x++){ const s=((Y0+y)*W+X0+x)*4; if (!S[s+3]) continue; const i=(y*128+x)*4, t=S[off+s], k=S[s]/128; let o=[S[s],S[s+1],S[s+2]]; if (t===50) o=[sk[0]*Math.pow(k,0.9),sk[1]*Math.pow(k,1.05),sk[2]*Math.pow(k,1.12)]; else if (t===100) o=shadeTo(K.j,S[s]/255,0.8,0.3); else if (t===200) o=[hc[0]*k,hc[1]*k,hc[2]*k]; d[i]=o[0]; d[i+1]=o[1]; d[i+2]=o[2]; d[i+3]=255; }
   g.putImageData(D,0,0); lfSpent(t0); return lfKeep(key,c); }
 // put a man (or a cooler) on the field at world (y,x)
-function lfPut(img,m,z,f,face,o){ o=o||{}; const u=o.wide||1, al=(o.alpha==null?1:o.alpha)*(typeof blHide==='function'?blHide(z):1); if (al<=0.02) return; const g0=cx.globalAlpha; cx.globalAlpha=g0*al; if (!o.noShadow){ cx.fillStyle='#00000055'; cx.beginPath(); cx.ellipse(z.X,z.Y,(o.sh||0.62)*z.s,0.2*z.s,0,0,7); cx.fill(); }
+function lfPut(img,m,z,f,face,o){ o=o||{}; const u=o.wide||1, al=(o.alpha==null?1:o.alpha); if (al<=0.02) return; const g0=cx.globalAlpha; cx.globalAlpha=g0*al; if (!o.noShadow){ cx.fillStyle='#00000055'; cx.beginPath(); cx.ellipse(z.X,z.Y,(o.sh||0.62)*z.s,0.2*z.s,0,0,7); cx.fill(); }
   cx.save(); cx.translate(z.X+(o.ox||0)*z.s,z.Y-(o.hop||0)*z.s); if (o.rot) cx.rotate(o.rot); cx.scale(face*u,o.sy||1); cx.imageSmoothingEnabled=true; cx.drawImage(img,-m.fx*f,-m.fy*f,128*f,128*f); cx.restore(); cx.globalAlpha=g0; }
 // draws him in a pose. false means nothing of his is ready yet
 function lfMan(p,w0,k,face,helm,o){ const sd=o&&o.side; if (MIR&&!sd) face=-face; const w=lfWho(w0), kit=lfKit(w0), cell=lfCell(w,k), z=sd?lfP(p.y,p.x):proj(p.y,p.x), half=z.s<15&&!(o&&o.full), fl=face<0, q=lfGet(w,kit,cell,helm,fl,half), m=HERO_META[cell];
