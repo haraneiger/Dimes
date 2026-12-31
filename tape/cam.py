@@ -5,6 +5,7 @@ js='/*tapecam*/\n'+open(D+'cam.js',encoding='utf8').read()+'/*/tapecam*/\n'; a,b
 if a in s: i=s.index(a); s=s[:i]+js+s[s.index(b)+len(b):]
 else:
     m='// ---- the caption bar: when, who, what\n'; assert s.count(m)==1; s=s.replace(m,js+m)
+if 'TPC.e||BC.e' in s: open(I,'w',encoding='utf8').write(s); print('tapecam in'); raise SystemExit   # the hooks below are in, and cam/ has since built on them
 def r(x,y,n=1):
     global s
     if y in s: return
