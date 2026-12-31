@@ -9,4 +9,6 @@ for n,f,after in (('book','book.js','/*/strip*/\n'),('bookcss','book.css','/*/st
 a="ck.innerHTML='<b>'+$('bugDD').textContent+'</b> '+$('bugQ').textContent+' '+$('bugClk').textContent+' <span class=\"'+(+pcl<=5?'hot':'')+'\">'+pcl+'</span>';"   # the header clock is drawn by book.js
 if a in s: assert s.count(a)==1; s=s.replace(a,'bkClock();')
 assert "bkClock(); } }" in s
+x,y='try{ if (!rpLive()) return; if (P.phase','try{ if (!rpLive()&&(DEMO||TUT||WD)) return; if (P.phase'   # rpQuick: quick games keep the last play too, for the replay behind the playbook
+if x in s: assert s.count(x)==1; s=s.replace(x,y)
 open(I,'w',encoding='utf8').write(s); print('book in')

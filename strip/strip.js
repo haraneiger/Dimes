@@ -28,7 +28,7 @@ function tpCall(m){ const p=m.split(' · '), d=p[0].match(/^\d(?:st|nd|rd|th) & 
 function tpFit(){ const t=TP.in.querySelector('.tx'); if (t) while (t.children.length>1&&t.scrollWidth>t.clientWidth+1) t.lastChild.remove(); }
 function tpSet(h,key){ if (TP.key===key) return; TP.key=key; clearTimeout(TP.tm); if (!TP.el.classList.contains('on')||REDUCED){ TP.in.innerHTML=h; tpFit(); TP.el.classList.remove('swap'); return; } TP.el.classList.add('swap'); TP.tm=setTimeout(()=>{ TP.in.innerHTML=h; tpFit(); TP.el.classList.remove('swap'); },140); }
 function tpTick(){ if (!G||!P) return; const cl=$('calls'), up=!WD&&!DEMO&&!cl.classList.contains('mini')&&cl.offsetHeight>60; if (TP.up!==up){ TP.up=up; document.body.classList.toggle('pbUp',up); } const off=!SND.on; if (TP.off!==off){ TP.off=off; $('sndBtn').classList.toggle('off',off); }
-  const n=performance.now(); let on=false; if (G.tossed&&!G.final&&!up&&$('season').style.display==='none'){
+  const n=performance.now(); let on=false; if (G.tossed&&!G.final&&$('season').style.display==='none'){
     if (P.kick&&P.kick.view==='fg'){ const k=P.kick, t=k.opp?MATCH.them:MATCH.us, K=k.opp?k.who:((rostersFor(G).us.by.K||{}).short||''); tpSet(tpWrap(t,K||t.ab,k.pat?'<span><b>Extra point</b></span>':tpN(k.dist||fgDist(G),'yard field goal')),'k'+K+(k.pat?'x':k.dist||'')); on=true; }
     else     if (WD){ const h=WD.msg&&!(WD.fgv&&!WD.fgDone)?tpCall(WD.msg):''; if (h){ tpSet(h,'w'+h); on=true; } }
     else if ((P.phase==='presnap'&&!P.kick||P.phase==='dead')&&!G.pendDrive){ if (TP.P!==P&&P.phase==='dead'||TP.G!==G){ if (TP.G!==G) TP.last=null; TP.P=P; TP.G=G; TP.i=0; TP.at=n; TP.lo=TP.ln||0; TP.list=tpItems(); } if (!TP.list.length&&n-TP.at>900){ TP.list=tpItems(); TP.at=n; }
