@@ -3,5 +3,5 @@
 
 - **Specks on helmets.** iPhone Safari changes some pixels by a notch when a page reads a canvas back. Our art maps store what each pixel is by exact value, so those pixels went unpainted. Every map read goes through `pxClean` / `pxMask`. Any new art that is read back must do the same. To see it on a computer, add +-1 noise to getImageData.
 - **Helmet outline.** `suitEdge` gives the drawn gold outline the helmet's own shade.
-- **Numbers.** `suitNum` lays his number on his chest in play and in replays; `suitPin` keeps it on the same spot through a run.
+- **No numbers** on the men in the play. They were tried on Dec 31, 2026 and taken out: too busy at that size.
 - **Replays.** `suitStand` and `suitSide` draw the fans, wall, far bench and staff; camera `lo` is the low sideline view used behind the playbook (book/).

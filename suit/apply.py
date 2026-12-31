@@ -1,4 +1,4 @@
-# clean helmets and numbers for the men in the play. Puts suit.js into ../index.html after the bench (bench/), and the few hooks it needs. Safe to run again
+# clean helmets for the men in the play. Puts suit.js into ../index.html after the bench (bench/), and the few hooks it needs. Safe to run again
 import os,re
 D=os.path.dirname(os.path.abspath(__file__))+'/'; R=D+'../'; I=R+'index.html'; s=open(I,encoding='utf8').read()
 x='/*suit*/\n'+open(D+'suit.js',encoding='utf8').read()+'/*/suit*/\n'
@@ -11,6 +11,8 @@ for f in ('heroes/heroes.js','heroes/heroes.built.js','kicks/kickview.js','life/
     t=open(R+f,encoding='utf8').read(); n=clean(t)
     if n!=t: open(R+f,'w',encoding='utf8').write(n)
 for a,b in (("i+=4,j++) m[j]=d[i];","i+=4,j++) m[j]=pxMask(d[i]);"),
-  ("    cx.drawImage(IMG,atlasX,atlasY,m.w,m.h,-m.ax*f,-m.ay*f,m.w*f,m.h*f);\n    if (pose.ballAt","    cx.drawImage(IMG,atlasX,atlasY,m.w,m.h,-m.ax*f,-m.ay*f,m.w*f,m.h*f); suitLay(p.who,srcK,a.fs<0,m,f);\n    if (pose.ballAt")):
+):
     if b not in s: assert s.count(a)==1,(s.count(a),a); s=s.replace(a,b)
+s=s.replace(' suitLay(p.who,srcK,a.fs<0,m,f);','')
+assert 'suitLay' not in s
 open(I,'w',encoding='utf8').write(s); print('suit in')
