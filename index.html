@@ -4082,13 +4082,13 @@ const DECALS={};
 function decal(key,w,h,paint){ if (DECALS[key]) return DECALS[key]; const c=document.createElement('canvas'); c.width=w; c.height=h; paint(c.getContext('2d'),w,h); return DECALS[key]=c; }
 function drawGround(cv_,y0,y1,xFar,xNear,alpha){
   if (QC) return drawGroundQ(cv_,y0,y1,xFar,xNear,alpha);
-  const a=proj(y0,xFar), b=proj(y0,xNear); if (proj(y1,xNear).X<-50 || b.X>W+50 && a.X>W+50) return;
+  const a=proj(y0,xFar), b=proj(y0,xNear); if (Math.max(proj(y1,xNear).X,proj(y1,xFar).X)<-50 || Math.min(a.X,b.X)>W+50) return;   // only when all of it is off screen: on the left the near corner goes long before the far one
   const top=Math.floor(a.Y), bot=Math.ceil(b.Y); cx.save(); cx.globalAlpha=alpha??1; cx.imageSmoothingEnabled=true;
   const st=1/Math.min(2,window.devicePixelRatio||1);   // one slice per device pixel row
   for (let Y=top; Y<bot; Y+=st){
     const s=Math.max(1e-3,(Y+st/2-horizon)/CAM.Hc), x=F/s-CAM.D, v=(xFar-x)/(xFar-xNear); if (v<0||v>1) continue;
-    const X0=W/2+(y0-camY)*s, sy=Math.min(cv_.height-1,Math.floor(v*cv_.height));
-    cx.drawImage(cv_,0,sy,cv_.width,1,X0,Y,(y1-y0)*s,st*1.25); }
+    const X0=W/2+(y0-camY)*s, sh=Math.min(cv_.height,Math.max(1,F/(s*s)/CAM.Hc*st/(xFar-xNear)*cv_.height)), sy=clamp(v*cv_.height-sh/2,0,cv_.height-sh);   // each row takes exactly the paint it covers, so letters don't crawl while the camera zooms
+    cx.drawImage(cv_,0,sy,cv_.width,sh,X0,Y,(y1-y0)*s,st*1.25); }
   cx.restore();
 }
 function drawBeams(farEdge,t){ // two light towers sweep slow beams across the field

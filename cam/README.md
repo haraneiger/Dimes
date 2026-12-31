@@ -6,3 +6,4 @@
 - After editing: apply.py (after board/apply.py if that was run), then bump `var B='...'` and version.txt.
 - Their drives (WD) get the same shots; their kicks stay wide. The picture is mirrored in proj, so the lens needs nothing special.
 - Returns (bcRet): interceptions, punts and kickoffs push in like a run, against whoever is chasing; a loose ball already has its own close-up (muZoom), so the lens only settles on the pile after it. Kicks in the air stay wide.
+- Paint on the grass (drawGround) is only skipped when all of it is off screen, and each row samples the paint it covers. Check both when the lens changes: a one-corner cutoff made the left end zone's name blink with the zoom.
