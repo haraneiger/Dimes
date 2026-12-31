@@ -6,3 +6,4 @@ index.html is now about 1.5 MB. Big art and sound live in assets/, named by cont
 - start.js: the Play now button (ACT.firstplay, TUT.fr), the wait screen, the home screen prompt (once, after the first finished game, localStorage dime.a2hs) and saving assets for offline.
 - After editing start.js, start.css or stats.js: bump `var B='...'` and version.txt, then run load/apply.py, then stats/apply.py.
 - index.html no longer works on its own: anywhere it's copied (such as the Claude artifact) needs assets/ beside it.
+- Opened in the background (Dec 31): iOS drops the game when it's off screen, then reopens it with nobody looking. whenSeen() holds big art (players, stands, helmets, heroes, life, soul, kicks) until the page is visible or touched, so that costs about 17 MB instead of 171. Wrap any new big image in whenSeen() too. The updater never reloads in the background, and reloads by itself only once per new version.

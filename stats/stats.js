@@ -19,6 +19,9 @@
   if (!o||!o.id){ o={id:v7(Date.now()),first:Date.now(),opens:0,early:had,from:from()}; }
   id=o.id; first=o.first; opens=o.opens; src=o.from=o.from||'direct'; return o; }
  function q(){ try{ var a=JSON.parse(get('dime.telQ')||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+ // opened by the phone in the background with nobody looking: not a visit. Counted, and sent with the next real game_ready.
+ var bg=document.hidden, seen=bg?0:performance.now(); if (bg) set('dime.telBg',(+get('dime.telBg')||0)+1);
+ function shown(){ if (bg){ bg=false; seen=performance.now(); } }
  var app=navigator.standalone===true||(window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches));
  var dev=/iPhone|iPod/.test(navigator.userAgent)?'iPhone':/iPad/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(navigator.userAgent)?'Android':'computer';
  function ev(name,props){ if (off||!id||!ses) return; var now=Date.now(), a=q(), p={ $session_id:ses.id, $process_person_profile:false, $geoip_disable:true, $ip:'0.0.0.0', $lib:'dime',
@@ -51,11 +54,11 @@
   if ((m==='season'||m==='quick')&&!G.tel){ G.tel=1; ev('game_start',{mode:m}); }   // saved with the game, so resuming isn't a second start
   if (acc.menu+acc.season+acc.quick+acc.tutorial>=(sent<1?5:sent<3?15:60)){ flush(); send(); } },1000);   // early and often at first, so a short visit still counts
  function away(){ if (off) return; flush(); keep(); leave(); }
- document.addEventListener('visibilitychange',function(){ if (document.hidden) away(); else { lastT=lastIn=Date.now(); visit(); send(); } });
+ document.addEventListener('visibilitychange',function(){ if (document.hidden) away(); else { shown(); lastT=lastIn=Date.now(); visit(); send(); } });
  addEventListener('pagehide',away); addEventListener('online',send);
  // how far a short visit got: art loaded, first tap; and anything that broke
- var rd=setInterval(function(){ if (!safe(function(){ return ART.ready; })) return; clearInterval(rd); ev('game_ready',{load_seconds:Math.round(performance.now()/100)/10}); send(); },250);
- addEventListener('pointerdown',function(e){ if (tapped) return; tapped=true; var b=e.target&&e.target.closest?e.target.closest('[data-a],button'):null; ev('first_tap',{on:b?(b.getAttribute('data-a')||b.id||'button'):'screen',after_seconds:Math.round((Date.now()-(ses?ses.at0||Date.now():Date.now()))/1000)}); },{capture:true,passive:true});
+ var rd=setInterval(function(){ if (!safe(function(){ return ART.ready; })) return; clearInterval(rd); ev('game_ready',{load_seconds:Math.round((performance.now()-(seen||0))/100)/10,background_loads:+get('dime.telBg')||0}); if (ses) del('dime.telBg'); send(); },250);
+ addEventListener('pointerdown',function(e){ if (bg&&!off){ shown(); visit(); } if (tapped) return; tapped=true; var b=e.target&&e.target.closest?e.target.closest('[data-a],button'):null; ev('first_tap',{on:b?(b.getAttribute('data-a')||b.id||'button'):'screen',after_seconds:Math.round((Date.now()-(ses?ses.at0||Date.now():Date.now()))/1000)}); },{capture:true,passive:true});
  function bad(m,w){ if (errs++<3){ ev('game_error',{message:String(m||'').slice(0,200),where:String(w||'').slice(0,120)}); send(); } }
  addEventListener('error',function(e){ if (e.message) bad(e.message,(e.lineno||'')+':'+(e.colno||'')); }); addEventListener('unhandledrejection',function(e){ bad(e.reason&&e.reason.message||e.reason,'promise'); });
  function fin(m){ safe(function(){ ev('game_finish',{mode:m,result:G.score>G.opp?'win':G.score<G.opp?'loss':'tie',points:G.score,opponent_points:G.opp}); send(); }); }
@@ -71,5 +74,5 @@
   b.onclick=function(){ off=!off; if (off){ set('dime.telOff','1'); del('dime.telQ'); del('dime.tel'); del('dime.telS'); id=ses=null; } else { del('dime.telOff'); visit(); } acc={menu:0,season:0,quick:0,tutorial:0}; lab(); };
   p.textContent='Anonymous play stats (time played, games finished) help improve Dime.'; p.appendChild(b); lab(); go.parentNode.insertBefore(p,go); });
  window.DIME_EV=function(n,p){ ev(n,p); send(); };
- set('dime.telV',window.DIME_B||''); visit(); send();
+ set('dime.telV',window.DIME_B||''); if (!bg) visit(); send();
 })();

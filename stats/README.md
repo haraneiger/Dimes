@@ -8,3 +8,6 @@ Share https://haraneiger.github.io/Dimes/?from=tiktok (or instagram, youtube, re
 
 ## Short visits (Dec 30)
 play_time goes out after 5 s, then 15 s, 15 s, then every 60 s, and by sendBeacon on leaving. game_open has `upright`; play_time has `upright_seconds`. game_ready (art loaded, load_seconds), first_tap (on, after_seconds), game_error (message, where; 3 a visit at most).
+
+## Background opens (Dec 31)
+A load with nobody looking is no longer a visit and sends nothing. They're counted on the phone and go out as `background_loads` on the next game_ready. load_seconds counts from when the game was first on screen. Before this, game_ready included those loads.

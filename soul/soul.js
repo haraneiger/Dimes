@@ -4,7 +4,7 @@
 const SO_SRC='/*SOSRC*/';
 Object.assign(HERO_META,/*SOMETA*/);
 const SO={ok:false};
-{ const im=new Image(); im.onload=()=>{ try{ const c=document.createElement('canvas'); c.width=im.width; c.height=im.height; const g=c.getContext('2d',{willReadFrequently:true}); g.drawImage(im,0,0); SO.w=im.width; SO.h=im.height/2; SO.px=pxClean(g.getImageData(0,0,im.width,im.height).data); Object.assign(JR_FIX,{da1:[61,48],da1H:[61,56],gr3:[58,57],hf3:[61,76],hf3H:[60,74],wh1:[60,73],wh1H:[60,71],nn1:[63,70],hf0:[65,57],hf5:[64,57],hf0H:[62,57],hf5H:[65,57]}); SO.ok=true; }catch(e){} }; im.src=SO_SRC; }
+{ const im=new Image(); im.onload=()=>{ try{ const c=document.createElement('canvas'); c.width=im.width; c.height=im.height; const g=c.getContext('2d',{willReadFrequently:true}); g.drawImage(im,0,0); SO.w=im.width; SO.h=im.height/2; SO.px=pxClean(g.getImageData(0,0,im.width,im.height).data); Object.assign(JR_FIX,{da1:[61,48],da1H:[61,56],gr3:[58,57],hf3:[61,76],hf3H:[60,74],wh1:[60,73],wh1H:[60,71],nn1:[63,70],hf0:[65,57],hf5:[64,57],hf0H:[62,57],hf5H:[65,57]}); SO.ok=true; }catch(e){} }; whenSeen(()=>{ im.src=SO_SRC; }); }
 const SO_SHAKE=8, SO_DUO=15;            // touchdowns together before they get a handshake, and before they are a duo
 const soKey=p=>{ p=p&&(p.ref||p); return p?p.first+'_'+p.last+'_'+p.pos:''; };
 const soS=()=>MATCH.season&&SEASON?SEASON:null;

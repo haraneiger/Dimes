@@ -4,7 +4,7 @@
 const HERO_META=/*META*/;
 const HERO_SRC='/*SRC*/';
 const HR={ok:false,px:null,c:new Map()};
-{ const im=new Image(); im.onload=()=>{ try{ const c=document.createElement('canvas'); c.width=im.width; c.height=im.height; const g=c.getContext('2d',{willReadFrequently:true}); g.drawImage(im,0,0); HR.w=im.width; HR.h=im.height/2; HR.px=pxClean(g.getImageData(0,0,im.width,im.height).data); HR.ok=true; }catch(e){} }; im.src=HERO_SRC; }
+{ const im=new Image(); im.onload=()=>{ try{ const c=document.createElement('canvas'); c.width=im.width; c.height=im.height; const g=c.getContext('2d',{willReadFrequently:true}); g.drawImage(im,0,0); HR.w=im.width; HR.h=im.height/2; HR.px=pxClean(g.getImageData(0,0,im.width,im.height).data); HR.ok=true; }catch(e){} }; whenSeen(()=>{ im.src=HERO_SRC; }); }
 const HR_POS={FB:'RB',P:'K',LS:'OL'}, hrPos=p=>HR_POS[p.pos]||(HERO_META[p.pos+'0']?p.pos:'LB'), HR_WALK={WR:'w1',CB:'w1',K:'w1',OL:'w3',DL:'w3'}, HR_SIZE={RB:0.95,CB:0.95,K:0.95,OL:1.05,DL:1.04,TE:1.03};
 const HR_SKIN=['#f6d2b8','#e8b48f','#c98d63','#a8693f','#7d4a2b','#5a3521'], HR_HAIR=['#1c1410','#4a2c18','#d6b25a','#9a3e1c','#9b9b9b'];
 const HR_NUM=['01110100011000110001100011000101110','00100011000010000100001000010001110','01110100010000100010001000100011111','11111000100010000010000011000101110','00010001100101010010111110001000010','11111100001111000001000011000101110','00110010001000011110100011000101110','11111000010001000100010000100001000','01110100011000101110100011000101110','01110100011000101111000010001001100'];
