@@ -13,3 +13,4 @@
   #soPick .spRow canvas{width:100%;height:min(190px,46vh);touch-action:manipulation} #soPick .spRow b{display:block;padding-top:6px}
   #soPick .spGo{align-self:flex-end;border:0;border-radius:10px;background:#ffd9a0;color:#2a1322;font:800 16px Rubik,sans-serif;padding:11px 22px;min-height:44px;cursor:pointer} #soPick .spGo:disabled{opacity:.4}
   .soSt{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px} .soSt>div{background:#241a33;border-radius:8px;padding:7px 10px} .soSt b{display:block;font-size:13px} .soSt span{font-size:11.5px;color:#bba9c4}
+  #soL3.td{bottom:calc(92px + env(safe-area-inset-bottom))}   /* the scoreboard says TOUCHDOWN: the card only has to say who */

@@ -1,0 +1,16 @@
+  #bug{display:none!important}
+  #blade{position:absolute;left:0;bottom:0;width:0;height:0;pointer-events:none;transition:opacity .16s;font-family:'Blade','Arial Narrow',sans-serif;font-style:italic;color:#fff;--e:.7s cubic-bezier(.5,0,.15,1)}
+  #blade,#blade *{box-sizing:border-box} body.demo #blade,body.hlOn #blade,body.tutDrill #blade,body.demo #toBtn,body.hlOn #toBtn,body.tutDrill #toBtn{display:none!important}
+  #blade .m,#blade .c,#blade .t{position:absolute;transition:left var(--e),right var(--e),top var(--e),bottom var(--e),width var(--e),height var(--e),transform var(--e),opacity var(--e),background-color .3s}
+  #blade .m{transform-origin:50% 100%;transition:left var(--e),bottom var(--e),width var(--e),height var(--e),transform var(--e),clip-path .5s cubic-bezier(.2,.9,.2,1)}
+  #blade .k,#blade .u{position:absolute;inset:0;transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
+  #blade .bk{position:absolute;inset:0;background:#0c0f18} #blade .mt{position:absolute;left:0;right:0;top:-2px;height:2px;opacity:0}
+  #blade .t{white-space:nowrap;line-height:1} #blade img{position:absolute;bottom:-2px;width:66px;height:66px;transition:left var(--e),right var(--e),transform var(--e)}
+  #blade .st{position:absolute;top:0;bottom:0} #blade .pp i{display:inline-block;width:5px;height:9px;margin-right:3px;background:#fff;transition:background-color .4s} #blade .pp i.off{background:#ffffff4d}
+  #blade .pop{animation:blPop .5s cubic-bezier(.2,1.6,.4,1)} @keyframes blPop{0%{scale:1}40%{scale:1.45}100%{scale:1}}
+  #blade .pour{position:absolute;inset:0;clip-path:inset(-30px 100% -10px 0);transition:clip-path .45s cubic-bezier(.3,0,.2,1)} #blade .pour.p0{transition:none}
+  #blade .pour b{position:absolute;left:0;right:0;top:0;font:900 49px/48px 'Blade',sans-serif;letter-spacing:.1em;text-align:center} #blade .cut{position:absolute;top:-16px;bottom:-16px;left:-6px;width:12px;background:#fff;opacity:0;transition:left .45s cubic-bezier(.3,0,.2,1),opacity .2s}
+  #blade #pwBug{display:block!important;position:absolute;left:auto;right:auto;top:auto;bottom:0;width:auto;height:34px;transform:none;image-rendering:pixelated;transition:none;filter:drop-shadow(0 2px 2px #000a)}
+  #toBtn{position:absolute!important;margin:0;height:32px;width:41px;padding:0;border-radius:5px;transform:skewX(-12deg);z-index:1;box-shadow:none;transition:opacity .2s} #blHome{position:absolute;left:0;bottom:0;width:0;height:env(safe-area-inset-bottom);visibility:hidden}
+  .hrStar{bottom:calc(37px + max(0px,env(safe-area-inset-bottom) - 5px))!important}   /* the big-play card stands on the scoreboard, not over it */
+  @media (prefers-reduced-motion:reduce){#blade,#blade *{transition:none!important;animation:none!important}}
