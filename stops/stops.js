@@ -11,12 +11,12 @@ function dsStart(){ const r=P.result, D=DS.d; if (!r||P.kick||PEN||P.flags&&P.fl
   if (r.type==='sack'){ lv=3; at=0.62; } else if (r.type==='inc'){ if (dk!=='pbu'&&dk!=='bat') return; a=P.deflect.d; lv=dn===4?3:2; at=0.55; } else if (r.type==='int'){ a=P.picker; lv=3; at=r.six?0.3:1.0; } else if (r.type==='fumble'){ lv=3; }
   else { lv=held?(dn===4?3:2):gain<=0?2:gain<=3&&gain<need?1:0; if (lv>1) at=0.72; } if (!a||!a.who||!def.includes(a)) return;
   // most stops get no show: he gets up and walks. The big ones always do; the middling ones now and then, and never within three plays of the last one
-  DS.k=(DS.k||0)+1; if (lv===1||lv===2&&(DS.k-(DS.lk==null?-9:DS.lk)<4||Math.random()>(held?0.65:0.3))) lv=0; if (lv>1) DS.lk=DS.k; if (!lv&&r.type==='inc') return;
+  DS.k=(DS.k||0)+1; const kd=r.type==='inc'&&!!WD&&held, no=lv===1||lv===2&&(DS.k-(DS.lk==null?-9:DS.lk)<4||Math.random()>(held?0.65:0.3)); if (no&&!kd) lv=0; if (lv>1&&!no) DS.lk=DS.k; if (!lv) return;
   const w=dsWho(a.who), me=soul(a.who), db=/^(CB|S|NB)$/.test(hrPos(w)), c=r.type==='inc'?null:P.carrier||P.qb, L=[]; let q;
   if (lv===3) q=dn===4&&held&&r.type!=='sack'||r.type==='fumble'?[['fb',1.0,{down:1}],...dsPick(me+'b',DS_BIG[me])]:dsPick(me+'b',DS_BIG[me]); else if (lv===2) q=dk&&r.type==='inc'&&db&&Math.random()<0.6?[['CB1',1.3]]:dsPick(me+'m',DS_MID[me]); else if (lv===1) q=[[Math.random()<0.5?'cl':'pt',0.9]]; else q=[[gain>=12?'dj':'w1',1.2]];
   // clear of the man on the ground, on the side with more room. A sack takes him running
   const s=c&&c!==a?(a.x>=c.x?1:-1):(a.x<CFG.mid?1:-1), go=lv===3&&c?2.5:c&&c!==a?1.25:0, sk=r.type==='sack', tx=clamp(a.x+s*(sk?2.6:c&&c!==a?1.0:0.3),2,CFG.fieldW-2), ty=clamp(a.y+(sk?1.2:go),-6,106), len=soSum(q), mv=hyp(tx-a.x,ty-a.y)/(lv===3?5.2:2.4)+0.05;
-  L.push({p:a,at,go:[tx,ty],v:lv===3?5.2:2.4,q,len,face:MIR?-1:1,lv}); DS.T=at+mv+len; DS.lv=lv;
+  L.push({p:a,at,go:[tx,ty],v:lv===3?5.2:2.4,q,len,face:MIR?-1:1,lv}); DS.T=at+mv+len; DS.lv=lv; if (typeof dfPlan==='function') dfPlan(r,a,lv,dk,D,def); if (no&&!DS.cu){ DS.lv=0; return; }   // a pass broken up on third down is only here for the close-up
   if (lv>0){ const heavy=lfHeavy(w), gang=P.gang||[], near=def.filter(p=>p!==a&&!(p.stumble>0.2)).map(p=>[hyp(p.x-tx,p.y-ty)+(gang.includes(p)?1.5:0),p]).filter(q=>q[0]<(lv===3?26:11)).sort((x,y)=>x[0]-y[0]).map(q=>q[1]), n=lv===3?2:lv===2?1:Math.random()<0.5?1:0;
     near.slice(0,n).forEach((p,i)=>{ const side=i?-1:Math.sign(p.y-ty)||1, k=lv===3&&!i?(Math.random()<0.5?'ch':'tp'):Math.random()<0.6?'tp':'bp', gap=k==='ch'?0.95:0.92+(heavy?0.12:0); L.push({p,at:gang.includes(p)?1.1:0.35+0.25*i,go:[clamp(tx+0.05,1,CFG.fieldW-1),ty+side*gap],v:5.6,face:-side,k,mate:1,hold:k==='ch'?0.6:0.75,wait:at+mv+(lv===1?0.3:lv===2?0.55:0.9+0.5*i)}); });
     if (lv>1) near.slice(n).filter(p=>p.y>P.los-2.5).slice(0,lv===3?3:2).forEach((p,i)=>L.push({p,at:0.7+0.35*i+Math.random()*0.3,q:[[['cl',1.3]],[['yl',1.0]],[['pt',1.1]]][(i+Math.floor(Math.random()*3))%3],len:1.2,face:Math.sign(ty-p.y)||1})); }
@@ -39,7 +39,7 @@ const dsOf=p=>DS.A&&DS.P===P?DS.A.find(o=>o.p===p):null;
 // the man who scored has no number out there either; the bench does
 { const _f=hrField; hrField=function(p,w){ if (p&&!p.bench&&w) arguments[1]=dsWho(w); return _f.apply(this,arguments); }; }
 // the big ones get a moment: the camera walks in on them and the playbook waits for it. A tap still skips
-const dsBig=()=>DS.A&&DS.P===P&&DS.lv>1&&P.phase==='dead', dsHold=()=>!!(dsBig()&&DS.t<(DS.lv===3?2.75:2.05));
+const dsBig=()=>DS.A&&DS.P===P&&DS.lv>1&&P.phase==='dead', dsHold=()=>!!(DS.cu||TV.on&&TV.on.kind==='def'||dsBig()&&DS.t<(DS.lv===3?2.75:2.05));
 function dsZoom(){ const on=dsBig()&&!G.calling&&!TV.on&&DS.t>0.45&&DS.t<(WD?DS.T-0.3:DS.lv===3?2.6:1.95), a=dsBig()&&DS.A[0].p; DS.z=(DS.z||0)+((on?1:0)-(DS.z||0))*Math.min(1,Math.min(0.05,rdt||1/60)*(on?3.4:7)); if (DS.z<0.01||P.phase!=='dead'){ DS.z=0; DS.q=null; return; } if (a){ const q=proj(a.y,a.x,0.9); DS.q=DS.q?[lerp(DS.q[0],q.X,0.16),lerp(DS.q[1],q.Y,0.16)]:[q.X,q.Y]; } if (!DS.q) return; const z=1+(DS.lv===3?0.75:0.4)*DS.z, tx=clamp(W/2-DS.q[0]*z,W-W*z,0), ty=clamp(H*0.62-DS.q[1]*z,H-H*z,0); cx.translate(tx,ty); cx.scale(z,z); }
 { const _z=muZoom; muZoom=function(){ const o=_z.apply(this,arguments); if (!TDC) try{ dsZoom(); }catch(e){ if (!DS.err){ DS.err=1; console.error(e); } } return o; }; }
 // on their drives nobody stands frozen in his block after the whistle: both sides let go and drift back, like they do on yours
