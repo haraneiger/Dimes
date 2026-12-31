@@ -4141,8 +4141,8 @@ function drawField(){ const mir=MIR; MIR=false; try{ drawField_(mir); } finally{
 function drawField_(mir){
   // sky/stands
   const farEdge = QC ? clamp(projQ(Math.min(QC.T.y+140,124),QC.T.x-20).Y,20,H*0.6) : proj(camY,CFG.fieldW+6).Y;   // QB cam: the stands sit on the far horizon
-  const fe=!QC&&TPC.e||farEdge, fo=farEdge-fe; if (typeof GX!=='undefined') GX.fo=fo;
-  if (farEdge>0||!TPC.e){ cx.fillStyle='#141b26'; cx.fillRect(0,0,W, QC?H:farEdge); if (fo){ cx.save(); cx.translate(0,Math.min(0,fo)); } gxSky(fo?Math.max(fe,farEdge):farEdge); if (fo){ cx.restore(); GX.fe=fe; cx.save(); cx.translate(0,fo); }
+  const fe=!QC&&(TPC.e||BC.e)||farEdge, fo=farEdge-fe; if (typeof GX!=='undefined') GX.fo=fo;
+  if (farEdge>0||!(TPC.e||BC.e)){ cx.fillStyle='#141b26'; cx.fillRect(0,0,W, QC?H:farEdge); if (fo){ cx.save(); cx.translate(0,Math.min(0,fo)); } gxSky(fo?Math.max(fe,farEdge):farEdge); if (fo){ cx.restore(); GX.fe=fe; cx.save(); cx.translate(0,fo); }
   const st=ART.stands;
   if (st.complete && st.naturalWidth){ // key-art stadium, looping with parallax
     const h=fe+2, w=st.naturalWidth*h/st.naturalHeight, X0=QC?(TPC.q?projQ(124,CFG.mid).X:-camY*5):proj(0,CFG.fieldW+6).X; FANS.x0=X0; let off=((X0%w)+w)%w-w;   // pinned to the far sideline
@@ -4158,7 +4158,7 @@ function drawField_(mir){
   // sideline areas
   const yMin= QC ? QC.C.y-6 : unproj(0,proj(0,CFG.fieldW).Y).y-6, yMax= QC ? Math.min(QC.T.y+120,124) : unproj(W,proj(0,CFG.fieldW).Y).y+6;
   if (QC){ cx.fillStyle='#10151f'; const a=proj(yMax,-30), b=proj(yMax,CFG.fieldW+30); cx.fillRect(0,Math.min(a.Y,b.Y)-14,W,16); }   // the wall at the back of the stadium
-  poly([proj(yMin,QC?-30:TPC.e?-22:-8),proj(yMax,QC?-30:TPC.e?-22:-8),proj(yMax,CFG.fieldW+(QC?30:6)),proj(yMin,CFG.fieldW+(QC?30:6))],'#32683e');
+  poly([proj(yMin,QC?-30:TPC.e||BC.e?-22:-8),proj(yMax,QC?-30:TPC.e||BC.e?-22:-8),proj(yMax,CFG.fieldW+(QC?30:6)),proj(yMin,CFG.fieldW+(QC?30:6))],'#32683e');
   // grass stripes
   for (let y=Math.floor(yMin/5)*5; y<yMax; y+=5){ if (QC && y<yMin) continue;
     if (y<-10||y>=110) continue;
@@ -5420,6 +5420,7 @@ function frame(now){
     else if (P.pt>=(P.pcMax||CFG.pre.clock)){ G.los=Math.max(1,G.los-5); G.fd=Math.max(G.fd,G.los+1); if (inWindow(G)) G.running=false; else if (G.running) G.hold=4; toPresnap(); P.pcMax=CFG.pre.clock*CFG.game.adminClock/CFG.game.playClock; G.pbOpen=false; buildCards(); fx(P,CFG.mid,P.los-3,'DELAY OF GAME -5','#ffe14a',16); }
   }
   // camera follows the action downfield
+  bcTick(dt);
   const lead=0.17*W/sMid();
   let tf=presnapCam();
   if (P.phase==='air') tf=Math.max(presnapCam(), lerp(P.qb.y,P.ball.y,0.7)+lead*0.4);
@@ -10065,7 +10066,7 @@ const efSeen=d=>{ const q=proj(efY(d,111),CFG.fieldW+4,0); return d>0?q.X<W+10:q
 function efGround(d,lite){ const Y=y=>efY(d,y), q=(y0,y1,x0,x1,col)=>poly([proj(Y(y0),x0),proj(Y(y1),x0),proj(Y(y1),x1),proj(Y(y0),x1)],col), FW=CFG.fieldW;
   q(114.2,EF.W0+0.4,-9,FW+6.2,'rgba(9,20,30,.34)'); const n=14; for (let i=0;i<n;i++){ const a=i/n*FW, b=(i+1)/n*FW, v=0.70+0.17*(i/n); q(110,112,a,b+0.05,'rgba(228,234,236,'+v.toFixed(3)+')'); } for (let x=-2;x<FW+2;x+=1.5) q(113.9,114.2,x,x+0.95,'#ffd21f'); if (lite) return; { const R=clRng(41); for (let i=0;i<110;i++){ const x=R()*FW, y=110+R()*1.7, w=0.3+R()*0.9; q(y,y+0.12+R()*0.2,x,x+w,R()<0.6?'rgba(58,104,72,.09)':'rgba(255,255,255,.12)'); } } for (const x of [0,FW]){ const z=proj(Y(110),x,0), h=0.62*z.s, w=0.3*z.s; cx.fillStyle='#7a2c00'; cx.fillRect(z.X-w/2-0.8,z.Y-h-0.8,w+1.6,h+1.2); cx.fillStyle='#ff7a1a'; cx.fillRect(z.X-w/2,z.Y-h,w,h); } }
 function efStand(d){ efBuild(); const N=Math.ceil((CFG.fieldW+14)/EF.dx), tn=performance.now()/1000, E=REDUCED?0:Math.max(0,JU.hype-0.3), t=efTeam(), A=t.c1, B=clDist(t.c2,A)<70?'#ffffff':t.c2, lit=clLum(A)<60?clMix(A,'#8d97b5',0.22):A;
-  for (let i=N-1;i>=0;i--){ const x=-8+i*EF.dx, z=proj(efY(d,EF.W0),x,0); if (d>0?z.X>W+4:z.X<-4) continue; const S=efSlice(i,z.s), hop=E>0?-Math.max(0,Math.sin(tn*(5+4*E)-i*0.55))*E*0.5*z.s:0; cx.save(); cx.translate(z.X,z.Y); if (d<0) cx.scale(-1,1); cx.drawImage(S.c,0,-S.h+hop,S.w,S.h);
+  for (let i=N-1;i>=0;i--){ const x=-8+i*EF.dx, z=proj(efY(d,EF.W0),x,0); if (d>0?z.X>W+4:z.X<-4) continue; const bz=TPC.e||QC?1:F/(BC.F||F), S=efSlice(i,z.s/bz), hop=E>0?-Math.max(0,Math.sin(tn*(5+4*E)-i*0.55))*E*0.5*z.s:0; cx.save(); cx.translate(z.X,z.Y); if (d<0) cx.scale(-1,1); cx.drawImage(S.c,0,-S.h*bz+hop,S.w*bz,S.h*bz);
     // the wall in front of the first row: pads in the club's colours with a pale rail along the top
     cx.restore(); const z2=proj(efY(d,EF.W0),x-EF.dx,0), a=EF.wall, pan=Math.floor(i/4)%2; poly([{X:z.X,Y:z.Y},{X:z.X,Y:z.Y-a*z.s},{X:z2.X,Y:z2.Y-a*z2.s},{X:z2.X,Y:z2.Y}],pan?lit:clMix(lit,'#0a0f1f',0.35)); }
   const p=(x,h)=>proj(efY(d,EF.W0),x,h), a=p(CFG.fieldW+6,EF.wall), b=p(-8,EF.wall); cx.strokeStyle='#0b0f1c'; cx.lineWidth=4; cx.beginPath(); cx.moveTo(a.X,a.Y); cx.lineTo(b.X,b.Y); cx.stroke(); cx.strokeStyle=B; cx.lineWidth=2; cx.beginPath(); cx.moveTo(a.X,a.Y); cx.lineTo(b.X,b.Y); cx.stroke(); }
@@ -10174,6 +10175,43 @@ function blHide(z){ if (!BL.on||QC||z.Y<proj(camY,-0.6).Y+2) return 1; const a=B
 { const _r=resize; resize=function(){ const r=_r.apply(this,arguments); try{ BL.sab=$('blHome').offsetHeight; BL.k=''; const top=H*0.2, bot=Math.min(H*0.9,H-(blBase()+37)); if (bot<H*0.9-0.5){ const dn=CAM.D, df=CAM.D+CFG.fieldW; F=(bot-top)/(CAM.Hc*(1/dn-1/df)); horizon=bot-CAM.Hc*F/dn; } }catch(e){ console.error(e); } return r; }; resize(); }
 document.fonts&&document.fonts.ready.then(()=>{ BL.fw={}; BL.k=''; });
 /*/board*/
+/*cam*/
+// ======================= THE CAMERA OPERATOR: tight on the formation, wide for the throw, in on the runner =======================
+// It is a lens, not a move: every shot is the old picture scaled about a line on the grass, so proj/unproj, taps and the light all follow by themselves.
+// z = how tight, k = which line stays put (0 near sideline, 1 far sideline), o = pixels the picture slides up. All three at rest (1,0,0) is exactly the old view.
+// The throw is always aimed in the old view (see slingAim below), so nothing here can move a pass.
+const BC={F:0,h:0,z:1,k:0,o:0,vz:0,vk:0,vo:0,e:0,P:null,t:0,off:false};
+const BC_SHOT={set:1.11, runs:1.06, run:1.26, down:1.2};
+const bcNear=()=>BC.h+CAM.Hc*BC.F/CAM.D, bcFar=()=>BC.h+CAM.Hc*BC.F/(CAM.D+CFG.fieldW), bcMid=()=>BC.h+CAM.Hc*BC.F/(CAM.D+CFG.mid);
+function bcPut(){ if (!BC.F) return; const n=bcNear(), py=n+(bcFar()-n)*BC.k; F=BC.F*BC.z; horizon=py+(BC.h-py)*BC.z-BC.o;
+  const still=Math.abs(BC.z-1)<0.0005&&Math.abs(BC.o)<0.05; BC.e=still?0:(BC.h+CAM.Hc*BC.F/(CAM.D+CFG.fieldW+6))*BC.z; if (still){ F=BC.F; horizon=BC.h; } }
+function bcRest(){ if (!BC.F) return; F=BC.F; horizon=BC.h; BC.e=0; }
+function bcSnap(){ BC.z=1; BC.k=BC.o=BC.vz=BC.vk=BC.vo=0; bcRest(); }
+// the shot we want right now: [z, k, o, how quickly]
+function bcShot(){ const ph=P.phase, S=BC_SHOT;
+  if (G.calling||ph==='presnap'&&G.pbOpen) return [1,0,0,3.6];     // the playbook is up: the resting view behind it
+  if (P.kick||G.special||G.final||P.fum||P.picker) return [1,0,0,5];
+  const c=P.carrier, run=!!(PLAYS[P.playKey]&&PLAYS[P.playKey].run), v=c?clamp(c.x/CFG.fieldW,0,1):0;
+  if (ph==='presnap') return [S.set,0,0,4.2];
+  if (ph==='live') return run?[S.runs,0,0,5]:[1,0,0,9];     // wide before anyone has pulled back
+  if (ph==='air') return [1,0,0,9];
+  if (ph==='run'&&c){ // in on the runner, but never so far that the next two men with a shot at him leave the picture
+    const near=P.def.filter(d=>!(d.stumble>0)&&d.y>c.y-5).map(d=>Math.abs(d.y-c.y)).sort((a,b)=>a-b), far=near[Math.min(1,near.length-1)]||0, s=BC.F/(CAM.D+CFG.mid), fit=far?0.5*W/(far*s):9;
+    return [clamp(Math.min(S.run,fit),1,S.run),0.85*v,0,2.4]; }
+  if (ph==='dead'){ if (P.result&&P.result.type==='td'||TDC) return [1,0,0,5]; if (c) return [Math.max(1,Math.min(S.down,BC.z+0.05)),0.85*v,0,3]; }
+  return [1,0,0,4]; }
+function bcTick(dt){ if (!BC.F||!P||!G) return; if (BC.off||REDUCED||QC||V3||WD||DEMO||(typeof TUT!=='undefined'&&TUT)){ if (BC.z!==1||BC.o||F!==BC.F) bcSnap(); return; }
+  dt=Math.min(dt,0.05); const [z,k,o,w]=bcShot(), go=(a,v,t)=>{ BC[v]+=((a-BC[t])*w*w-BC[v]*2*w)*dt; BC[t]+=BC[v]*dt; };
+  if (BC.g!==G){ BC.g=G; BC.z=z; BC.k=k; BC.o=o; BC.vz=BC.vk=BC.vo=0; } else { go(z,'vz','z'); go(k,'vk','k'); go(o,'vo','o'); }
+  if (z===1&&!o&&Math.abs(BC.z-1)<0.002&&Math.abs(BC.vz)<0.01&&Math.abs(BC.o)<0.3){ BC.z=1; BC.o=BC.vz=BC.vo=0; }
+  if (!Number.isFinite(BC.z+BC.k+BC.o)) return bcSnap();   // a bad number can never blank the picture
+  bcPut(); }
+{ const _r=resize; resize=function(){ const r=_r.apply(this,arguments); BC.F=F; BC.h=horizon; if (P&&G&&!(typeof EDX!=='undefined'&&EDX)) bcPut(); return r; }; resize(); }
+// the pull is always read against the resting view: same drag, same throw, whatever the lens is doing
+{ const _s=slingAim; slingAim=function(){ if (!BC.F||QC||F===BC.F&&horizon===BC.h) return _s.apply(this,arguments); const f=F, h=horizon; F=BC.F; horizon=BC.h; try{ return _s.apply(this,arguments); } finally{ F=f; horizon=h; } }; }
+// clips are filmed by their own camera
+{ const _h=hlFrame; hlFrame=function(){ bcRest(); return _h.apply(this,arguments); }; }
+/*/cam*/
 /*strip*/
 // ======================= THE TOP STRIP: one plate, one fact at a time =======================
 // It speaks between plays and leaves when the ball is snapped. First whatever the last play added to, then the other leaders, then scores from around the league.
@@ -10618,7 +10656,7 @@ function otSay(t){ let e=$('otSay'); if (!e){ e=document.createElement('div'); e
  set('dime.telV',window.DIME_B||''); visit(); send();
 })();
 </script><!--/dimeStats-->
-<script>(function(){ var B='1798728047', pend=false;
+<script>(function(){ var B='1798729406', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';
