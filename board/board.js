@@ -57,7 +57,7 @@ function blTick(){ if (!G||!P||!MATCH) return; const now=performance.now(), e=BL
   const fit=(n,mx)=>{ const v=e[n].textContent, f=BL.fw=BL.fw||{}, key2=n+v; if (!(key2 in f)||!f[key2]) f[key2]=e[n].offsetWidth; return f[key2]?Math.min(1,mx/f[key2]):1; };
   tx('kq',qt); tx('kc',ck); tx('kp',pc===''?'':':'+String(pc).padStart(2,'0')); if (lab||!B) tx('dt',lab); tx('sc1',String(BL.us)); tx('sc2',String(BL.them));
   const s=BL.m.style; s.left=px(cx0-w/2); s.width=px(w); s.height=px(Hh); if (up){ s.bottom=px(H-(46+Hh)); } else s.bottom=px(base); s.transform='scale('+k+')'; s.clipPath=closed?'inset(-40px 49.6% -40px 49.6%)':'inset(-40px -30px)';
-  const d=ball?12:-12; BL.sk.style.transform='skewX('+d+'deg)'; for (const u of BL.un) u.style.transform='skewX('+-d+'deg)'; $('toBtn').style.transform='skewX('+d+'deg)';
+  const d=0; BL.sk.style.transform='skewX('+d+'deg)'; for (const u of BL.un) u.style.transform='skewX('+-d+'deg)'; $('toBtn').style.transform='skewX('+d+'deg)';
   BL.sk.firstChild.style.opacity=T.po?1:0;
   C('t1',0,tw,0,Hh); C('t2',w-tw,tw,0,Hh); C('s1',tw,sw,0,Hh); C('s2',w-tw-sw,sw,0,Hh);
   C('ck',B?m0:m0+(!ball||po?dw:0),B?96:cw,0,Hh); if (B) C('dd',ball?w-tw-sw:m0-134,134,lab?48:22,23,lab?1:0); else C('dd',m0+(ball?M-dw:0),dw,0,Hh,1);
