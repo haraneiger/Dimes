@@ -24,7 +24,7 @@ const gbHas=()=>BRK.k&&BRK.G===G&&gbOn()?BRK.k:null;
 const gbHome=()=>clHome()||{t:MATCH.us,c:{lv:3,on:{ez:'name',mid:'shield',turf:'classic',kit:'home'},td:{}},mine:true};
 
 // ----------------------- what both teams have done -----------------------
-const gbBox=g=>g.hb||(g.hb={us:{p:0,r:0,to:0,a3:0,c3:0,t:0,n:0},them:{p:0,r:0,to:0,a3:0,c3:0,t:0,n:0},x:g.qtr>1?1:0});   // x: started late (a game saved before this existed), so the numbers would be wrong
+const gbBox=g=>g.hb||(g.hb={us:{p:0,r:0,to:0,a3:0,c3:0,t:0,n:0},them:{p:0,r:0,to:0,a3:0,c3:0,t:0,n:0},x:g.qtr>1||g.runs||g.stats.att?1:0});   // x: started late (a game saved before this existed), so the numbers would be wrong
 const gbPlay=(s,pass,y,d,got,lost)=>{ s.n++; s[pass?'p':'r']+=y; if (d===3){ s.a3++; if (got) s.c3++; } if (lost) s.to++; };
 { const _a=applyResult; applyResult=function(G_,P_){ const q=G_===G&&!DEMO&&!TUT&&!P_.kick&&!G_.twoPt&&{d:G_.down,fd:G_.fd,los:G_.los}, r=P_.result, b=q&&gbBox(G_), run=q&&!!PLAYS[P_.playKey].run; const o=_a.apply(this,arguments); try{ if (q&&r){ const g=r.type==='td'?100-q.los:/^(tackle|sack)$/.test(r.type)&&Number.isFinite(r.spot)?Math.round(clamp(r.spot,0,99)-q.los):0; gbPlay(b.us,r.type==='sack'||!!P_.ball||!run&&!!P_.caught,g,q.d,r.type==='td'||q.los+g>=q.fd,/^(int|fumble)$/.test(r.type)); } }catch(e){ console.error(e); } return o; }; }
 { const _r=wdResolve; wdResolve=function(){ const W_=WD, r=P.result, q=W_&&r&&{n:W_.n,yl:W_.yl,d:W_.down,fd:W_.fd}, o=_r.apply(this,arguments); try{ if (q&&W_.n>q.n&&!W_.simfg){ const g=r.type==='td'?100-q.yl:/^(tackle|sack)$/.test(r.type)&&Number.isFinite(r.spot)?Math.round(r.spot-q.yl):0; gbPlay(gbBox(G).them,r.type==='sack'||!!P.ball||!!P.caught,g,q.d,r.type==='td'||q.yl+g>=q.fd,/^(int|fumble)$/.test(r.type));
