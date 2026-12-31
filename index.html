@@ -7651,6 +7651,18 @@ const JR_BIG=["01111101111111110001111000111100011110001111000111100011110001111
 const JR_FIX={ch:[78,64],chH:[77,63],li:[56,62],dj:[67,48],djH:[69,44]};
 const JR_AT={}; function jrAt(cell,what,m){ if (JR_AT[cell]) return JR_AT[cell]; if (JR_FIX[cell]) return JR_AT[cell]={x:JR_FIX[cell][0],y:JR_FIX[cell][1]}; const cloth=(x,y)=>what[y*128+x]===100; let low=0, xs=[]; for (let y=m.hy+8;y<m.hy+24;y++) for (let x=m.hx-10;x<m.hx+13;x++) if (cloth(x,y)&&cloth(x,y+2)&&what[(y-1)*128+x]===50){ if (y>low){ low=y; xs=xs.filter(q=>q[1]>=y-1); } xs.push([x,y]); }
   xs=xs.filter(q=>q[1]>=low-1); return JR_AT[cell]={x:xs.length?Math.round(xs.reduce((a,b)=>a+b[0],0)/xs.length)-1:m.nx,y:(low||m.hy+15)+5}; }
+// seen from the side the chest turns away: the number narrows with it (the digit on the far side most), sits toward the front of the shirt, clear of the arm, and leans when he leans
+const JR_SIDE=/^(j[0-3]|w[0-3]|op|hg|tp|bp|gr4|tb|j0H|w[0-2]H|opH|hgH|tpH|bpH)$/, JR_NONE=/^(op|hg)H?$/, JR_PIN={w0:[0,-2,21],w1:[0,-3,21],w2:[0,-2,21],w3:[0,-3,21],j0:[0,-10,19],j1:[1,-6,17],j2:[0,-12,19],j3:[1,-6,17]}, JR_SPOT={}, JR_COLS={9:[{w:6,near:[0,1,2,4,5],far:[0,2,3,5]},{w:6,near:[0,2,3,5],far:[0,2,5]}],11:[{w:7,near:[0,1,2,4,5,6],far:[0,1,3,5,6]},{w:7,near:[0,1,3,5,6],far:[0,2,4,6]}]};
+function jrSide(what,p,J,flip,cell,A,seen,set){ if (JR_NONE.test(cell)) return;   /* arms across the chest */
+  const N=JR_PIN[cell]; if (N&&String(p.num).length>1) return void jrSide1(JR_COLS[9][N[0]],what,p,J,flip,cell,A,seen,set,{x0:HERO_META[cell].hx+N[1],y0:HERO_META[cell].hy+N[2],sl:0});   /* walking and running: the same spot every stride, from the helmet */
+  for (const K of JR_COLS[/H$/.test(cell)?11:9]) if (jrSide1(K,what,p,J,flip,cell,A,seen,set)) return; }
+function jrSide1(K,what,p,J,flip,cell,A,seen,set,pin){ const n=String(p.num), hv=/H$/.test(cell), dh=hv?11:9, F=hv?JR_BIG:JR_DIG, C=[...n].map((_,i)=>n.length>1&&(flip?i===0:i===n.length-1)?K.far:K.near), px=[]; let w=0; [...n].forEach((c,i)=>{ C[i].forEach((q,x)=>{ for (let y=0;y<dh;y++) if (F[+c][y*K.w+q]==='1') px.push([w+x,y]); }); w+=C[i].length+1; }); w--;
+  const key=cell+w+n.length, cloth=i=>what[i]===100&&seen[i]; let S=pin||JR_SPOT[key]; if (S===undefined){ const run=y=>{ let b=null; for (let x=0,s=-1;x<=128;x++){ const c=x<128&&cloth(y*128+x); if (c&&s<0) s=x; else if (!c&&s>=0){ if (!b||x-s>b[1]-b[0]) b=[s,x]; s=-1; } } return b; }; let best=null;
+    for (let y0=A.y-3;y0<A.y+9;y0++){ const R=[]; for (let y=-1;y<=dh;y++){ const r=run(y0+y); if (r) R.push([y,r[0]+(r[1]-r[0])*(hv?0.56:0.54)]); } if (R.length<dh) continue; const my=R.reduce((a,q)=>a+q[0],0)/R.length, mx=R.reduce((a,q)=>a+q[1],0)/R.length, sl=clamp(R.reduce((a,q)=>a+(q[0]-my)*(q[1]-mx),0)/R.reduce((a,q)=>a+(q[0]-my)**2,0)*0.7,-0.2,0.2)*(/^j\d$/.test(cell)?1:0);
+      for (let dx=-5;dx<=5;dx++){ const x0=mx-(w-1)/2+dx; let v=0; for (let y=-1;y<=dh;y++) for (let x=-1;x<=w;x++) if (cloth((y0+y)*128+Math.round(x0+x+(y-dh/2)*sl))) v++; const q=v/((w+2)*(dh+2))-Math.abs(dx)*0.012-Math.abs(y0-A.y-(hv?2:0))*0.012; if (!best||q>best.q) best={q,x0,y0,sl,v:v/((w+2)*(dh+2))}; } }
+    S=JR_SPOT[key]=best&&best.v>(K.near.length>(hv?5:4)?0.93:0.8)?best:null; }
+  if (!S) return false; const T=new Set(px.map(q=>q[0]+q[1]*64)), on=(x,y)=>x>=0&&y>=0&&T.has(x+y*64), D=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+  for (let y=-1;y<=dh;y++) for (let x=-1;x<=w;x++){ const i=(S.y0+y)*128+Math.round(S.x0+(flip?w-1-x:x)+(y-dh/2)*S.sl); if (!cloth(i)) continue; if (on(x,y)) set(i,J.num); else if (D.some(q=>on(x+q[0],y+q[1]))) set(i,J.rim); } return true; }
 // painted only where cloth shows, so arms and the ball pass in front of it, and with the cloth's own light and shade
 function jrFront(d,what,m,p,J,flip,cell,put){ if (m.hx==null) return; const B=hexRGB(J.base), bl=Math.max(30,B[0]*0.3+B[1]*0.59+B[2]*0.11), cloth=i=>what[i]===100, sh=i=>clamp((d[i*4]*0.3+d[i*4+1]*0.59+d[i*4+2]*0.11)/bl,0.72,1), set=(i,q)=>{ const k=0.35+0.65*sh(i); put(i*4,q[0]*k,q[1]*k,q[2]*k); };
   // the shirt itself: everything joined to the chest
@@ -7665,7 +7677,7 @@ function jrFront(d,what,m,p,J,flip,cell,put){ if (m.hx==null) return; const B=he
   for (let x=m.hx-11;x<m.hx+14;x++){ const at=x=>{ for (let y=m.hy+8;y<m.hy+25;y++) if (neck.has(y*128+x)) return y; return 0; }, a=at(x-1), b=at(x+1); if (!at(x)&&a&&b&&Math.abs(a-b)<4){ const i=Math.round((a+b)/2)*128+x; if (cloth(i)) neck.add(i); } } if (neck.size>7) for (const i of neck) put(i*4,J.main[0]*0.97,J.main[1]*0.97,J.main[2]*0.97);
   // below the waist: a white shirt still goes with the club's own socks and trouser stripe
   { const Y=(A.y+22)*128, pant=i=>!what[i]&&d[i*4+3]&&d[i*4+1]>150; for (let i=Y;i<16384;i++){ if (J.light&&cloth(i)&&!seen[i]) set(i,J.main); else if (!what[i]&&d[i*4+3]&&d[i*4]>d[i*4+1]+42&&Math.abs(d[i*4+1]-d[i*4+2])<26&&(cloth(i-1)||cloth(i+1)||cloth(i-128)||cloth(i+128)||pant(i-1)&&pant(i+1))) set(i,J.light?J.main:B); } }
-  if (p.num==null) return; const n=String(p.num), hv=JR_HV.test(cell), dw=hv?7:6, dh=hv?11:9, F=hv?JR_BIG:JR_DIG, w=n.length*(dw+1)-1, x0=A.x-(w>>1), y0=A.y, on=(x,y)=>{ if (y<0||y>=dh||x<0||x>=w) return false; const k=Math.floor(x/(dw+1)), c=x-k*(dw+1); return c<dw&&F[+n[k]][y*dw+c]==='1'; };
+  if (p.num==null) return; if (JR_SIDE.test(cell)) return jrSide(what,p,J,flip,cell,A,seen,set); const n=String(p.num), hv=JR_HV.test(cell), dw=hv?7:6, dh=hv?11:9, F=hv?JR_BIG:JR_DIG, w=n.length*(dw+1)-1, x0=A.x-(w>>1), y0=A.y, on=(x,y)=>{ if (y<0||y>=dh||x<0||x>=w) return false; const k=Math.floor(x/(dw+1)), c=x-k*(dw+1); return c<dw&&F[+n[k]][y*dw+c]==='1'; };
   let all=0, vis=0; for (let y=0;y<dh;y++) for (let x=0;x<w;x++) if (on(x,y)){ all++; if (cloth((y0+y)*128+x0+(flip?w-1-x:x))) vis++; } if (vis<all*0.45) return;   // mostly behind the ball or his arms: a stray corner of a number only looks like a mistake
   for (let y=-1;y<=dh;y++) for (let x=-1;x<=w;x++){ const X=x0+(flip?w-1-x:x), i=(y0+y)*128+X; if (!cloth(i)) continue; if (on(x,y)) set(i,J.num); else if (on(x-1,y)||on(x+1,y)||on(x,y-1)||on(x,y+1)||on(x-1,y-1)||on(x+1,y-1)||on(x-1,y+1)||on(x+1,y+1)) set(i,J.rim); } }
 /*/jersey*/
@@ -10019,7 +10031,7 @@ function otSay(t){ let e=$('otSay'); if (!e){ e=document.createElement('div'); e
  set('dime.telV',window.DIME_B||''); visit(); send();
 })();
 </script><!--/dimeStats-->
-<script>(function(){ var B='1798677495', pend=false;
+<script>(function(){ var B='1798677978', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';
