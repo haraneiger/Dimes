@@ -970,6 +970,19 @@
   #a2hs img{width:64px;height:64px;border-radius:14px;flex:none} #a2hs h3{margin:0 0 4px;font:400 18px/1.2 Bungee,sans-serif;color:#ffd84a} #a2hs p{margin:0 0 6px} #a2hs ol{margin:4px 0 8px;padding-left:20px} #a2hs li{margin:3px 0} #a2hs svg{vertical-align:-4px} #a2hs .sm{font-size:13px;color:#b9c4e4} #a2hs .bt{display:flex;gap:10px;margin-top:8px} #a2hs button{min-height:44px;padding:0 20px;border:0;border-radius:10px;font:700 15px Rubik,sans-serif;background:#25305c;color:#fff} #a2hs .y,#a2hs .y2{background:#ffd84a;color:#2a1e00}
   @media (orientation:portrait){.homeScr>div[style*="padding:4vh"]{flex-direction:column;gap:18px!important;overflow-y:auto} .homeScr>div[style*="padding:4vh"]>div:last-child{width:100%!important} .homeScr>div[style*="padding:4vh"]>div:first-child{flex:none!important} .homeScr .logoD{font-size:min(84px,22vw)!important} .homeScr>div[style*="padding:4vh"]>div:first-child>div:last-child{margin:14px 0 0!important}}
 </style><!--/dimeStartCss-->
+<style id="dimeMenusCss">
+  /* ---- Club and Markets in one tab ---- */
+  #season .mnBank{display:flex;align-items:center;gap:12px;flex:none;padding:8px 14px 0;font-size:13px;color:#dfe6f7} #season .mnBank .bung{font-size:20px;color:#ffd84a} #season .mnBank .zseg button{min-height:32px;padding:0 16px;font-size:13px} #season .mnBank>span:last-child{margin-left:auto;text-align:right}
+  #season .mnBank~.body .clCash{display:none}
+  /* ---- the playoff race ---- */
+  #season .rcTop{display:flex;align-items:center;gap:6px;min-height:32px} #season .rcTop p{margin:0 0 0 auto;font-size:14px;color:#dfe6f7;text-align:right} #season .rcTop p b{color:#ffd84a}
+  #season .rcG{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;flex:1;min-height:0} #season .rcG .zcard{gap:2px;min-height:0;overflow:hidden}
+  #season .rcR{display:grid;grid-template-columns:24px 28px minmax(0,1fr) 40px 78px;align-items:center;gap:7px;flex:1 1 0;min-height:0;max-height:38px;padding:0 8px 0 4px;border-radius:4px;font-size:13px;white-space:nowrap} #season .rcR:nth-child(even){background:rgba(255,255,255,.03)}
+  #season .rcR.hd{flex:none;height:18px;font-size:10.5px;font-weight:700;color:#8f9bbd;background:none} #season .rcR .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis} #season .rcR .rec{font-weight:700;text-align:right} #season .rcR .gb{text-align:right;color:#cfe3ff} #season .rcR .gb.hot{color:#ffd84a;font-weight:700} #season .rcR .gb.out{color:#8f9bbd}
+  #season .rcR .tw{display:flex;align-items:center;gap:5px;justify-content:flex-end;color:#b9c4e0;font-size:12px} #season .rcR.me{background:linear-gradient(90deg,rgba(255,216,74,.18),rgba(255,216,74,.04));box-shadow:inset 3px 0 0 var(--tc),inset 0 0 0 1px rgba(255,216,74,.4)}
+  #season .rcR.ch{grid-template-columns:28px minmax(0,1fr) 40px 58px 78px;padding-left:10px}
+  @media (max-width:760px){ #season .nav>.mut{display:none} #season .mnBank>span:last-child{font-size:12px} #season .nav:has(.zseg) .ztab{padding:0 5px;font-size:12px} #season .nav:has(.zseg) .zseg button{padding:0 6px;font-size:11px} #season .nav:has(.zseg)>.chip+span{display:none!important} #season .rcR{grid-template-columns:20px 26px minmax(0,1fr) 34px 58px;gap:4px;font-size:12px} #season .rcR.ch{grid-template-columns:26px minmax(0,1fr) 32px 50px 58px;padding:0 6px} #season .rcR .tw b{display:none} #season .rcTop p{font-size:12.5px} }
+</style><!--/dimeMenusCss-->
 </head>
 <body>
 <script>
@@ -11043,7 +11056,33 @@ function otSay(t){ let e=$('otSay'); if (!e){ e=document.createElement('div'); e
  if (SZ.screen==='home'&&$('season').style.display!=='none') szRender();
 })();
 </script><!--/dimeStart-->
-<script id="dimeStats">window.DIME_B='1798758318';
+<script id="dimeMenus">
+// ======================= MENUS: the playoff race, and one Club tab =======================
+// ---- one Club tab: what you're building, and Markets as the second page ----
+NAV_GROUPS.splice(NAV_GROUPS.findIndex(g=>g.n==='Markets'),1); { const c=NAV_GROUPS.find(g=>g.n==='Club'); c.tabs=['club','markets']; c.go=()=>SZ.subCl||'club'; }
+const mnBank=S=>{ const k=SZ.tab, c=clMine(); return '<div class="mnBank"><span class="bung">'+fmtD(S.wallet.cash)+'</span><span class="zseg">'+[['club','Build'],['markets','Markets']].map(([t,n])=>'<button class="'+(k===t?'on':'')+'" data-a="tab" data-v="'+t+'">'+n+'</button>').join('')+'</span><span>'+(k==='club'?'Home games pay up to '+fmtD(CL_LV[c.lv].gate+60):'Winnings go to your club')+'</span></div>'; };
+{ const _c=clubTab; clubTab=function(){ const h=_c.apply(this,arguments); return mnBank(S_())+h; }; } { const _m=marketsTab; marketsTab=function(){ const S=S_(); if (!S.clubbed) clAttach(S); const h=_m.apply(this,arguments); return mnBank(S)+h; }; }
+GD.markets[0]='Club';
+
+// ---- the playoff race: who's in, who's out, how far back. Standings and Stats are untouched ----
+{ const g=NAV_GROUPS.find(g=>g.n==='League'); g.tabs.push('race'); TAB_ORDER.splice(TAB_ORDER.indexOf('stats'),0,'race'); PENTA.splice(5,0,5);
+  g.go=S=>SZ.subLg==='race'&&S.phase!=='reg'?'standings':SZ.subLg||'standings'; g.sub=S=>S.phase==='reg'?[['standings','Standings'],['race','Playoff race'],['stats','Stats']]:[['standings','Standings'],['stats','Stats']]; }
+{ const _t=ACT.tab; ACT.tab=function(v){ if (v==='club'||v==='markets') SZ.subCl=v; if (v==='race'){ SZ.subLg=v; if (SZ.tab!=='race') SZ.conf=myTeam().conf; } return _t.apply(this,arguments); }; }
+const rcGB=(a,b)=>((a.w-b.w)+(b.l-a.l))/2, rcN=n=>n===0.5?'half a game':n+(n===1?' game':' games');
+function raceTab(){ const S=S_(), c=SZ.conf, sd=seeds(S,c), inn=sd.map(a=>recordOf(S,a)), rest=sortTeams(S,TEAMS.filter(t=>t.conf===c&&!sd.includes(t.ab)).map(t=>t.ab)), last=inn[6], me=S.me, N=ab=>esc(teamShort(teamBy(ab)));
+  const left=ab=>{ let n=0; for (let w=0;w<S.weeks.length;w++) if (S.weeks[w].some(g=>g.hs==null&&(g.h===ab||g.a===ab))) n++; return n; };
+  const wk=ab=>{ const g=(S.weeks[S.week]||[]).find(g=>g.h===ab||g.a===ab); if (!g) return '<span class="tw">Bye</span>'; const o=g.h===ab?g.a:g.h; return '<span class="tw"><i style="font-style:normal">'+(g.h===ab?'vs':'at')+'<b style="font-weight:600"> '+o+'</b></i>'+chipH(teamBy(o),22,20,7)+'</span>'; };
+  const row=(r,n,gb,cls)=>'<div class="rcR'+(n?'':' ch')+(r.ab===me?' me':'')+'">'+n+chipH(teamBy(r.ab),26,24,8)+'<span class="nm">'+N(r.ab)+'</span><span class="rec">'+wl(r)+'</span>'+(n?'':'<span class="gb '+(cls||'')+'">'+gb+'</span>')+wk(r.ab)+'</div>';
+  const hd=x=>'<div class="rcR hd'+(x?' ch':'')+'"><span></span><span></span>'+(x?'':'<span></span>')+'<span class="rec">W–L</span>'+(x?'<span class="gb">'+x+'</span>':'')+'<span class="tw">This week</span></div>';
+  const A=inn.map((r,i)=>row(r,'<span class="seed'+(i<4?' div':'')+'">'+(i+1)+'</span>')).join('');
+  const B=rest.slice(0,7).map(r=>{ const g=Math.max(0,rcGB(last,r)), out=r.w+left(r.ab)<last.w; return row(r,'',out?'Out':g?g+' back':'Tied',out?'out':g<=1?'hot':''); }).join('');
+  let say=''; if (!recordOf(S,me).gp) say='Everyone starts even. Seven teams from each conference get in.'; else if (c===myTeam().conf){ const i=sd.indexOf(me), r=recordOf(S,me); if (i>=0){ const g=rcGB(r,rest[0]); say='<b>You\'re in</b> as the '+['1st','2nd','3rd','4th','5th','6th','7th'][i]+' seed, '+(g>0?rcN(g)+' ahead of ':'level with ')+N(rest[0].ab)+'.'; } else { const g=rcGB(last,r); say='<b>You\'re out</b> for now, '+(g>0?rcN(g)+' behind ':'level with ')+N(last.ab)+'.'; } }
+  return '<div class="body" style="flex-direction:column;gap:8px"><div class="rcTop">'+['E','W'].map(k=>'<button class="seg jb'+(k===c?' zon':'')+'" data-a="conf" data-v="'+k+'">'+CONF_NAME[k]+'</button>').join('')+'<p>'+say+'</p></div>'
+    +'<div class="rcG"><div class="zcard"><div class="lbl">IN IF THE SEASON ENDED TODAY</div>'+hd('')+A+'</div><div class="zcard"><div class="lbl">CHASING THE LAST SPOT</div>'+hd('Behind')+B+'</div></div></div>'; }
+{ const _p=playoffsTab; playoffsTab=function(){ if (SZ.tab!=='race') return _p.apply(this,arguments); if (S_().phase==='reg') return raceTab(); SZ.tab='standings'; return standingsTab(); }; }
+GD.race=['League','The playoff race','Seven teams from each conference get in. The left side is in right now. The right side shows how far back everyone else is, and who they play this week.'];
+</script><!--/dimeMenus-->
+<script id="dimeStats">window.DIME_B='1798758429';
 // ======================= PLAY STATS (stats/README.md) =======================
 // Anonymous: a random ID per install, no name, no location. Off switch behind the ? button during a game.
 (function(){
@@ -11120,7 +11159,7 @@ function otSay(t){ let e=$('otSay'); if (!e){ e=document.createElement('div'); e
  set('dime.telV',window.DIME_B||''); visit(); send();
 })();
 </script><!--/dimeStats-->
-<script>(function(){ var B='1798758318', pend=false;
+<script>(function(){ var B='1798758429', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';

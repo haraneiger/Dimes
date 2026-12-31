@@ -1,0 +1,11 @@
+  /* ---- Club and Markets in one tab ---- */
+  #season .mnBank{display:flex;align-items:center;gap:12px;flex:none;padding:8px 14px 0;font-size:13px;color:#dfe6f7} #season .mnBank .bung{font-size:20px;color:#ffd84a} #season .mnBank .zseg button{min-height:32px;padding:0 16px;font-size:13px} #season .mnBank>span:last-child{margin-left:auto;text-align:right}
+  #season .mnBank~.body .clCash{display:none}
+  /* ---- the playoff race ---- */
+  #season .rcTop{display:flex;align-items:center;gap:6px;min-height:32px} #season .rcTop p{margin:0 0 0 auto;font-size:14px;color:#dfe6f7;text-align:right} #season .rcTop p b{color:#ffd84a}
+  #season .rcG{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;flex:1;min-height:0} #season .rcG .zcard{gap:2px;min-height:0;overflow:hidden}
+  #season .rcR{display:grid;grid-template-columns:24px 28px minmax(0,1fr) 40px 78px;align-items:center;gap:7px;flex:1 1 0;min-height:0;max-height:38px;padding:0 8px 0 4px;border-radius:4px;font-size:13px;white-space:nowrap} #season .rcR:nth-child(even){background:rgba(255,255,255,.03)}
+  #season .rcR.hd{flex:none;height:18px;font-size:10.5px;font-weight:700;color:#8f9bbd;background:none} #season .rcR .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis} #season .rcR .rec{font-weight:700;text-align:right} #season .rcR .gb{text-align:right;color:#cfe3ff} #season .rcR .gb.hot{color:#ffd84a;font-weight:700} #season .rcR .gb.out{color:#8f9bbd}
+  #season .rcR .tw{display:flex;align-items:center;gap:5px;justify-content:flex-end;color:#b9c4e0;font-size:12px} #season .rcR.me{background:linear-gradient(90deg,rgba(255,216,74,.18),rgba(255,216,74,.04));box-shadow:inset 3px 0 0 var(--tc),inset 0 0 0 1px rgba(255,216,74,.4)}
+  #season .rcR.ch{grid-template-columns:28px minmax(0,1fr) 40px 58px 78px;padding-left:10px}
+  @media (max-width:760px){ #season .nav>.mut{display:none} #season .mnBank>span:last-child{font-size:12px} #season .nav:has(.zseg) .ztab{padding:0 5px;font-size:12px} #season .nav:has(.zseg) .zseg button{padding:0 6px;font-size:11px} #season .nav:has(.zseg)>.chip+span{display:none!important} #season .rcR{grid-template-columns:20px 26px minmax(0,1fr) 34px 58px;gap:4px;font-size:12px} #season .rcR.ch{grid-template-columns:26px minmax(0,1fr) 32px 50px 58px;padding:0 6px} #season .rcR .tw b{display:none} #season .rcTop p{font-size:12.5px} }
