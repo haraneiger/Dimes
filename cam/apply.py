@@ -15,4 +15,5 @@ r("if (farEdge>0||!TPC.e){","if (farEdge>0||!(TPC.e||BC.e)){")
 s=s.replace("QC?-30:TPC.e?-22:-8","QC?-30:TPC.e||BC.e?-22:-8")
 r("const S=efSlice(i,z.s), hop","const bz=TPC.e||QC?1:F/(BC.F||F), S=efSlice(i,z.s/bz), hop")   # the end-zone seats are painted once, at the resting size
 r("cx.drawImage(S.c,0,-S.h+hop,S.w,S.h);","cx.drawImage(S.c,0,-S.h*bz+hop,S.w*bz,S.h*bz);")
+r("  // sideline areas\n","  if (typeof GX!=='undefined') GX.ge=farEdge;\n  // sideline areas\n")
 open(I,'w',encoding='utf8').write(s); print('cam',len(js))

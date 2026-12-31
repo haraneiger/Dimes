@@ -50,3 +50,5 @@ function rbDraw(dt){ const q=RB.on; q.t+=dt; const T0=0.35, t=q.t-T0-RB_W/2, end
 { const d=document.createElement('div'); d.id='rpTag'; d.textContent='Replay'; $('hud').parentNode.append(d); let l=0; const _r=render; render=function(){ const n=performance.now(), dt=Math.min(0.05,(n-l)/1000); l=n; const q=RB.on; if (!q) return _r.apply(this,arguments); if (q.G!==G||q.P!==P||!G.calling||!G.pbOpen){ rbStop(); return _r.apply(this,arguments); }
     const t=q.t+dt-0.35-RB_W/2; if (t<0||t>=q.dur) _r.apply(this,arguments); try{ rbDraw(dt); }catch(e){ console.error(e); rbStop(); } if (t>=0&&t<q.dur) bugTick(); }; }
 $('calls').addEventListener('click',e=>{ if (e.target===$('calls')&&RB.on&&RB.on.t>0.8) RB.on.t=Math.max(RB.on.t,0.35+RB.on.dur); });   // a tap on the replay ends it
+// a menu (home, hub, league, market...) is up: the sound and pause buttons belong to the game underneath, so they go
+{ const e=$('season'), f=()=>document.body.classList.toggle('inMenu',getComputedStyle(e).display!=='none'); new MutationObserver(f).observe(e,{attributes:true,attributeFilter:['style','class']}); f(); }
