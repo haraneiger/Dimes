@@ -5,7 +5,7 @@ const LF_SRC='/*SRC*/';
 Object.assign(HERO_META,/*META*/);
 HERO_META.px={...HERO_META.pt};   // the trunk: soul/ has a celebration called pt
 const LF={ok:false,c:new Map(),made:0,looks:new WeakMap(),kit:{},st:new Map(),props:{}};
-{ const im=new Image(); im.onload=()=>{ try{ const c=document.createElement('canvas'); c.width=im.width; c.height=im.height; const g=c.getContext('2d',{willReadFrequently:true}); g.drawImage(im,0,0); LF.w=im.width; LF.h=im.height/2; LF.px=g.getImageData(0,0,im.width,im.height).data; LF.ok=true; }catch(e){} }; im.src=LF_SRC; }
+{ const im=new Image(); im.onload=()=>{ try{ const c=document.createElement('canvas'); c.width=im.width; c.height=im.height; const g=c.getContext('2d',{willReadFrequently:true}); g.drawImage(im,0,0); LF.w=im.width; LF.h=im.height/2; LF.px=pxClean(g.getImageData(0,0,im.width,im.height).data); LF.ok=true; }catch(e){} }; im.src=LF_SRC; }
 const lfHash=s=>{ let h=2166136261; s=String(s); for (let i=0;i<s.length;i++) h=Math.imul(h^s.charCodeAt(i),16777619); return (h>>>0)/4294967296; };
 // a quick game's players carry a skin tone but no face: give each one a look he keeps
 function lfWho(w){ if (w.look) return w; let q=LF.looks.get(w); if (!q){ const R=lrng(Math.floor(lfHash(w.id+w.last)*1e9)+1), look=makeLook(R,w.pos); if (w.tone!=null) look.skin=w.tone*2+(R()<0.5?0:1); q={...w,look,ref:w.ref||null}; if (!q.ref) delete q.ref; LF.looks.set(w,q); } return q; }

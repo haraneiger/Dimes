@@ -54,3 +54,7 @@
   #rpTag{position:absolute;left:calc(14px + env(safe-area-inset-left));top:calc(40px + env(safe-area-inset-top));padding:4px 10px;border-radius:8px;background:#fff;color:#0c0f18;font:italic 900 16px/17px 'Blade',sans-serif;opacity:0;transition:opacity .2s;pointer-events:none;z-index:29} #rpTag.on{opacity:1}
   #calls.book #tell{transition:opacity .2s} #calls.book.rp #tell{opacity:0}
   @media (max-width:760px){ #calls.book #cards.two .card{grid-template-columns:47px minmax(0,1fr)} #calls.book #cards.two svg{width:42px;height:28px} #calls.book #cards.two .d{font-size:13px;padding:0 3px 0 6px} #calls.book #cards.two .n{font-size:16.5px} }
+  /* the drawing is the card: it fills it, with the name underneath */
+  #calls.book #cards.art:not(.two) .card{min-height:0;padding:0 0 5px!important} #calls.book #cards.art:not(.two) svg{height:86px} #calls.book #cards.art .n{font-size:17px;line-height:18px;padding:5px 9px 0}
+  #calls.book #cards.art.two .card{display:block;padding:0 0 3px!important} #calls.book #cards.art.two svg{width:100%;height:56px;margin:0;border-radius:0} #calls.book #cards.art.two .n{font-size:15px;line-height:16px;padding:2px 8px 0} #calls.book #cards.art.two{gap:6px}
+  @media (max-width:760px){ #calls.book #cards.art:not(.two) svg{height:78px} #calls.book #cards.art.two svg{height:50px} #calls.book #cards.art.two .n{font-size:14px;padding:2px 6px 0} #calls.book #cards.art .n{padding:4px 7px 0} }
