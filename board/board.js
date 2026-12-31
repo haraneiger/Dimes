@@ -21,6 +21,7 @@ function blTeams(){ const S=MATCH.season?S_():null, g=MATCH.game, po=!!(S&&g&&g.
 function blLabel(){ if (PEN&&PEN.plan){ const n=PEN.plan.kind==='offset'?'OFFSETTING':((PEN.plan.PN||{}).name||'FLAG').toUpperCase(); return [n==='PASS INTERFERENCE'?'PASS INT.':n.length>13?'FLAG':n,1]; }
   if (P.phase!=='presnap'&&(P.flags||[]).some(f=>f.fly)) return ['FLAG',1];
   if (G.final) return ['',0]; const dn=(d,n)=>ordinal(Math.min(4,d)).toUpperCase()+' & '+n;
+  if (WD&&WD.fgv&&WD.pat!=null) return ['EXTRA POINT',0];
   if (WD) return [WD.end==='td'&&WD.state!=='pre'?'TOUCHDOWN':dn(WD.down,WD.fd>=100?'GOAL':Math.max(1,Math.round(WD.fd-WD.yl))),0];
   const t=$('bugDD').textContent.split(' · ')[0].toUpperCase(); if (P.phase==='dead'&&P.result&&P.result.type==='td') return ['TOUCHDOWN',0]; return [t==='CHANGE OF POSSESSION'?'THEIR BALL':t,0]; }
 // the room at the bottom of the screen: whatever button is showing on either side, the bar stays between them
