@@ -17,4 +17,3 @@
   body.pbUp #hud{visibility:hidden} body.pbUp #hud *{visibility:hidden}   /* the playbook has its own pause button */
   body.demo #plate,body.hlOn #plate,body.tutOn #plate,body.tvOn #plate{display:none!important}
   @media (prefers-reduced-motion:reduce){#plate,#plate .in{transition:none!important}}
-  #pauseBox .pcard{width:min(440px,88vw)} #pauseBox .popt button{flex:1 1 30%!important}
