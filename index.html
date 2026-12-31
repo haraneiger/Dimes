@@ -983,6 +983,38 @@
   #season .rcR.ch{grid-template-columns:28px minmax(0,1fr) 40px 58px 78px;padding-left:10px}
   @media (max-width:760px){ #season .nav>.mut{display:none} #season .mnBank>span:last-child{font-size:12px} #season .nav:has(.zseg) .ztab{padding:0 5px;font-size:12px} #season .nav:has(.zseg) .zseg button{padding:0 6px;font-size:11px} #season .nav:has(.zseg)>.chip+span{display:none!important} #season .rcR{grid-template-columns:20px 26px minmax(0,1fr) 34px 58px;gap:4px;font-size:12px} #season .rcR.ch{grid-template-columns:26px minmax(0,1fr) 32px 50px 58px;padding:0 6px} #season .rcR .tw b{display:none} #season .rcTop p{font-size:12.5px} }
 </style><!--/dimeMenusCss-->
+<style id="dimeNetCss">
+#banner,#streak{display:none!important}
+#dnL3{position:absolute;left:calc(14px + env(safe-area-inset-left));bottom:42px;z-index:6;display:flex;align-items:flex-end;max-width:min(560px,calc(100vw - 28px));color:#fff;font-family:Rubik,sans-serif;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .18s,visibility 0s .18s,bottom .3s}
+#dnL3.on{opacity:1;visibility:visible;transition:opacity .08s,bottom .3s}
+#dnL3 .lg{flex:none;width:44px;height:44px;border-radius:8px 0 0 8px;background:var(--c);display:flex;align-items:center;justify-content:center;overflow:hidden} #dnL3 .lg img{width:40px;height:40px} #dnL3 .lg i{display:none;font:700 14px/1 Rubik,sans-serif;color:#14161c}
+#dnL3.flag .lg img{display:none} #dnL3.flag .lg i{display:block}
+#dnL3 .pn{min-width:0;height:44px;box-sizing:border-box;padding:5px 16px 0 12px;border-radius:0 8px 8px 0;background:#0c0f18;display:grid;grid-template-columns:auto auto 1fr;column-gap:9px;align-content:start;align-items:center}
+#dnL3 b{font-weight:700;font-size:17px;line-height:19px;white-space:nowrap} #dnL3 span{grid-column:1/-1;font-weight:500;font-size:13px;line-height:16px;color:#c9d1e3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #dnL3 span:empty{display:none}
+#dnL3 em{font-style:normal;font-weight:700;font-size:11px;line-height:16px;padding:0 6px;border-radius:4px;background:#fff;color:#0c0f18;white-space:nowrap} #dnL3 em:empty,#dnL3 u:empty{display:none} #dnL3 em.fl{background:#ffd400}
+#dnL3 u{text-decoration:none;font-size:12px;color:#9aa5bf;grid-column:1/-1}
+#dnL3.big .lg{width:58px;height:58px} #dnL3.big .lg img{width:52px;height:52px} #dnL3.big .pn{height:58px;padding:7px 20px 0 14px} #dnL3.big b{font-size:24px;line-height:26px} #dnL3.big span{font-size:14px;line-height:18px} #dnL3.big .pn:has(u:not(:empty)){height:74px}
+#dnL3 .fc{display:none;flex:none;position:relative;width:96px;height:112px;overflow:hidden;border-radius:8px 8px 0 8px;background:linear-gradient(#ffffff26,#00000040),var(--c)} #dnL3.star .fc{display:block} #dnL3.star .lg{display:none} #dnL3 .fc>*{position:absolute;left:50%;top:7px;transform:translateX(-50%)}
+#dnL3.on .pn{animation:dnOpen .34s cubic-bezier(.3,0,.1,1) both} #dnL3.on .lg,#dnL3.on .fc{animation:dnRise .24s cubic-bezier(.2,.8,.3,1) both} #dnL3.on .pn>*{animation:dnText .26s ease-out .16s both}
+@keyframes dnOpen{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}} @keyframes dnRise{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0)}} @keyframes dnText{from{opacity:0;transform:translateY(5px)}}
+body.tvOn #dnL3,body.tvTd #dnL3,body.demo #dnL3,body.hlOn #dnL3,body.tutOn #dnL3,body.inMenu #dnL3{display:none!important} body.dnTheirs #plate{opacity:0!important}
+#penBox{background:none!important}
+#penBox .dnPen{position:absolute;left:50%;transform:translateX(-50%);display:flex;width:min(690px,calc(100vw - 28px - env(safe-area-inset-left) - env(safe-area-inset-right)));height:70px;border-radius:10px;overflow:hidden;background:#0c0f18;color:#fff;font-family:Rubik,sans-serif;box-shadow:0 3px 14px #0007;animation:dnOpen .34s cubic-bezier(.3,0,.1,1) both}
+#penBox .fg{flex:none;width:54px;background:#ffd400;display:flex;align-items:center;justify-content:center} #penBox .fg{font:700 16px/1 Rubik,sans-serif;color:#14161c}
+#penBox .tx{flex:1;min-width:0;padding:8px 10px 0 14px} #penBox .tx b{display:block;font:700 19px/21px Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #penBox .tx span{display:block;font-size:13px;line-height:16px;color:#c9d1e3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #penBox .tx .y{color:#fff;font-weight:700}
+#penBox .dnPen button{flex:none;width:clamp(118px,18vw,150px);margin:8px 8px 8px 0;border:0;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:Rubik,sans-serif;box-shadow:none;cursor:pointer;padding:0 6px} #penBox .dnPen button b{font:700 16px/19px Rubik,sans-serif;letter-spacing:0} #penBox .dnPen button span{font-size:12px;font-weight:500;white-space:nowrap} #penBox .pacc{background:#fff;color:#0c0f18} #penBox .pdec{background:#2a3454;color:#fff} #penBox .dnPen button:active{transform:scale(.97)}
+#dnOver{position:fixed;inset:0;width:100%;height:100%;z-index:9000;pointer-events:none}
+#rpTag{display:flex;align-items:center;gap:6px;padding:3px 10px 3px 4px!important} #rpTag img{width:20px;height:20px}
+#calls #tell.dnNo{display:none!important}
+@media (prefers-reduced-motion:reduce){#dnL3 *,#penBox .dnPen{animation:none!important}}
+#drvBox.dnDrv{background:none!important}
+#drvBox.dnDrv .box{position:absolute;left:50%;transform:translateX(-50%);width:min(620px,calc(100vw - 28px))!important;max-width:none!important;height:70px;margin:0;padding:0!important;border:0!important;border-radius:10px;overflow:hidden;background:#0c0f18!important;box-shadow:0 3px 14px #0007;display:grid;grid-template:27px 17px 1fr/62px minmax(0,1fr) auto;column-gap:14px;text-align:left!important;color:#fff;font-family:Rubik,sans-serif;animation:dnOpen .34s cubic-bezier(.3,0,.1,1) both}
+#drvBox.dnDrv img{grid-area:1/1/4/2;width:62px;height:70px;padding:7px 3px;box-sizing:border-box;object-fit:contain;background:var(--c)}
+#drvBox.dnDrv h1{grid-area:1/2;align-self:end;margin:0;font:700 19px/22px Rubik,sans-serif;color:#fff;text-shadow:none;letter-spacing:0;white-space:nowrap}
+#drvBox.dnDrv p{grid-area:2/2;margin:0;font:500 13px/17px Rubik,sans-serif;color:#c9d1e3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #drvBox.dnDrv p br{display:none} #drvBox.dnDrv p b{color:#fff!important;margin-left:8px}
+#drvBox.dnDrv .tossRow{grid-area:1/3/4/4;display:flex;gap:8px;margin:8px 8px 8px 0} #drvBox.dnDrv .tossRow button{width:112px;height:54px;min-width:0;margin:0;padding:0;border:0;border-radius:8px;box-shadow:none;font:700 16px Rubik,sans-serif;background:#fff;color:#0c0f18} #drvBox.dnDrv .tossRow button+button{background:#2a3454;color:#fff}
+#drvBox.dnDrv label{grid-area:3/2;margin:1px 0 0!important;font:500 12px/18px Rubik,sans-serif;color:#9aa5bf;display:flex!important;align-items:center} #drvBox.dnDrv input{width:14px;height:14px;margin:0 6px 0 0}
+</style><!--/dimeNetCss-->
 </head>
 <body>
 <script>
@@ -10295,7 +10327,7 @@ function blLabel(){ if (PEN&&PEN.plan){ const n=PEN.plan.kind==='offset'?'OFFSET
   if (G.final) return ['',0]; const dn=(d,n)=>ordinal(Math.min(4,d)).toUpperCase()+' & '+n;
   if (WD&&WD.fgv&&WD.pat!=null) return ['EXTRA POINT',0];
   if (WD) return [WD.end==='td'&&WD.state!=='pre'?'TOUCHDOWN':dn(WD.down,WD.fd>=100?'GOAL':Math.max(1,Math.round(WD.fd-WD.yl))),0];
-  const t=$('bugDD').textContent.split(' · ')[0].toUpperCase(); if (P.phase==='dead'&&P.result&&P.result.type==='td') return ['TOUCHDOWN',0]; return [t==='CHANGE OF POSSESSION'?'THEIR BALL':t,0]; }
+  const t=$('bugDD').textContent.split(' · ')[0].toUpperCase(); if (P.phase==='dead'&&P.result&&P.result.type==='td'&&(!P.result.drv||P.result.drv==='td')) return ['TOUCHDOWN',0]; return [t==='CHANGE OF POSSESSION'?'THEIR BALL':t,0]; }
 // the room at the bottom of the screen: whatever button is showing on either side, the bar stays between them
 function blRoom(now){ if (now-BL.obs<110) return; BL.obs=now; if ($('blHome').offsetHeight!==BL.sab) resize(); const cs=getComputedStyle($('hud')), w=W, il=Math.max(0,parseFloat(cs.paddingLeft)-12), ir=Math.max(0,parseFloat(cs.paddingRight)-12); let L=il+8, R=w-ir-8;
   if (!TV.on) for (const e of document.querySelectorAll('#calls.mini .card.cur,#calls.mini .preB,#calls.mini #snap,#drvSkip,#autoBtn,#krBtn,#dvBtn')){ const r=e.getBoundingClientRect(); if (!r.width||r.bottom<H-70||getComputedStyle(e).visibility==='hidden') continue; if (r.left+r.width/2<w/2) L=Math.max(L,r.right+8); else R=Math.min(R,r.left-8); }
@@ -10311,7 +10343,7 @@ function blTick(){ if (!G||!P||!MATCH) return; const now=performance.now(), e=BL
   if (BL.fresh&&!hide&&inGame()){ BL.fresh=false; BL.in0=now; }
   const ti=BL.in0?now-BL.in0:1e9, intro=ti<2500;
   // touchdowns: theirs or ours, once each
-  const mine=P.phase==='dead'&&P.result&&P.result.type==='td'&&!WD, theirs=WD&&WD.end==='td'&&WD.state!=='pre'&&WD.state!=='live', key=mine?P:theirs?WD:null, go=mine?(tv?tv.kind==='td':!TDC):theirs;
+  const sim=P.phase==='dead'&&P.result&&P.result.drv&&!WD, mine=!sim&&P.phase==='dead'&&P.result&&P.result.type==='td'&&!WD, theirs=sim?P.result.drv==='td':WD&&WD.end==='td'&&WD.state!=='pre'&&WD.state!=='live', key=mine?P:theirs?WD||P.result:null, go=mine?(tv?tv.kind==='td':!TDC):theirs;
   if (key&&go&&BL.done!==key){ BL.done=key; BL.p0=now; BL.who=mine?0:1; e.pour.style.background=T.c[BL.who]; e.pa.src=e.pb.src=LOGOS[T.t[BL.who].ab]||''; }
   const tp=BL.p0?now-BL.p0:1e9, pour=tp<380?0:tp<2700?1:tp<3150?2:0, hold=key&&(BL.done!==key||tp<2700);
   const us=+$('scUs').dataset.v||0, th=+$('scThem').dataset.v||0; if (BL.us==null||!hold){ if (BL.us!=null&&us!==BL.us) blPop(e.sc1); if (BL.them!=null&&th!==BL.them) blPop(e.sc2); BL.us=us; BL.them=th; }
@@ -11082,7 +11114,85 @@ function raceTab(){ const S=S_(), c=SZ.conf, sd=seeds(S,c), inn=sd.map(a=>record
 { const _p=playoffsTab; playoffsTab=function(){ if (SZ.tab!=='race') return _p.apply(this,arguments); if (S_().phase==='reg') return raceTab(); SZ.tab='standings'; return standingsTab(); }; }
 GD.race=['League','The playoff race','Seven teams from each conference get in. The left side is in right now. The right side shows how far back everyone else is, and who they play this week.'];
 </script><!--/dimeMenus-->
-<script id="dimeStats">window.DIME_B='1798758429';
+<script id="dimeNet">
+// ======================= DIME NETWORK: result graphics and the network mark =======================
+// One graphic in the lower left says what happened, in the scoreboard's own type and corners. #banner still holds the words; it is only hidden.
+const DN={el:null,on:false,src:null,until:0,face:null,k:''};
+{ const d=document.createElement('div'); d.id='dnL3'; d.setAttribute('aria-live','polite'); d.innerHTML='<div class="fc"></div><div class="lg"><img alt=""><i>FLAG</i></div><div class="pn"><b></b><em></em><span></span><u></u></div>'; $('hud').parentNode.append(d); DN.el=d; }
+const dnCap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
+const dnHead={'INTERCEPTED!':'Interception','INTERCEPTED':'Interception','FUMBLE!':'Fumble','SACKED':'Sack','MUFFED! YOUR BALL':'Muffed punt','THEY GOT IT BACK':'They got it back','YOU FELL ON IT':'You recover'};
+// words from the game's own result line, sorted into a headline, one line under it, and a small tag
+function dnRead(r,big,sub){ let parts=sub.split(' · ').map(x=>x.trim()).filter(Boolean), head=dnHead[big]||(/^[^a-z]+( |$)/.test(big)&&big!=='SAFETY'?dnCap(big.replace(/[A-Z]{2,}/g,x=>x.toLowerCase())):big==='SAFETY'?'Safety':big).replace(/!$/,''), chip='', flag=0, hint='';
+  const g=Number.isFinite(r.spot)?Math.round(r.spot-P.los):0, c=P.carrier;
+  parts=parts.filter(x=>{ if (/^tap /i.test(x)){ hint=dnCap(x); return false; } return !/^\d(st|nd|rd|th) & /.test(x)&&!/^(you|\S.*) accept$/i.test(x); });
+  if (r.type==='pen'){ flag=1; const own=(r.sub||'').split(' · ')[0], at=parts.indexOf(own); if (at>0) parts=parts.slice(at); if (/^offsetting/i.test(parts[0]||'')){ head='Offsetting penalties'; parts=['The down is replayed',...parts.slice(1).filter(x=>!/^replay/i.test(x))]; } else { head=parts.shift()||'Penalty'; if (/^false start$/i.test(head)&&!parts.length) parts=['5 yards, replay the down']; } }
+  else { const i=parts.findIndex(x=>/^Flag: /.test(x)); if (i>=0){ const foul=parts[i].slice(6), who=parts[i+1], no=parts.some(x=>/ declines? the /i.test(x)); parts=parts.filter((x,j)=>j!==i&&!(j===i+1&&/ #\d|[A-Z]\. /.test(who||''))&&!/ declines? the /i.test(x)); flag=2; chip=foul+(no?', declined':''); }
+    if (r.type==='tackle'&&!P.kick&&(/^[+-]?\d+ YDS$/.test(big)||big==='OUT OF BOUNDS')){ const run=c&&(!P.caught||c===P.qb); head=g>=20?g+'-yard '+(run?'run':'catch'):g>0?'Gain of '+g:g<0?'Loss of '+(-g):'No gain'; parts=parts.filter(x=>!/^[+-]?\d+ yards$/.test(x)); if (big==='OUT OF BOUNDS') parts.push('out of bounds'); }
+    if (/^Turnover on downs$/i.test(parts.find(x=>/on downs/i.test(x))||'')){ parts=parts.filter(x=>!/on downs/i.test(x)); parts.unshift(head+(r.type==='inc'?'':'')); head='Turnover on downs'; }
+    if (r.type==='sack') parts=parts.filter(x=>!/^-?\d+ yards$/.test(x));
+    parts=parts.map(x=>x.replace(/^returned (\d+) yards?$/i,'$1-yard return').replace(/^Picked by /,'').replace(/, incomplete$/,'')); const s=/^(.*) sacked by (.*)$/.exec(parts[0]||''); if (r.type==='sack'&&s) parts[0]=s[2]+(g<0?', loss of '+(-g):'')+' on '+s[1];
+    const f=parts.findIndex(x=>/^first down$/i.test(x)); if (f>=0){ parts.splice(f,1); chip=chip||'First down'; } }
+  if (r.drv){ const n=THEM_N(); head={td:n+' touchdown',fg:n+' field goal',punt:n+' punt',int:'Interception',fumble:'Fumble recovered',downs:'Stopped on fourth down',fgmiss:'Field goal missed',safety:'Safety'}[r.drv]||head; if (big==='OVERTIME') head='Overtime'; }
+  return {head,parts,chip,flag,hint}; }
+const dnSide=r=>r.drv?(/^(td|fg|punt)$/.test(r.drv)?1:0):r.type==='int'||r.type==='fumble'||r.type==='sack'||r.big==='SAFETY'?1:0;
+function dnPut(o){ const e=DN.el, T=BL.T, t=T?T.t[o.side||0]:MATCH.us, col=T?T.c[o.side||0]:MATCH.us.c1, q=s=>e.querySelector(s); e.className=(o.flag===1?'flag ':'')+(o.big?'big ':'')+(o.face?'star ':''); e.style.setProperty('--c',o.flag===1?'#ffd400':col);
+  const im=q('.lg img'); im.src=LOGOS[t.ab]||''; q('.pn b').textContent=o.head; const c=q('.pn em'); c.textContent=o.chip||''; c.className=o.flag===2?'fl':''; q('.pn span').textContent=(o.parts||[]).join(' · '); q('.pn u').textContent=o.hint||''; q('.fc').innerHTML=o.face||''; { const sp=q('.pn span'), L=[...(o.parts||[])]; while (L.length>2&&sp.scrollWidth>sp.clientWidth+1){ L.splice(1,1); sp.textContent=L.join(' · '); } } e.style.transition=''; void e.offsetWidth; e.classList.add('on'); DN.on=true; DN.src=o.src; DN.until=o.until||0; dnPos(); }
+function dnOff(){ if (!DN.on) return; if (G.pbOpen) DN.el.style.transition='none'; DN.on=false; DN.src=null; DN.el.classList.remove('on'); document.body.classList.remove('dnTheirs'); }
+const dnUp=()=>{ const s=(BL.k||'').split('|')[0]; return s==='big'?94:44; };   // clear of the scoreboard, whichever size it is
+function dnPos(){ const b=G.pbOpen&&DN.src==='t'?BK2.h+40:BL.on?blBase()+dnUp():14; if (b!==DN.b){ DN.b=b; DN.el.style.bottom=b+'px'; } }
+const dnFace=w=>HR.ok&&w?hrTag(w,{h:Math.round(Math.min(innerHeight*0.52,230)),pose:/^(K|P)$/.test(w.pos)?'0':'1',kit:hrKitIn(w)}):'';
+{ const _b=banner; banner=function(r){ _b.apply(this,arguments); try{ if (!r){ if (DN.src==='b') dnOff(); return; } if (DEMO||typeof TUT!=='undefined'&&TUT) return;
+    const o=dnRead(r,$('bBig').textContent,$('bSub').textContent); if (!o.head) return; dnPut({...o,side:/final$/i.test(o.head)?(G.opp>G.score?1:0):dnSide(r),big:!$('banner').classList.contains('sm'),src:'b'}); }catch(e){ console.error(e); } }; }
+// the man who made the play is part of the same graphic, not a second one beside it
+hrStar=function(w,lab,good){ hrStarOff(true); if (DN.src!=='b'||!HR.ok) return; const f=DN.el.querySelector('.fc'), d=document.createElement('div'); d.innerHTML=dnFace(w); f.innerHTML=''; f.appendChild(d); DN.el.classList.add('star'); HRS={el:d,w,at:performance.now()+6e5,P}; hrScan(12); };
+{ const _o=hrStarOff; hrStarOff=function(){ if (HRS) DN.el.classList.remove('star'); return _o.apply(this,arguments); }; }
+// no letters slamming down one by one, light rays or fireworks behind the words any more
+bannerFx=function(){};
+// your defense's big plays get the same graphic
+{ const _w=wdResolve; wdResolve=function(){ const W_=WD, r=P.result, a=_w.apply(this,arguments); try{ if (W_&&r&&!DEMO&&!PEN){ const pk=P.picker||P.carrier, tk=P.tackler, E=W_.end, w=r.type==='int'?pk:r.type==='sack'||r.type==='fumble'?tk:null; if (w&&w.who&&(E==='int'||E==='pick6'||E==='fumble'||r.type==='sack')){ const n=wdName(w), y=Number.isFinite(r.spot)?Math.round(P.los-r.spot):0;
+      dnPut({head:E==='pick6'?'Pick six':r.type==='int'?'Interception':r.type==='sack'?'Sack':'Fumble recovered',parts:r.type==='int'?[n,...(r.retYds?[r.retYds+'-yard return']:[])]:r.type==='sack'?[n,...(y>0?['loss of '+y]:[])]:[n+' knocks it loose'],side:0,big:r.type!=='sack',src:'w',W:W_,face:dnFace(w.who)}); DN.W=W_; hrScan(12); document.body.classList.add('dnTheirs'); } } }catch(e){ console.error(e); } return a; }; }
+// a timeout is a graphic too, and a flag is already on the field and on the scoreboard
+{ const _f=fx; fx=function(p,x,y,t){ if (t==='FLAG') return; if (t==='TIMEOUT'&&!DEMO&&!(typeof TUT!=='undefined'&&TUT)){ const n=G.to.us; return dnPut({head:'Timeout',parts:[MATCH.us.name||MATCH.us.ab,n?n+' left':'none left'],side:0,src:'t',until:performance.now()+2300}); } return _f.apply(this,arguments); }; }
+{ const _t=blTick; blTick=function(){ const r=_t.apply(this,arguments); if (DN.on){ const n=performance.now(); if (DN.src==='b'&&+$('banner').style.opacity===0||DN.src==='t'&&(n>DN.until||P.phase==='live')||DN.src==='w'&&(WD!==DN.W||WD.state!=='post')||DN.src!=='t'&&G.pbOpen&&(G.calling||P.phase==='presnap')) dnOff(); else dnPos(); } return r; }; }
+// ---- the referee's call: along the bottom, so you still see the field, with your two choices beside it ----
+penCard=function(p){ let b=$('penBox'); if (!b){ b=document.createElement('div'); b.id='penBox'; ($('wrap')||document.body).appendChild(b); } const yt=p.yt, a=p.acc, d=p.dec; dnOff();
+  b.innerHTML='<div class="dnPen"><div class="fg">FLAG</div><div class="tx"><b>'+esc(p.PN.name)+'</b><span>'+esc(p.foulTeam)+(p.fl.who&&p.fl.who.who?' · '+esc(penWho(p.fl.who)):'')+'</span><span class="y">'+esc(penEnfTxt(p))+'</span></div><button class="pacc"><b>Accept</b><span>'+esc(ddTxt(a.down,a.los,a.fd)+' at '+yt(a.los))+'</span></button><button class="pdec"><b>Decline</b><span>'+esc(outTxt(d,yt))+'</span></button></div>';
+  b.firstChild.style.bottom=(BL.on?blBase()+dnUp():14)+'px'; b.style.display='block'; SFX.pop&&SFX.pop(); b.querySelector('.pacc').onclick=()=>{ b.style.display='none'; penResolve('accept'); }; b.querySelector('.pdec').onclick=()=>{ b.style.display='none'; penResolve('decline'); }; };
+// ---------------------------------- the mark ----------------------------------
+// A dime: reeded silver edge, a D, and the hole in the D is a football. a = the flip (0 faces you).
+function dnCoin(g,x,y,R,a){ const c=Math.cos(a), s=Math.max(0.03,Math.abs(c)), th=R*0.13*Math.abs(Math.sin(a)); g.save(); g.translate(x,y);
+  if (th>0.4){ g.fillStyle='#7d879b'; for (let i=4;i>=0;i--){ g.beginPath(); g.ellipse(th*i/4*(c>0?-1:1),0,R*s,R,0,0,7); g.fill(); } }
+  g.scale(s,1); const G1=g.createLinearGradient(-R,-R,R,R); G1.addColorStop(0,'#ffffff'); G1.addColorStop(0.45,'#c9d1df'); G1.addColorStop(0.55,'#9aa5b8'); G1.addColorStop(1,'#eef1f6'); g.fillStyle=G1; g.beginPath(); g.arc(0,0,R,0,7); g.fill();
+  if (R>16){ g.strokeStyle='#5f6a80'; g.lineWidth=Math.max(0.7,R*0.022); g.beginPath(); for (let i=0;i<72;i++){ const t=i/72*Math.PI*2; g.moveTo(Math.cos(t)*R*0.93,Math.sin(t)*R*0.93); g.lineTo(Math.cos(t)*R*0.995,Math.sin(t)*R*0.995); } g.stroke(); }
+  g.fillStyle='#10182f'; g.beginPath(); g.arc(0,0,R*0.86,0,7); g.fill();
+  if (c<0) g.scale(-1,1); const u=R*0.5; g.fillStyle='#ffffff'; g.beginPath(); g.moveTo(-u*0.98,-u*1.05); g.lineTo(u*0.05,-u*1.05); g.bezierCurveTo(u*1.45,-u*1.05,u*1.45,u*1.05,u*0.05,u*1.05); g.lineTo(-u*0.98,u*1.05); g.closePath(); g.fill();
+  g.save(); g.translate(u*0.08,0); g.rotate(-0.62); const L=u*0.72, h=u*0.43; g.fillStyle='#d8392b'; g.beginPath(); g.moveTo(-L,0); g.quadraticCurveTo(0,-h*2,L,0); g.quadraticCurveTo(0,h*2,-L,0); g.fill(); if (R>13){ g.strokeStyle='#fff'; g.lineCap='round'; g.lineWidth=u*0.075; g.beginPath(); g.moveTo(-L*0.36,0); g.lineTo(L*0.36,0); for (const k of [-0.24,0,0.24]){ g.moveTo(L*k,-h*0.24); g.lineTo(L*k,h*0.24); } g.stroke(); } g.restore();
+  g.restore(); }
+// The wipe: the edge of a giant coin rolls across, the mark lands with one flip, and the picture behind it has changed. u goes 0 to 1; everything is covered from 0.36 to 0.64.
+function dnWipe(g,u,w,h,cy,size){ const E=x=>x<0?0:x>1?1:x*x*(3-2*x), bow=h*0.22, span=w+bow*2+24, a=-bow+span*E(u/0.36), b=-bow+span*E((u-0.64)/0.36), edge=(x,d)=>{ g.moveTo(x-bow,-2); g.quadraticCurveTo(x+bow,h/2,x-bow,h+2); };
+  g.save(); g.beginPath(); g.moveTo(b-bow,-2); g.lineTo(a-bow,-2); g.quadraticCurveTo(a+bow,h/2,a-bow,h+2); g.lineTo(b-bow,h+2); g.quadraticCurveTo(b+bow,h/2,b-bow,-2); g.closePath(); const bg=g.createLinearGradient(0,0,0,h); bg.addColorStop(0,'#18223f'); bg.addColorStop(1,'#0b1022'); g.fillStyle=bg; g.fill(); g.clip();
+  g.strokeStyle='#ffffff0a'; g.lineWidth=h*0.05; for (const k of [0.62,0.9,1.2]){ g.beginPath(); g.arc(w/2,cy,h*k,0,7); g.stroke(); }
+  const R=size, f=E((u-0.12)/0.42), big='800 '+Math.round(R*0.98)+'px Rubik,sans-serif', sm='700 '+Math.round(R*0.36)+'px Rubik,sans-serif'; g.textBaseline='alphabetic'; g.textAlign='left'; g.font=big; const tw=g.measureText('DIME').width, open=E((u-0.3)/0.2), tot=R*2+R*0.34+tw, x0=w/2-(R*2+(tot-R*2)*open)/2, cxx=x0+R, shift=(1-E(u/0.34))*-w*0.5+E((u-0.66)/0.34)*w*0.45;
+  g.translate(shift,0); if (open>0){ g.save(); g.beginPath(); g.rect(cxx,0,(R+R*0.34+tw+4)*open,h); g.clip(); g.fillStyle='#fff'; g.font=big; g.fillText('DIME',cxx+R*1.34,cy+R*0.2); g.font=sm; g.fillStyle='#c3cbdd'; let q=cxx+R*1.38; const N='NETWORK', nat=g.measureText(N).width, sp=(tw-R*0.08-nat)/(N.length-1); for (const ch of N){ g.fillText(ch,q,cy+R*0.72); q+=g.measureText(ch).width+sp; } g.restore(); }
+  dnCoin(g,cxx,cy,R,(1-f)*Math.PI*3); g.restore();
+  const rim=(x,o)=>{ g.lineWidth=5; g.strokeStyle='#d8392b'; g.beginPath(); edge(x+o*7); g.stroke(); g.lineWidth=8; g.strokeStyle='#d5dbe6'; g.beginPath(); edge(x); g.stroke(); }; if (u<0.38) rim(a,1); if (u>0.62) rim(b,-1); }
+// over everything, for the way back from a break; mid runs while the screen is covered
+function dnOver(){ if (REDUCED) return ()=>{}; const c=document.createElement('canvas'), w=innerWidth, h=innerHeight, d=Math.min(2,devicePixelRatio||1), g=c.getContext('2d'); c.width=w*d; c.height=h*d; c.id='dnOver'; document.body.appendChild(c); g.scale(d,d); const t0=performance.now(), T=1050; let dead=false; SFX.whoosh(); const f=n=>{ const u=(n-t0)/T; if (dead||u>=1) return c.remove(); g.clearRect(0,0,w,h); dnWipe(g,Math.max(0,u),w,h,h/2,h*0.17); requestAnimationFrame(f); }; requestAnimationFrame(f); return ()=>{ dead=true; c.remove(); }; }
+{ const _g=gbShow; gbShow=function(k,cb){ let tm=0, r; const t0=performance.now(), T=k==='half'?10000:5000; r=_g.call(this,k,function(){ clearTimeout(tm); if (cb) return cb.apply(this,arguments); }); if (r) tm=setTimeout(()=>{ if (BRK.on) dnOver(); },T-500); return r; }; }
+// replays go in on your team's logo, as before, and come back out on the network's
+const DN_W=0.95;
+rbDraw=function(dt){ const q=RB.on, T0=0.35, end=q.dur, was=q.t; q.t+=dt; const t=q.t-T0-RB_W/2, show=t>=0&&t<end, out=T0+RB_W/2+end; { const v=t>RB_W/2&&t<end-DN_W*0.4; if (q.v!==v){ q.v=v; $('rpTag').classList.toggle('on',v); $('calls').classList.toggle('rp',v); } }
+  if (show){ const ls=LS, hy=JU.hype; LS=true; try{ cx.save(); edShoot(q.c,q.a+(q.b-q.a)*clamp(t/end,0,1),{k:'lo',vis:H-BK2.h},{u:clamp(t/end,0,1),ring:1,tc:'#ffe14a',tc0:blPan(MATCH.us.c1)}); cx.restore(); } finally{ LS=ls; JU.hype=hy; } }
+  const u=(q.t-T0)/RB_W, vh=H-BK2.h; if (u>0&&u<1){ const e=u*u*(3-2*u), w=W*1.25, x=-w+(W+w)*e; cx.save(); cx.fillStyle=blPan(MATCH.us.c1); cx.fillRect(x,0,w,H); cx.fillStyle=MATCH.us.c2; cx.fillRect(x-14,0,14,H); cx.fillRect(x+w,0,14,H); const im=BL.e.lg1; if (im&&im.complete&&im.naturalWidth){ const s=vh*0.62; cx.imageSmoothingEnabled=false; cx.drawImage(im,x+w/2-s/2,vh/2-s/2,s,s); } cx.restore(); }
+  const a=out-DN_W/2, v=(q.t-a)/DN_W; if (was<a&&q.t>=a) SFX.whoosh(); if (v>0&&v<1){ cx.save(); cx.imageSmoothingEnabled=true; dnWipe(cx,v,W,H,vh/2+4,vh*0.25); cx.restore(); } if (q.t>out+DN_W/2) rbStop(); return show; };
+$('calls').addEventListener('click',e=>{ const q=RB.on; if (e.target===$('calls')&&q&&q.t>0.8) q.t=Math.max(q.t,0.35+RB_W/2+q.dur-DN_W/2-0.01); });
+{ const c=document.createElement('canvas'), t=$('rpTag'); c.width=c.height=48; dnCoin(c.getContext('2d'),24,24,23,0); t.innerHTML='<img alt="" src="'+c.toDataURL()+'">Replay'; }
+// calling a play: the down is already on the playbook, so nothing sits over the field
+{ const _c=buildCards; buildCards=function(){ const r=_c.apply(this,arguments); $('tell').classList.toggle('dnNo',!!G.calling); return r; }; }
+// change of possession: watch or sim, in the same graphic, with the field still in view
+{ const _s=showDriveChoice; showDriveChoice=function(){ const r=_s.apply(this,arguments); try{ const b=$('drvBox'), x=b&&b.firstChild; if (!x||!x.querySelector('h1')) return r; dnOff(); b.classList.add('dnDrv'); x.style.setProperty('--c',BL.T?BL.T.c[1]:MATCH.them.c1); x.querySelector('h1').textContent=THEM_N()+' ball'; const p=x.querySelector('p'); p.innerHTML=p.innerHTML.replace(' Your defense is out there.',''); const i=document.createElement('img'); i.alt=''; i.src=LOGOS[MATCH.them.ab]||''; x.prepend(i); const [w,m]=x.querySelectorAll('.tossRow button'); w.textContent='Watch'; m.textContent='Sim'; x.style.bottom=(BL.on?blBase()+dnUp():14)+'px'; }catch(e){ console.error(e); } return r; }; }
+</script><!--/dimeNet-->
+<script id="dimeStats">window.DIME_B='1798760366';
 // ======================= PLAY STATS (stats/README.md) =======================
 // Anonymous: a random ID per install, no name, no location. Off switch behind the ? button during a game.
 (function(){
@@ -11159,7 +11269,7 @@ GD.race=['League','The playoff race','Seven teams from each conference get in. T
  set('dime.telV',window.DIME_B||''); visit(); send();
 })();
 </script><!--/dimeStats-->
-<script>(function(){ var B='1798758429', pend=false;
+<script>(function(){ var B='1798760366', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';

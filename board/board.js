@@ -23,7 +23,7 @@ function blLabel(){ if (PEN&&PEN.plan){ const n=PEN.plan.kind==='offset'?'OFFSET
   if (G.final) return ['',0]; const dn=(d,n)=>ordinal(Math.min(4,d)).toUpperCase()+' & '+n;
   if (WD&&WD.fgv&&WD.pat!=null) return ['EXTRA POINT',0];
   if (WD) return [WD.end==='td'&&WD.state!=='pre'?'TOUCHDOWN':dn(WD.down,WD.fd>=100?'GOAL':Math.max(1,Math.round(WD.fd-WD.yl))),0];
-  const t=$('bugDD').textContent.split(' · ')[0].toUpperCase(); if (P.phase==='dead'&&P.result&&P.result.type==='td') return ['TOUCHDOWN',0]; return [t==='CHANGE OF POSSESSION'?'THEIR BALL':t,0]; }
+  const t=$('bugDD').textContent.split(' · ')[0].toUpperCase(); if (P.phase==='dead'&&P.result&&P.result.type==='td'&&(!P.result.drv||P.result.drv==='td')) return ['TOUCHDOWN',0]; return [t==='CHANGE OF POSSESSION'?'THEIR BALL':t,0]; }
 // the room at the bottom of the screen: whatever button is showing on either side, the bar stays between them
 function blRoom(now){ if (now-BL.obs<110) return; BL.obs=now; if ($('blHome').offsetHeight!==BL.sab) resize(); const cs=getComputedStyle($('hud')), w=W, il=Math.max(0,parseFloat(cs.paddingLeft)-12), ir=Math.max(0,parseFloat(cs.paddingRight)-12); let L=il+8, R=w-ir-8;
   if (!TV.on) for (const e of document.querySelectorAll('#calls.mini .card.cur,#calls.mini .preB,#calls.mini #snap,#drvSkip,#autoBtn,#krBtn,#dvBtn')){ const r=e.getBoundingClientRect(); if (!r.width||r.bottom<H-70||getComputedStyle(e).visibility==='hidden') continue; if (r.left+r.width/2<w/2) L=Math.max(L,r.right+8); else R=Math.min(R,r.left-8); }
@@ -39,7 +39,7 @@ function blTick(){ if (!G||!P||!MATCH) return; const now=performance.now(), e=BL
   if (BL.fresh&&!hide&&inGame()){ BL.fresh=false; BL.in0=now; }
   const ti=BL.in0?now-BL.in0:1e9, intro=ti<2500;
   // touchdowns: theirs or ours, once each
-  const mine=P.phase==='dead'&&P.result&&P.result.type==='td'&&!WD, theirs=WD&&WD.end==='td'&&WD.state!=='pre'&&WD.state!=='live', key=mine?P:theirs?WD:null, go=mine?(tv?tv.kind==='td':!TDC):theirs;
+  const sim=P.phase==='dead'&&P.result&&P.result.drv&&!WD, mine=!sim&&P.phase==='dead'&&P.result&&P.result.type==='td'&&!WD, theirs=sim?P.result.drv==='td':WD&&WD.end==='td'&&WD.state!=='pre'&&WD.state!=='live', key=mine?P:theirs?WD||P.result:null, go=mine?(tv?tv.kind==='td':!TDC):theirs;
   if (key&&go&&BL.done!==key){ BL.done=key; BL.p0=now; BL.who=mine?0:1; e.pour.style.background=T.c[BL.who]; e.pa.src=e.pb.src=LOGOS[T.t[BL.who].ab]||''; }
   const tp=BL.p0?now-BL.p0:1e9, pour=tp<380?0:tp<2700?1:tp<3150?2:0, hold=key&&(BL.done!==key||tp<2700);
   const us=+$('scUs').dataset.v||0, th=+$('scThem').dataset.v||0; if (BL.us==null||!hold){ if (BL.us!=null&&us!==BL.us) blPop(e.sc1); if (BL.them!=null&&th!==BL.them) blPop(e.sc2); BL.us=us; BL.them=th; }
