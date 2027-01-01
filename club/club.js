@@ -131,7 +131,8 @@ function clApply(){ const H=clHome(); try{ ART.stands=H?clStrip(H.t,H.c.lv):CL_S
     if (lv<4){ cx.fillStyle='#8d97aa'; cx.fillRect(0,48*k,W,k); cx.fillStyle=lv===1?'#566074':A; cx.fillRect(0,49*k,W,edge+1-49*k); if (lv>1){ cx.fillStyle=B; cx.fillRect(0,55.5*k,W,1.2*k); } }   // the front row stands behind the wall, and the wall doesn't bounce with them
     if (lv>=4){ const y=49*k, h=Math.max(6,8*k), hot=JU.hype>0.6, txt=(WD&&H.mine?'DEFENSE':hot&&H.mine?'LOUD':'HOME OF THE '+teamBy(H.t.ab).name.toUpperCase());
       cx.fillStyle=hot&&!REDUCED&&Math.floor(t*2.4)%2?clMix(A,B,0.25):'#070b16'; cx.fillRect(0,y,W,h); cx.fillStyle=B; cx.fillRect(0,y,W,1); cx.font='400 '+(h*0.86).toFixed(1)+'px Bungee,sans-serif'; cx.textAlign='left'; cx.textBaseline='middle';
-      if (FANS.ltx!==txt+h){ FANS.ltx=txt+h; FANS.ltw=cx.measureText(txt).width+h*5; } const w=FANS.ltw, off=(((FANS.x0||0)-(REDUCED?0:t*22))%w+w)%w-w; cx.fillStyle=clLum(B)>90?B:'#ffffff'; for (let x=off;x<W;x+=w){ cx.fillText(txt,x,y+h/2+0.8); cx.fillRect(x+w-h*2.9,y+h*0.3,h*0.8,h*0.4); } cx.textBaseline='alphabetic'; }
+      if (FANS.ltx!==txt+h){ FANS.ltx=txt+h; FANS.ltw=cx.measureText(txt).width+h*5; } const w=FANS.ltw, dT=t-(FANS.lt??t); FANS.lt=t; if (!REDUCED&&!TPC.e&&dT>0) FANS.lp=((FANS.lp||0)+Math.min(dT,0.1)*22/w)%1;   // how far along the message is, 0 to 1: the camera zooms, so w changes, and a count of pixels since the page opened would jump with it
+      const off=(((FANS.x0||0)-(FANS.lp||0)*w)%w+w)%w-w; cx.fillStyle=clLum(B)>90?B:'#ffffff'; for (let x=off;x<W;x+=w){ cx.fillText(txt,x,y+h/2+0.8); cx.fillRect(x+w-h*2.9,y+h*0.3,h*0.8,h*0.4); } cx.textBaseline='alphabetic'; }
     if (lv===5&&JU.hype>0.7&&!REDUCED){ cx.globalAlpha=0.16*(0.5+0.5*Math.sin(t*5)); cx.fillStyle=B; cx.fillRect(0,0,W,49*k); cx.globalAlpha=1; } }; }
 
 // ---- touchdown extras, at your place only ----
