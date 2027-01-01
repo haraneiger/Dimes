@@ -5692,7 +5692,11 @@ function tickerItems(recent){ const it=[];
   if (recent){ it.push('<b>'+esc(teamShort(recent.team))+'</b> '+recent.rec+' · '+recent.year); const L=liveRead(); if (L) it.push('<b>IN PROGRESS</b> '+liveScore(L)); }
   it.push('<b>TONIGHT</b> under the lights', 'Pull back to throw · let go when the ring is on your man', 'Left thumb runs · flick right to juke', '<b>32 TEAMS</b> · 17 games · 7 make the playoffs', 'Read the safeties before the snap', '<b>PLAY ACTION</b> freezes linebackers when you\'ve been running it');
   return it.map(t=>'<span>'+t+'</span><i>●</i>').join(''); }
-const scrTeams=()=>{ const sel=teamBy(SZ.sel), R=genRoster(sel, 7+sel.i*13), tr=teamRatings(R);
+// the team you see on Pick your team is the team you get: the next season's seed is picked before you choose. Changing clubs shows that club as it is now
+let PICK_SEED=(Date.now()%1e9)>>>0, PICK_R={};
+function pickRoster(t){ const S=SZ.moving&&S_(); if (S&&S.rosters&&S.rosters[t.ab]) return S.rosters[t.ab]; if (PICK_R[t.ab]) return PICK_R[t.ab];
+  const rosters={}; TEAMS.forEach((x,i)=>{ rosters[x.ab]=genRoster(x, PICK_SEED*31+i*977); }); nmFix({rosters,me:t.ab,seed:PICK_SEED}); return PICK_R[t.ab]=rosters[t.ab]; }
+const scrTeams=()=>{ const sel=teamBy(SZ.sel), R=pickRoster(sel), tr=teamRatings(R);
   const confs=['E','W'].map(c=>'<div style="display:flex;flex-direction:column;gap:4px"><div class="lbl">'+CONF_NAME[c]+' Conference</div><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">'
     +DIVS.map(d=>'<div style="display:flex;flex-direction:column;gap:3px;padding:5px;border-radius:8px;background:#161d33"><div class="mut" style="font-size:10px;font-weight:700;padding-left:2px">'+d+'</div>'
       +TEAMS.filter(t=>t.conf===c&&t.div===d).map(t=>'<button data-a="pickteam" data-v="'+t.ab+'" class="jb" style="display:flex;align-items:center;gap:5px;min-height:24px;padding:1px 4px 1px 2px;border-radius:6px;text-align:left;'+(t.ab===SZ.sel?'background:#2c3a63;border:1.5px solid #ffd84a':'background:none;border:1.5px solid transparent')+'">'+chipH(t,22,18,8)+'<span style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(teamShort(t))+'</span></button>').join('')+'</div>').join('')+'</div></div>').join('');
@@ -6003,7 +6007,7 @@ function szHide(){ demoStop(); $('season').style.display='none'; }
 // ---- actions ----
 function autosave(){ if (SEASON) saveSeason(SEASON, SEASON.slot||1); }
 function freeSlot(){ for (const n of [1,2,3]) if (!saveSummary(n)) return n; return null; }
-function beginSeason(ab, slot){ newSeason(ab); SEASON.slot=slot; saveSeason(SEASON,slot); SZ.tab='hub'; szShow('hub'); }
+function beginSeason(ab, slot){ newSeason(ab, PICK_SEED); PICK_SEED=((PICK_SEED*7+Date.now())%1e9)>>>0; PICK_R={}; SEASON.slot=slot; saveSeason(SEASON,slot); SZ.tab='hub'; szShow('hub'); }
 function simUntil(target){ const S=S_(); let guard=0;
   while (S.phase==='reg' && S.week<target && guard++<20){ const R=lrng(S.seed+S.week*7+3); simMyGame(S,S.week,R); advance(S); }
   autosave(); }
@@ -8535,7 +8539,16 @@ function pwWash(farEdge){ const s=pwNow(); if (!s) return false; const [c]=PW_LI
 const TM_DL=12, TM_MIN=/^(K|P|LS|FB)$/, TM_W=new WeakMap();
 const tmOpen=S=>!!(S&&S.phase==='reg'&&!S.off), tmTrades=S=>tmOpen(S)&&S.week<TM_DL, tmAll=(S,ab)=>[...S.rosters[ab].list,...S.rosters[ab].bench], tmPay=L=>L.reduce((a,p)=>a+(p.cv||0),0);
 const tmShort=ab=>teamBy(ab).name;
-function tmPool(S){ if (!S.tm) return []; let L=TM_W.get(S); if (!L){ L=(S.tm.fa||[]).map(([a,st])=>{ const p=ofUnpack(a); p.st=st||{}; return p; }); TM_W.set(S,L); } return L; }
+function tmPool(S){ if (!S.tm) return []; let L=TM_W.get(S); if (!L){ L=(S.tm.fa||[]).map(([a,st])=>{ const p=tmFree(ofUnpack(a)); p.st=st||{}; return p; }); TM_W.set(S,L); } return L; }
+// a man out of the save has to be marked free again, or he signs with a team and never leaves the pool (and then signs with another)
+function tmFree(p){ p.free=true; p.team=null; p.id=null; p.job=null; return p; }
+// saves from before that was fixed can hold the same man on two teams. One stays (yours first), the copies become new men with the same ratings, in the same seats
+function tmMend(S){ if (!S||!S.lg||S.off||!S.rosters) return 0; const seen=new Set(), on=new Set(), twins=[], order=[S.me,...TEAMS.map(t=>t.ab).filter(ab=>ab!==S.me)];
+  for (const ab of order) for (const p of tmAll(S,ab)){ const k=ofKey(p); if (seen.has(k)) twins.push([ab,p]); else seen.add(k); on.add(k); }
+  if (S.tm){ const L=tmPool(S); for (let i=L.length-1;i>=0;i--) if (on.has(ofKey(L[i]))) L.splice(i,1); }
+  if (twins.length){ const used=new Set(), cnt={}; for (const p of [...order.flatMap(ab=>tmAll(S,ab)),...tmPool(S)]){ used.add(p.first[0]+'.'+p.last); cnt[p.last]=(cnt[p.last]||0)+1; } nmGive(twins.map(x=>x[1]),used,cnt,lrng(S.seed+6161),5); for (const ab of new Set(twins.map(x=>x[0]))) tmLg(S,ab); }
+  return twins.length; }
+{ const _l=loadSeason; loadSeason=function(){ const S=_l.apply(this,arguments); try{ tmMend(S); }catch(e){ console.error(e); } return S; }; }
 { const _p=packSeason; packSeason=function(S){ if (S.tm&&TM_W.has(S)) S.tm.fa=TM_W.get(S).map(p=>[ofPack(p),p.st]); return _p.apply(this,arguments); }; }
 const tmFind=(S,id)=>String(id).startsWith('fa:')?tmPool(S).find(p=>'fa:'+ofKey(p)===id):mkFind(S,id), tmId=p=>p.team&&p.id&&!p.free?p.id:'fa:'+ofKey(p);
 const tmVal=(S,p)=>Math.max(OF_MIN,ofWorth(p.ovr,p.pos)*S.tm.k*(p.age>=32?0.72:p.age>=30?0.88:1));
@@ -8543,7 +8556,7 @@ const tmVal=(S,p)=>Math.max(OF_MIN,ofWorth(p.ovr,p.pos)*S.tm.k*(p.age>=32?0.72:p
 function tmLg(S,ab){ const by={}; for (const p of tmAll(S,ab)) by[p.id.split(':')[1]]=p; S.lg[ab]=OF_JOBS.map(([j])=>{ const p=by[j], g=S.gr&&S.gr[p.id]||0; if (!g) return ofPack(p); const c=ofClone(p); c.lookEdited=p.lookEdited; grAdd(c,-g); return ofPack(c); }); }
 function tmInit(S){ if (!tmOpen(S)||S.tm) return; const R=lrng(S.seed+8181), k=ofK({t:Object.fromEntries(TEAMS.map(t=>[t.ab,tmAll(S,t.ab)])),fa:[]}); S.tm={k,fa:[],log:[],offers:[],block:[]}; S.pk=S.pk||{};
   if (!S.lg){ for (const t of TEAMS){ const L=tmAll(S,t.ab); for (const p of L){ p.cv=Math.max(OF_MIN,ofWorth(p.ovr,p.pos)*k*(0.85+0.3*R())); p.cy=Math.floor(R()*4)+1; } const pay=tmPay(L), to=OF_CAP*clamp(pay/OF_CAP,0.86,0.95); for (const p of L) p.cv=Math.max(OF_MIN,p.cv*to/pay); } S.lg={}; for (const t of TEAMS) tmLg(S,t.ab); S.nv=2; }
-  const L=[]; TM_W.set(S,L); if (S.fa0){ for (const a of S.fa0){ const p=ofUnpack(a); p.cy=0; p.x=0; L.push(p); } delete S.fa0; } const bag=['QB','QB','RB','RB','RB','WR','WR','WR','WR','WR','TE','TE','OL','OL','OL','OL','OL','DL','DL','DL','DL','LB','LB','LB','CB','CB','CB','S','S','K','P','FB','LS'];
+  const L=[]; TM_W.set(S,L); if (S.fa0){ for (const a of S.fa0){ const p=tmFree(ofUnpack(a)); p.cy=0; p.x=0; L.push(p); } delete S.fa0; } const bag=['QB','QB','RB','RB','RB','WR','WR','WR','WR','WR','TE','TE','OL','OL','OL','OL','OL','DL','DL','DL','DL','LB','LB','LB','CB','CB','CB','S','S','K','P','FB','LS'];
   for (const pos of bag) if (L.filter(p=>p.pos===pos).length<bag.filter(x=>x===pos).length) L.push(tmNew(S,pos,R,60+Math.pow(R(),1.6)*15)); for (let i=0;i<4;i++) L.push(tmNew(S,['WR','DL','CB','LB','OL','S','RB'][Math.floor(R()*7)],R,77+R()*5,30+Math.floor(R()*4)));
   (S.slN||[]).forEach(ab=>tmNews(S,'The '+tmShort(ab)+' open the season in a new stadium',[ab])); tmBlock(S); }
 function tmNew(S,pos,R,q,age){ const p=genPlayer('FA',pos+Math.floor(R()*1e6),pos,R,q,new Set(),new Set(),SLOTS[Object.keys(SLOTS).find(j=>SLOTS[j][0]===pos)][1]), d=Math.round(q)-p.ovr; p.ovr=Math.round(q); for (const k in p.rat) p.rat[k]=clamp(p.rat[k]+d,40,99); p.age=age||23+Math.floor(R()*9); const used=new Set(), cnt={}; for (const x of [...Object.values(S.rosters).flatMap(r=>[...r.list,...r.bench]),...tmPool(S)]){ used.add(x.first[0]+'.'+x.last); cnt[x.last]=(cnt[x.last]||0)+1; } nmGive([p],used,cnt,R,5); p.free=true; p.team=null; p.id=null; p.job=null; p.cv=0; p.cy=0; p.st={}; return p; }
