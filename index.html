@@ -1014,6 +1014,7 @@ body.tvOn #dnL3,body.tvTd #dnL3,body.demo #dnL3,body.hlOn #dnL3,body.tutOn #dnL3
 #drvBox.dnDrv p{grid-area:2/2;margin:0;font:500 13px/17px Rubik,sans-serif;color:#c9d1e3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #drvBox.dnDrv p br{display:none} #drvBox.dnDrv p b{color:#fff!important;margin-left:8px}
 #drvBox.dnDrv .tossRow{grid-area:1/3/4/4;display:flex;gap:8px;margin:8px 8px 8px 0} #drvBox.dnDrv .tossRow button{width:112px;height:54px;min-width:0;margin:0;padding:0;border:0;border-radius:8px;box-shadow:none;font:700 16px Rubik,sans-serif;background:#fff;color:#0c0f18} #drvBox.dnDrv .tossRow button+button{background:#2a3454;color:#fff}
 #drvBox.dnDrv label{grid-area:3/2;margin:1px 0 0!important;font:500 12px/18px Rubik,sans-serif;color:#9aa5bf;display:flex!important;align-items:center} #drvBox.dnDrv input{width:14px;height:14px;margin:0 6px 0 0}
+.dnM{width:20px;height:20px;flex:none} #season .homeScr .onair{color:#ffd84a!important;text-shadow:.09em .09em 0 #5c0f0f} #boot .bkAir{color:#ffd84a!important;text-shadow:.09em .09em 0 #5c0f0f} #boot .bkAir .dnM{width:24px;height:24px}
 </style><!--/dimeNetCss-->
 </head>
 <body>
@@ -11424,23 +11425,24 @@ penCard=function(p){ let b=$('penBox'); if (!b){ b=document.createElement('div')
   b.innerHTML='<div class="dnPen"><div class="fg">FLAG</div><div class="tx"><b>'+esc(p.PN.name)+'</b><span>'+esc(p.foulTeam)+(p.fl.who&&p.fl.who.who?' · '+esc(penWho(p.fl.who)):'')+'</span><span class="y">'+esc(penEnfTxt(p))+'</span></div><button class="pacc"><b>Accept</b><span>'+esc(ddTxt(a.down,a.los,a.fd)+' at '+yt(a.los))+'</span></button><button class="pdec"><b>Decline</b><span>'+esc(outTxt(d,yt))+'</span></button></div>';
   b.firstChild.style.bottom=(BL.on?blBase()+dnUp():14)+'px'; b.style.display='block'; SFX.pop&&SFX.pop(); b.querySelector('.pacc').onclick=()=>{ b.style.display='none'; penResolve('accept'); }; b.querySelector('.pdec').onclick=()=>{ b.style.display='none'; penResolve('decline'); }; };
 // ---------------------------------- the mark ----------------------------------
-// A dime: reeded silver edge, a D, and the hole in the D is a football. a = the flip (0 faces you).
+// The game's own logo, on a dime: the gold D with its red shadow (the home screen, the app icon), a gold reeded edge, the icon's navy. DN_C is the one place its colors live. a = the flip (0 faces you).
+const DN_C={gold:'#ffd84a',red:'#9a2020',navy:'#101a3c',ink:'#0b1022',live:'#b3261e'};
+// letters the way the home screen draws them: Bungee, gold, a hard red shadow down and to the right
+function dnType(g,t,x,y,px,k){ g.font='400 '+px+'px Bungee,sans-serif'; const d=px*0.075; g.fillStyle=DN_C.red; for (let i=3;i>0;i--) g.fillText(t,x+d*i/3,y+d*i/3); g.fillStyle=k||DN_C.gold; g.fillText(t,x,y); }
 function dnCoin(g,x,y,R,a){ const c=Math.cos(a), s=Math.max(0.03,Math.abs(c)), th=R*0.13*Math.abs(Math.sin(a)); g.save(); g.translate(x,y);
-  if (th>0.4){ g.fillStyle='#7d879b'; for (let i=4;i>=0;i--){ g.beginPath(); g.ellipse(th*i/4*(c>0?-1:1),0,R*s,R,0,0,7); g.fill(); } }
-  g.scale(s,1); const G1=g.createLinearGradient(-R,-R,R,R); G1.addColorStop(0,'#ffffff'); G1.addColorStop(0.45,'#c9d1df'); G1.addColorStop(0.55,'#9aa5b8'); G1.addColorStop(1,'#eef1f6'); g.fillStyle=G1; g.beginPath(); g.arc(0,0,R,0,7); g.fill();
-  if (R>16){ g.strokeStyle='#5f6a80'; g.lineWidth=Math.max(0.7,R*0.022); g.beginPath(); for (let i=0;i<72;i++){ const t=i/72*Math.PI*2; g.moveTo(Math.cos(t)*R*0.93,Math.sin(t)*R*0.93); g.lineTo(Math.cos(t)*R*0.995,Math.sin(t)*R*0.995); } g.stroke(); }
-  g.fillStyle='#10182f'; g.beginPath(); g.arc(0,0,R*0.86,0,7); g.fill();
-  if (c<0) g.scale(-1,1); const u=R*0.5; g.fillStyle='#ffffff'; g.beginPath(); g.moveTo(-u*0.98,-u*1.05); g.lineTo(u*0.05,-u*1.05); g.bezierCurveTo(u*1.45,-u*1.05,u*1.45,u*1.05,u*0.05,u*1.05); g.lineTo(-u*0.98,u*1.05); g.closePath(); g.fill();
-  g.save(); g.translate(u*0.08,0); g.rotate(-0.62); const L=u*0.72, h=u*0.43; g.fillStyle='#d8392b'; g.beginPath(); g.moveTo(-L,0); g.quadraticCurveTo(0,-h*2,L,0); g.quadraticCurveTo(0,h*2,-L,0); g.fill(); if (R>13){ g.strokeStyle='#fff'; g.lineCap='round'; g.lineWidth=u*0.075; g.beginPath(); g.moveTo(-L*0.36,0); g.lineTo(L*0.36,0); for (const k of [-0.24,0,0.24]){ g.moveTo(L*k,-h*0.24); g.lineTo(L*k,h*0.24); } g.stroke(); } g.restore();
-  g.restore(); }
+  if (th>0.4){ g.fillStyle='#a87a14'; for (let i=4;i>=0;i--){ g.beginPath(); g.ellipse(th*i/4*(c>0?-1:1),0,R*s,R,0,0,7); g.fill(); } }
+  g.scale(s,1); const G1=g.createLinearGradient(-R,-R,R,R); G1.addColorStop(0,'#fff0a8'); G1.addColorStop(0.4,DN_C.gold); G1.addColorStop(0.62,'#d9a520'); G1.addColorStop(1,'#ffe88a'); g.fillStyle=G1; g.beginPath(); g.arc(0,0,R,0,7); g.fill();
+  if (R>16){ g.strokeStyle='#8a5f0c'; g.lineWidth=Math.max(0.7,R*0.022); g.beginPath(); for (let i=0;i<72;i++){ const t=i/72*Math.PI*2; g.moveTo(Math.cos(t)*R*0.93,Math.sin(t)*R*0.93); g.lineTo(Math.cos(t)*R*0.995,Math.sin(t)*R*0.995); } g.stroke(); }
+  const G2=g.createRadialGradient(0,-R*0.5,R*0.1,0,0,R*0.95); G2.addColorStop(0,'#2c3c78'); G2.addColorStop(1,DN_C.navy); g.fillStyle=G2; g.beginPath(); g.arc(0,0,R*0.86,0,7); g.fill();
+  const px=R*1.22; g.textAlign='center'; g.textBaseline='alphabetic'; g.rotate(-0.09); dnType(g,'D',-R*0.03,px*0.35,px); g.restore(); }
 // The wipe: the edge of a giant coin rolls across, the mark lands with one flip, and the picture behind it has changed. u goes 0 to 1; everything is covered from 0.36 to 0.64.
-function dnWipe(g,u,w,h,cy,size){ const E=x=>x<0?0:x>1?1:x*x*(3-2*x), bow=h*0.22, span=w+bow*2+24, a=-bow+span*E(u/0.36), b=-bow+span*E((u-0.64)/0.36), edge=(x,d)=>{ g.moveTo(x-bow,-2); g.quadraticCurveTo(x+bow,h/2,x-bow,h+2); };
-  g.save(); g.beginPath(); g.moveTo(b-bow,-2); g.lineTo(a-bow,-2); g.quadraticCurveTo(a+bow,h/2,a-bow,h+2); g.lineTo(b-bow,h+2); g.quadraticCurveTo(b+bow,h/2,b-bow,-2); g.closePath(); const bg=g.createLinearGradient(0,0,0,h); bg.addColorStop(0,'#18223f'); bg.addColorStop(1,'#0b1022'); g.fillStyle=bg; g.fill(); g.clip();
-  g.strokeStyle='#ffffff0a'; g.lineWidth=h*0.05; for (const k of [0.62,0.9,1.2]){ g.beginPath(); g.arc(w/2,cy,h*k,0,7); g.stroke(); }
-  const R=size, f=E((u-0.12)/0.42), big='800 '+Math.round(R*0.98)+'px Rubik,sans-serif', sm='700 '+Math.round(R*0.36)+'px Rubik,sans-serif'; g.textBaseline='alphabetic'; g.textAlign='left'; g.font=big; const tw=g.measureText('DIME').width, open=E((u-0.3)/0.2), tot=R*2+R*0.34+tw, x0=w/2-(R*2+(tot-R*2)*open)/2, cxx=x0+R, shift=(1-E(u/0.34))*-w*0.5+E((u-0.66)/0.34)*w*0.45;
-  g.translate(shift,0); if (open>0){ g.save(); g.beginPath(); g.rect(cxx,0,(R+R*0.34+tw+4)*open,h); g.clip(); g.fillStyle='#fff'; g.font=big; g.fillText('DIME',cxx+R*1.34,cy+R*0.2); g.font=sm; g.fillStyle='#c3cbdd'; let q=cxx+R*1.38; const N='NETWORK', nat=g.measureText(N).width, sp=(tw-R*0.08-nat)/(N.length-1); for (const ch of N){ g.fillText(ch,q,cy+R*0.72); q+=g.measureText(ch).width+sp; } g.restore(); }
+function dnWipe(g,u,w,h,cy,size){ const E=x=>x<0?0:x>1?1:x*x*(3-2*x), bow=h*0.22, span=w+bow*2+24, a=-bow+span*E(u/0.36), b=-bow+span*E((u-0.64)/0.36), edge=x=>{ g.moveTo(x-bow,-2); g.quadraticCurveTo(x+bow,h/2,x-bow,h+2); };
+  g.save(); g.beginPath(); g.moveTo(b-bow,-2); g.lineTo(a-bow,-2); g.quadraticCurveTo(a+bow,h/2,a-bow,h+2); g.lineTo(b-bow,h+2); g.quadraticCurveTo(b+bow,h/2,b-bow,-2); g.closePath(); const bg=g.createLinearGradient(0,0,0,h); bg.addColorStop(0,'#2b3a74'); bg.addColorStop(0.55,'#141f45'); bg.addColorStop(1,DN_C.ink); g.fillStyle=bg; g.fill(); g.clip();
+  g.fillStyle='#ffffff0d'; for (const q of [-1,1]){ g.beginPath(); g.moveTo(w/2+q*w*0.30,-2); g.lineTo(w/2+q*w*0.42,-2); g.lineTo(w/2+q*w*0.20,h); g.lineTo(w/2-q*w*0.06,h); g.fill(); }   // the stadium lights on the app icon
+  const R=size, f=E((u-0.12)/0.42), px=Math.round(R*1.16), sm='700 '+Math.round(R*0.44)+'px Rubik,sans-serif'; g.textBaseline='alphabetic'; g.textAlign='left'; g.font='400 '+px+'px Bungee,sans-serif'; const tw=g.measureText('DIME').width, open=E((u-0.3)/0.2), tot=R*2+R*0.32+tw, x0=w/2-(R*2+(tot-R*2)*open)/2, cxx=x0+R, shift=(1-E(u/0.34))*-w*0.5+E((u-0.66)/0.34)*w*0.45;
+  g.translate(shift,0); if (open>0){ g.save(); g.beginPath(); g.rect(cxx,0,(R+R*0.32+tw+px*0.1)*open,h); g.clip(); dnType(g,'DIME',cxx+R*1.32,cy+R*0.24,px); g.font=sm; g.fillStyle='#ffffff'; let q=cxx+R*1.36; const N='NETWORK', nat=g.measureText(N).width, sp=(tw-R*0.06-nat)/(N.length-1); for (const ch of N){ g.fillText(ch,q,cy+R*0.82); q+=g.measureText(ch).width+sp; } g.restore(); }
   dnCoin(g,cxx,cy,R,(1-f)*Math.PI*3); g.restore();
-  const rim=(x,o)=>{ g.lineWidth=5; g.strokeStyle='#d8392b'; g.beginPath(); edge(x+o*7); g.stroke(); g.lineWidth=8; g.strokeStyle='#d5dbe6'; g.beginPath(); edge(x); g.stroke(); }; if (u<0.38) rim(a,1); if (u>0.62) rim(b,-1); }
+  const rim=(x,o)=>{ g.lineWidth=12; g.strokeStyle=DN_C.live; g.beginPath(); edge(x+o*6); g.stroke(); g.lineWidth=5; g.strokeStyle=DN_C.gold; g.beginPath(); edge(x-o*2); g.stroke(); }; if (u<0.38) rim(a,1); if (u>0.62) rim(b,-1); }
 // over everything, for the way back from a break; mid runs while the screen is covered
 function dnOver(){ if (REDUCED) return ()=>{}; const c=document.createElement('canvas'), w=innerWidth, h=innerHeight, d=Math.min(2,devicePixelRatio||1), g=c.getContext('2d'); c.width=w*d; c.height=h*d; c.id='dnOver'; document.body.appendChild(c); g.scale(d,d); const t0=performance.now(), T=1050; let dead=false; SFX.whoosh(); const f=n=>{ const u=(n-t0)/T; if (dead||u>=1) return c.remove(); g.clearRect(0,0,w,h); dnWipe(g,Math.max(0,u),w,h,h/2,h*0.17); requestAnimationFrame(f); }; requestAnimationFrame(f); return ()=>{ dead=true; c.remove(); }; }
 { const _g=gbShow; gbShow=function(k,cb){ if (k==='half') return _g.apply(this,arguments); let tm=0, r; const t0=performance.now(), T=5000; r=_g.call(this,k,function(){ clearTimeout(tm); if (cb) return cb.apply(this,arguments); }); if (r) tm=setTimeout(()=>{ if (BRK.on) dnOver(); },T-500); return r; }; }
@@ -11451,13 +11453,17 @@ rbDraw=function(dt){ const q=RB.on, T0=0.35, end=q.dur, was=q.t; q.t+=dt; const 
   const u=(q.t-T0)/RB_W, vh=H-BK2.h; if (u>0&&u<1){ const e=u*u*(3-2*u), w=W*1.25, x=-w+(W+w)*e; cx.save(); cx.fillStyle=blPan(MATCH.us.c1); cx.fillRect(x,0,w,H); cx.fillStyle=MATCH.us.c2; cx.fillRect(x-14,0,14,H); cx.fillRect(x+w,0,14,H); const im=BL.e.lg1; if (im&&im.complete&&im.naturalWidth){ const s=vh*0.62; cx.imageSmoothingEnabled=false; cx.drawImage(im,x+w/2-s/2,vh/2-s/2,s,s); } cx.restore(); }
   const a=out-DN_W/2, v=(q.t-a)/DN_W; if (was<a&&q.t>=a) SFX.whoosh(); if (v>0&&v<1){ cx.save(); cx.imageSmoothingEnabled=true; dnWipe(cx,v,W,H,vh/2+4,vh*0.25); cx.restore(); } if (q.t>out+DN_W/2) rbStop(); return show; };
 $('calls').addEventListener('click',e=>{ const q=RB.on; if (e.target===$('calls')&&q&&q.t>0.8) q.t=Math.max(q.t,0.35+RB_W/2+q.dur-DN_W/2-0.01); });
-{ const c=document.createElement('canvas'), t=$('rpTag'); c.width=c.height=48; dnCoin(c.getContext('2d'),24,24,23,0); t.innerHTML='<img alt="" src="'+c.toDataURL()+'">Replay'; }
+// the same mark wherever the game says its own name: the replay tag, the ticker on Home and before a game
+let DN_IMG=''; const dnMark=()=>'<img class="dnM" alt="" src="'+DN_IMG+'">';
+function dnSet(){ const c=document.createElement('canvas'); c.width=c.height=64; dnCoin(c.getContext('2d'),32,32,31,0); DN_IMG=c.toDataURL(); $('rpTag').innerHTML=dnMark()+'Replay'; for (const i of document.querySelectorAll('.dnM')) i.src=DN_IMG; const e=document.querySelector('#boot .bkAir i'); if (e) e.outerHTML=dnMark(); document.querySelectorAll('.homeScr .onair b').forEach(b=>b.outerHTML=dnMark()); }
+dnSet(); if (document.fonts&&document.fonts.load) document.fonts.load('400 40px Bungee','D').then(dnSet).catch(()=>{});
+{ const _z=szRender; szRender=function(){ const r=_z.apply(this,arguments); try{ document.querySelectorAll('.homeScr .onair b').forEach(b=>b.outerHTML=dnMark()); }catch(e){} return r; }; }
 // calling a play: the down is already on the playbook, so nothing sits over the field
 { const _c=buildCards; buildCards=function(){ const r=_c.apply(this,arguments); $('tell').classList.toggle('dnNo',!!G.calling); return r; }; }
 // change of possession: watch or sim, in the same graphic, with the field still in view
 { const _s=showDriveChoice; showDriveChoice=function(){ const r=_s.apply(this,arguments); try{ const b=$('drvBox'), x=b&&b.firstChild; if (!x||!x.querySelector('h1')) return r; dnOff(); b.classList.add('dnDrv'); x.style.setProperty('--c',BL.T?BL.T.c[1]:MATCH.them.c1); x.querySelector('h1').textContent=THEM_N()+' ball'; const p=x.querySelector('p'); p.innerHTML=p.innerHTML.replace(' Your defense is out there.',''); const i=document.createElement('img'); i.alt=''; i.src=LOGOS[MATCH.them.ab]||''; x.prepend(i); const [w,m]=x.querySelectorAll('.tossRow button'); w.textContent='Watch'; m.textContent='Sim'; x.style.bottom=(BL.on?blBase()+dnUp():14)+'px'; }catch(e){ console.error(e); } return r; }; }
 </script><!--/dimeNet-->
-<script id="dimeStats">window.DIME_B='1798761230';
+<script id="dimeStats">window.DIME_B='1798761684';
 // ======================= PLAY STATS (stats/README.md) =======================
 // Anonymous: a random ID per install, no name, no location. Off switch behind the ? button during a game.
 (function(){
@@ -11534,7 +11540,7 @@ $('calls').addEventListener('click',e=>{ const q=RB.on; if (e.target===$('calls'
  set('dime.telV',window.DIME_B||''); visit(); send();
 })();
 </script><!--/dimeStats-->
-<script>(function(){ var B='1798761230', pend=false;
+<script>(function(){ var B='1798761684', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';
