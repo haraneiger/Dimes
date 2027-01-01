@@ -76,7 +76,7 @@ function gbTheme(T){ let n=null, g=null, off=false; if (AC&&SND.on) tpTheme().th
 const gbTry=()=>G.after==='try'||G.inTry||G.twoPt;   // a touchdown finishes its try first
 { const _t=toPresnap; toPresnap=function(){ const k=gbHas(), a=arguments; if (k&&!CLS&&!WD&&!gbTry()&&!(k==='two'&&P&&P.huddle)&&gbShow(k,()=>_t.apply(this,a))){ G.calling=false; G.pbOpen=false; $('calls').style.display='none'; banner(null); return; } return _t.apply(this,a); }; }
 { const _w=wdNext; wdNext=function(){ const k=gbHas(); if ((k==='two'||k==='q')&&WD&&!WD.end&&WD.state==='post'&&!CLS){ const W_=WD; if (gbShow(k,()=>{ if (WD===W_) _w(); })) return; } const r=_w.apply(this,arguments); if (WD&&WD.state==='pre'&&WD.down>=3) WD.t=-0.7; return r; }; }   // and the building gets a moment to rise before a third down
-const gbFree=()=>!CLS&&!PS.on&&!PAUSED&&!PEN&&!TV.on&&!document.hidden&&!($('drvBox')&&$('drvBox').style.display!=='none');
+const gbFree=()=>!CLS&&!rbBusy()&&!PS.on&&!PAUSED&&!PEN&&!TV.on&&!document.hidden&&!($('drvBox')&&$('drvBox').style.display!=='none');
 setInterval(()=>{ try{ if (!gbOn()||!gbFree()||WD||!P) return; const n=performance.now(), k=gbHas();
   if (k&&!gbTry()){ if (k!=='half'&&P.phase==='presnap'&&!P.kick) return void gbShow(k); if (P.phase==='dead'&&bannerShown&&n-deadReal>1300&&!dsHold()) return void gbShow(k,()=>{ if (P.phase==='dead'&&!callable()&&!G.calling&&!CLS) afterOurPossession(); else if (k==='half'){ G.calling=false; G.pbOpen=false; toPresnap(); } }); }
   // nobody has to tap to keep the game going: after a return, a try or a change of possession it moves on by itself, as it already did after an ordinary play
