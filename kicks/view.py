@@ -37,4 +37,12 @@ else:
     e=s.index("return W_.go(); } }; }",a)+len("return W_.go(); } }; }"); s=s[:a]+"const D=FGPRE=simDrive(G,G.pendDrive.start); if (!okShow(okPlay(D),()=>_f.call(null,show))) return _f.call(this,show); }; }"+s[e:]
     r("const ty=k.opp?H*0.6:H*0.9;","const ty=KS.ok?H*0.5:k.opp?H*0.6:H*0.9;"); r("let go in the green',W/2,H*0.86","let go in the green',W*0.745,H*0.84",2); r("if (!s){ cx.font='700 20px Rubik,sans-serif'; cx.textAlign='center'; cx.fillStyle='#fff'; cx.strokeText('Pull back and hold","if (!s){ cx.font='700 16px Rubik,sans-serif'; cx.textAlign='center'; cx.fillStyle='#fff'; cx.strokeText('Pull back and hold")
     r("TV.crew.src,SHARE_AAC","TV.crew.src,KS.src,SHARE_AAC")
+# the kick camera (kzOn in kickview.js): one picture, no chase, no slow motion, no freeze on a doink. Skipped once it's in
+if 'kzOn(); drawKickBackdrop' not in s:
+    a=s.index("function kvFollow(c){"); b=s.index('\n',a); s=s[:a]+"function kvFollow(c){ return c; }   // the move itself is kzOn, kicks/kickview.js"+s[b:]
+    r("  drawKickBackdrop(c);\n  if (L>c.y+1.5)","  kzOn(); drawKickBackdrop(c);\n  if (L>c.y+1.5)"); r("  // aim: the first stretch of the flight, without the wind","  kzOff();\n  // aim: the first stretch of the flight, without the wind")
+    r(" if (b.y>103&&!k.slo){ k.slo=1; P.slow=0.14; }",""); r("if (doink){ SFX.slap(); JU.hitstop=0.12; JU.punch=0.5; }","if (doink){ SFX.slap(); JU.punch=0.5; }")
+    r("if (!k.short){ cx.fillStyle='rgba('+col+','+0.16*a+')'; cx.fillRect(A.X,B.Y,B.X-A.X,A.Y-B.Y); }","if (!k.short){ kzOn(); cx.fillStyle='rgba('+col+','+0.16*a+')'; cx.fillRect(A.X,B.Y,B.X-A.X,A.Y-B.Y); kzOff(); }")
+    r("P.kick&&P.kick.pat?'EXTRA POINT':'FIELD GOAL TRY'","P.kick&&P.kick.crossed?'':P.kick&&P.kick.pat?'EXTRA POINT':'FIELD GOAL TRY'")   # the call goes up in its place
+    r("const ty=KS.ok?H*0.5:k.opp?H*0.6:H*0.9;","const ty=H*0.22;")   # clear of the ball
 open(I,'w',encoding='utf8').write(s); print(name)

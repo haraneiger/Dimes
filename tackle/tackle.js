@@ -2,7 +2,7 @@
 // Touching the runner used to end the play. Now a defender gets hold of him (P.gp) and the play stays alive: legs churn, men are dragged or driven back, help arrives,
 // and only then does he go down, or shake loose. Weight, power and speed at contact decide all of it. Every yard he drags them counts.
 // Nothing here reads the controls: the player's own ways to fight through a tackle can hook into P.gp later.
-const GP={on:true, lb:{QB:216,RB:212,FB:246,WR:197,TE:250,OL:312,DL:298,LB:238,S:206,CB:192,NB:188}, front:0.46, side:0.44, behind:0.6, grip:1.0, arm:0.45, reach:1.3, shed:0.72};
+const GP={on:true, lb:{QB:216,RB:212,FB:246,WR:197,TE:250,OL:312,DL:298,LB:238,S:206,CB:192,NB:188}, front:0.46, side:0.44, behind:0.6, grip:1.0, arm:0.45, tire:0.6, tbal:0.85, reach:1.3, shed:0.72};
 const gpPos=p=>p.who&&p.who.pos&&GP.lb[p.who.pos]?p.who.pos:GP.lb[p.role]?p.role:'WR';
 const gpLb=p=>GP.lb[gpPos(p)]+[-12,0,12,24][(p.who&&p.who.look&&p.who.look.build)??1];
 const gpPow=c=>{ const q=gpPos(c); return clamp((q==='RB'||q==='FB'?1.05:q==='TE'?0.98:q==='QB'?0.82:0.86)*(1+0.34*rz(c,q==='TE'?'Strength':q==='WR'||q==='QB'?'Agility':'Power'))*(hasTr(c,'Bruiser')?1.18:1),0.45,1.95); };   // how hard his legs keep driving
@@ -16,7 +16,7 @@ function gpStart(P,d,kind){ const c=P.carrier, cs=hyp(c.vx,c.vy), ux=cs>0.5?c.vx
   const hit=m.lb*Math.max(0,into)/(mc*Math.max(2,cs)*pw);     // his momentum against the runner's
   if (kind==='front'&&d.role!=='DL'&&close>11&&hit>0.72&&rand()<0.2) return 'big';
   const ns=Math.exp(gauss()*0.26), edge=(mc*pw)/(m.lb*m.tk);
-  P.gp={t:0,men:[m],y0:c.y,x0:c.x,ymax:c.y,bal:clamp(GP[kind]*Math.pow(edge,1.25)*ns*(m.low?0.8:1),0.14,1.35)*(runOf(P)?1:0.85),grip:clamp(GP.grip*Math.pow(1/edge,1.7)*Math.exp(gauss()*0.42)*(kind==='front'?1.25:kind==='side'?1:0.95)*(runOf(P)?0.85:1.2),0.2,9),edge,lean:0,f:1,hit,seed:rand()*9};
+  P.gp={t:0,men:[m],y0:c.y,x0:c.x,ymax:c.y,bal:clamp(GP[kind]*Math.pow(GP.tbal,P.broke||0)*Math.pow(edge,1.25)*ns*(m.low?0.8:1),0.14,1.35)*(runOf(P)?1:0.85),grip:clamp(GP.grip*(1+GP.tire*(P.broke||0))*Math.pow(1/edge,1.7)*Math.exp(gauss()*0.42)*(kind==='front'?1.25:kind==='side'?1:0.95)*(runOf(P)?0.85:1.2),0.2,9),edge,lean:0,f:1,hit,seed:rand()*9};
   c.vx=(c.vx*mc+d.vx*m.lb*k)/(mc+m.lb*k); c.vy=(c.vy*mc+d.vy*m.lb*k)/(mc+m.lb*k); if (kind==='front') { const s=clamp(edge*0.62,0.3,0.85); c.vx*=s; c.vy*=s; }
   P.gpN=(P.gpN||0)+1; d.stumble=0; if (d.shedT) d.shedT=0; d.climb=false; P.jk.t=0; const pow=clamp(0.35+hit*0.5,0.35,1); SFX.thud(pow); buzz(12+pow*14); JU.hitstop=Math.max(JU.hitstop||0,0.02+0.03*pow); P.shake=Math.max(P.shake||0,0.08+0.08*pow); puff(c.y,c.x,3,1); return 'gp'; }
 function gpJoin(P,d){ const g=P.gp, c=P.carrier, cs=hyp(c.vx,c.vy)||1, dx=d.x-c.x, dy=d.y-c.y, dot=dy/(hyp(dx,dy)||1)*g.f, kind=dot>0.45?'front':dot<-0.3?'behind':'side', m=gpMan(P,d,kind), mc=gpLb(c)+g.men.reduce((a,q)=>a+q.lb*0.7,0), k=0.7;
@@ -78,7 +78,7 @@ const gpOn=P=>GP.on&&!P.dv&&!P.kick&&!(typeof TUT!=='undefined'&&TUT)&&!P.drill&
 { const _pu=pursue; pursue=function(P,d,dt){ if (P.phase!=='run'||!gpOn(P)) return _pu.apply(this,arguments); const c=P.carrier;
     if (P.gp){ if (gpHeld(P,d)) return; if (d.stumble>0) return _pu.apply(this,arguments); const ms=d.missed; d.missed=true; try{ _pu.apply(this,arguments); } finally{ d.missed=ms; } if (P.phase==='run'&&P.gp.men.length<5&&hyp(d.x-c.x,d.y-c.y)<1.25) gpJoin(P,d); return; }
     const R=CFG.tackleR; P.gpD=d; CFG.tackleR=runOf(P)?GP.reach:GP.reach+0.15; try{ return _pu.apply(this,arguments); } finally{ P.gpD=null; CFG.tackleR=R; } };
-  const _rb=rateBreak; rateBreak=function(c,d){ return _rb(c,d)*(P&&P.gpD===d?GP.arm:1); };     // fewer clean arm-tackle escapes: the rest are won in the struggle
+  const _rb=rateBreak; rateBreak=function(c,d){ return _rb(c,d)*(P&&P.gpD===d?GP.arm:1)/(1+2*GP.tire*(P&&P.broke||0)); };     // fewer clean arm-tackle escapes: the rest are won in the struggle
   // the old code still decides that contact happened and from where. Here is where it stops being the end of the play
   const _e=endPlay; endPlay=function(P,r){ if (P.phase==='run'&&!P.gp&&r&&r.type==='tackle'&&gpOn(P)&&P.tackler){ const shed=r.sub==='Shed the block and got him'; if ((P.gpD&&P.gpD===P.tackler||shed)&&!r.shove&&r.big!=='OUT OF BOUNDS'){ const d=P.tackler, c=P.carrier, v=P.gpV; if (v){ c.vx=v.cx; c.vy=v.cy; d.vx=v.dx; d.vy=v.dy; }
           const k=gpStart(P,d,P.tackleKind||'side'); if (k==='gp'){ P.tk=null; P.tackler=null; P.gang=null; return; } if (k==='big'){ P.tk=null; P.gang=[]; P.gpBig=1; tkStart(P,d,'front',v||{cx:c.vx,cy:c.vy,dx:d.vx,dy:d.vy}); P.gpBig=0; r={...r,sub:TK_SUB.big}; } } } return _e.call(this,P,r); };
