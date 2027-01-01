@@ -6,3 +6,4 @@
 - The shared video (shBuild) uses the same graphics, tall.
 - Uses half/ (htShow's look, htDraw, htStar, htTeams, rig.js), breaks/ (gbBox), net/ (dnWipe, dnCoin). Those keep working without this folder, and so does the old ending.
 - After editing: `python3 final/apply.py` (after net/apply.py; own tag before the stats).
+- Over the line (fnRunOn): a scorer used to stop dead at the goal line in the live game, so every replay froze there too. He now runs on a few yards and slows down, for both teams, before the celebration. Not after a dive, a tackle over the line or a pushed pile.
