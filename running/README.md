@@ -1,6 +1,6 @@
 # running/: back and front views for men running on and off the field
 `python3 running/apply.py` after bench/ (and after kicks/view.py). Adds running.js and one hook in drawSpriteAt. Safe to repeat.
-- Built from the kicking art, no new pictures: the back is k1/k2 and their mirrors, the front is the same body with the face mask from d1. Four drawings a stride, no number. Upfield and downfield stay side-on.
+- Built in the browser from the kicking art, no new pictures (`ruStep`): the arms and shirt are k2, the legs are the standing legs of k0 foreshortened one at a time, the face mask is from d1. Eight drawings a stride. The kicker's own running legs (k1, k2) swing out sideways and looked wrong as a run.
 - Only for men running on or off between plays (`ruTrip`): a substitute coming on, a replaced man going off. Haran did not like it during live plays, so those stay side-on. `RU.on=false` turns it off.
 - On a steep diagonal he stays side-on (across has to be 0.8 of along to start, 0.6 to stop, held at least 0.18 s).
 - Highlight replays still use the side view: the tape stores atlas frames.
