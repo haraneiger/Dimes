@@ -2298,6 +2298,7 @@ function applyResult(G,P){
   return res;
 }
 function applyPlay(G,P,r,s){
+  if ((r.type==='tackle'||r.type==='sack') && !G.twoPt && r.spot>0) r.spot=clamp(Math.round(r.spot),1,99);   // spotted on a whole yard, so the yards you're shown are the yards that count: a gain of 10 on 4th & 10 is a first down
   if (typeof seasonTally==='function') seasonTally(G,P,r);
   if (P.ball) s.att++;
   if (P.caught && r.type!=='fumble') s.comp++;
@@ -2312,7 +2313,7 @@ function applyPlay(G,P,r,s){
   if (r.type==='td'){ if (P.caught) s.yds+=Math.round(100-P.los); G.score+=6; s.td++; if (P.caught) s.ptd=(s.ptd||0)+1; else s.rushtd=(s.rushtd||0)+1;   /* the QB is only credited with the ones he threw */ G.after='try'; G.running=false; G.admin=true; return '+6'; }   // then the try
   if ((r.type==='tackle'||r.type==='sack') && Number.isFinite(r.spot) && r.spot<=0){ if (r.type==='sack') s.sacks++; G.opp+=2; r.big='SAFETY'; r.sub=(r.sub?r.sub+' · ':'')+'2 points '+THEM_N();
     return changePossession(G,'Safety · you free-kick from the 20', Math.round(rr(32,42))); }
-  let spot = (r.type==='tackle'||r.type==='sack') ? clamp(r.spot,1,99) : G.los;
+  let spot = (r.type==='tackle'||r.type==='sack') ? r.spot : G.los;
   if (r.type==='sack') s.sacks++;
   if (P.caught) s.yds+=Math.round(spot-G.los);
   G.los=spot;
@@ -3471,7 +3472,10 @@ function packSeason(S){ const st={}, looks={}, depth={};
   for (const [ab,r] of Object.entries(S.rosters)){ for (const p of [...r.list,...r.bench]){ if (Object.keys(p.st).length) st[p.id]=p.st; if (p.lookEdited) looks[p.id]=p.look; }
     if (r.swaps&&r.swaps.length) depth[ab]=r.swaps; }
   const {rosters, ...rest}=S; return JSON.stringify({...rest, st, looks, depth}); }
-function unpackSeason(txt){ const D=JSON.parse(txt); const S={...D}; delete S.st; delete S.looks; delete S.depth;
+// yards are whole numbers. Saves from before 2027-01-01 can hold fractions of a yard, so those are rounded once on the way in
+const YD_KEYS=new Set(['pyd','ryd','recyd','yds','los','fd','yd','ry','ru']), YD_LONG=v=>typeof v==='number'&&Math.abs(v*10-Math.round(v*10))>1e-6;   // a betting line of 250.5 is left alone
+function wholeYds(o){ if (!o||typeof o!=='object') return o; for (const k in o){ const v=o[k]; if (v&&typeof v==='object'){ if (k==='hb') for (const t of [v.us,v.them]) if (t){ t.p=Math.round(t.p); t.r=Math.round(t.r); } wholeYds(v); } else if (YD_KEYS.has(k)&&YD_LONG(v)) o[k]=Math.round(v); } return o; }
+function unpackSeason(txt){ const D=wholeYds(JSON.parse(txt)); const S={...D}; delete S.st; delete S.looks; delete S.depth;
   S.rosters={}; TEAMS.forEach((t,i)=>{ S.rosters[t.ab]=genRoster(t, D.seed*31+i*977); }); if (!(D.nv>=2)) nmFix(S);
   for (const [ab,sw] of Object.entries(D.depth||{})) { for (const [job,bid] of sw) swapStarter(S,ab,job,bid,true); S.rosters[ab].swaps=sw.slice(); }
   for (const r of Object.values(S.rosters)) for (const p of [...r.list,...r.bench]){ if (D.st[p.id]) p.st=D.st[p.id]; if (D.looks[p.id]){ p.look=D.looks[p.id]; p.lookEdited=true; p.tone=Math.min(2,Math.floor(p.look.skin/2)); } if (D.gr&&D.gr[p.id]) grAdd(p,D.gr[p.id]); }
@@ -5556,8 +5560,9 @@ function frame(now){
   if (P.phase==='dead' && bannerShown && P.huddle && !G.final && !WD){ G.callT=(G.callT||0)+dt; const e=presnapClock(G,P,dt);   // the clock keeps running while they huddle
     if (e==='twoMin'){ G.callT=0; fx(P,CFG.mid,G.los-3,'TWO-MINUTE WARNING','#ffe14a',16); SFX.whistle(); updHUD(); }
     else if (e==='qEnd'){ const m=endQuarter(G); SFX.whistle(); P.huddle=false; if (G.final){ G.calling=false; G.pbOpen=false; $('calls').style.display='none'; P.result={type:'final', big:'FINAL', spot:P.los}; banner(P.result,'FINAL'); } else fx(P,CFG.mid,G.los-3,m.toUpperCase(),'#ffe14a',14); updHUD(); } }
-  if (P.phase==='dead' && !bannerShown && !WD && !DEMO && P.flags && P.flags.length && !PEN && penWhistle(true)){ deadReal=performance.now(); }
-  else if (P.phase==='dead' && !bannerShown && !WD && !DEMO){ deadReal=performance.now(); const did=G.driveId; const msg=applyResult(G,P); P.huddle = G.driveId===did && !G.final; banner(P.result,msg); endJuice(P.result,msg); updHUD(); }
+  // a play is settled once (P.settled): a card that opens as their drive ends puts your last play back on the field, and it must not count again
+  if (P.phase==='dead' && !bannerShown && !WD && !DEMO && !P.settled && P.flags && P.flags.length && !PEN && penWhistle(true)){ P.settled=true; deadReal=performance.now(); }
+  else if (P.phase==='dead' && !bannerShown && !WD && !DEMO && !P.settled){ P.settled=true; deadReal=performance.now(); const did=G.driveId; const msg=applyResult(G,P); P.huddle = G.driveId===did && !G.final; banner(P.result,msg); endJuice(P.result,msg); updHUD(); }
   try{ penUITick(); offTick(); }catch(e){ console.error(e); PEN=null; }
   try{ if (typeof TUT!=='undefined' && TUT) tutTick(); }catch(e){ console.error(e); }
   render();
@@ -6711,7 +6716,7 @@ function liveBtn(){ const L=liveRead(); if (!L || L.season) return ''; const g=L
   return '<button class="jb inR gold shine breathe" data-a="resume" data-l="BACK IN!" style="display:flex;align-items:center;gap:12px;padding:11px 14px;text-align:left">'+chipH(L.us,44,44,13)
     +'<span style="display:flex;flex-direction:column;gap:1px"><span class="bung" style="font-size:21px;line-height:1">Resume game</span><span style="font-size:13px;font-weight:700">'
     +esc(L.us.ab)+' '+g.score+' – '+g.opp+' '+esc(L.them.ab)+' · '+(g.qtr>4?'OT':'Q'+g.qtr)+' '+m+':'+sec+'</span></span></button>'; }
-function resumeLive(){ demoStop(); const L=liveRead(); if (!L) return szShow('home');
+function resumeLive(){ demoStop(); const L=wholeYds(liveRead()); if (!L) return szShow('home');
   let S=null, nu=null;
   if (L.season){ S=loadSeason(L.slot); if (S){ S.slot=L.slot; SEASON=S; nu=nextUp(); }
     if (!S || !nu || (nu.kind!=='game'&&nu.kind!=='po') || S.week!==L.week){ liveClear(); return szShow('home'); } }
@@ -11466,7 +11471,7 @@ function dnRead(r,big,sub){ let parts=sub.split(' · ').map(x=>x.trim()).filter(
   if (r.type==='pen'){ flag=1; const own=(r.sub||'').split(' · ')[0], at=parts.indexOf(own); if (at>0) parts=parts.slice(at); if (/^offsetting/i.test(parts[0]||'')){ head='Offsetting penalties'; parts=['The down is replayed',...parts.slice(1).filter(x=>!/^replay/i.test(x))]; } else { head=parts.shift()||'Penalty'; if (/^false start$/i.test(head)&&!parts.length) parts=['5 yards, replay the down']; } }
   else { const i=parts.findIndex(x=>/^Flag: /.test(x)); if (i>=0){ const foul=parts[i].slice(6), who=parts[i+1], no=parts.some(x=>/ declines? the /i.test(x)); parts=parts.filter((x,j)=>j!==i&&!(j===i+1&&/ #\d|[A-Z]\. /.test(who||''))&&!/ declines? the /i.test(x)); flag=2; chip=foul+(no?', declined':''); }
     if (r.type==='tackle'&&!P.kick&&(/^[+-]?\d+ YDS$/.test(big)||big==='OUT OF BOUNDS')){ const run=c&&(!P.caught||c===P.qb); head=g>=20?g+'-yard '+(run?'run':'catch'):g>0?'Gain of '+g:g<0?'Loss of '+(-g):'No gain'; parts=parts.filter(x=>!/^[+-]?\d+ yards$/.test(x)); if (big==='OUT OF BOUNDS') parts.push('out of bounds'); }
-    if (/^Turnover on downs$/i.test(parts.find(x=>/on downs/i.test(x))||'')){ parts=parts.filter(x=>!/on downs/i.test(x)); parts.unshift(head+(r.type==='inc'?'':'')); head='Turnover on downs'; }
+    if (/^Turnover on downs$/i.test(parts.find(x=>/on downs/i.test(x))||'')){ parts=parts.filter(x=>!/on downs/i.test(x)); const q=HC.pre, n=q&&Number.isFinite(r.spot)&&r.type!=='inc'?Math.round(q.fd-r.spot):0; parts.unshift(head+(n>0?', '+n+(n===1?' yard':' yards')+' short':'')); head='Turnover on downs'; }   // and by how much
     if (r.type==='sack') parts=parts.filter(x=>!/^-?\d+ yards$/.test(x));
     parts=parts.map(x=>x.replace(/^returned (\d+) yards?$/i,'$1-yard return').replace(/^Picked by /,'').replace(/, incomplete$/,'')); const s=/^(.*) sacked by (.*)$/.exec(parts[0]||''); if (r.type==='sack'&&s) parts[0]=s[2]+(g<0?', loss of '+(-g):'')+' on '+s[1];
     const f=parts.findIndex(x=>/^first down$/i.test(x)); if (f>=0){ parts.splice(f,1); chip=chip||'First down'; } }
