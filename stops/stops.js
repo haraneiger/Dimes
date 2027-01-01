@@ -44,6 +44,6 @@ function dsZoom(){ const on=dsBig()&&!G.calling&&!TV.on&&DS.t>0.45&&DS.t<(WD?DS.
 { const _z=muZoom; muZoom=function(){ const o=_z.apply(this,arguments); if (!TDC) try{ dsZoom(); }catch(e){ if (!DS.err){ DS.err=1; console.error(e); } } return o; }; }
 // on their drives nobody stands frozen in his block after the whistle: both sides let go and drift back, like they do on yours
 function dsDrift(dt){ const W_=WD, r=P.result; if (!W_||W_.state!=='post'||P.phase!=='dead'||!P.wd||!r||W_.end&&W_.end!=='downs'||PEN||TV.on||PAUSED||W_.t<0.75&&!(DS.A&&DS.t>0.75)) return; const off=[...P.ol,P.qb,...P.recs], t=DS.t, L=W_.yl;
-  off.forEach((p,i)=>{ if (p===P.carrier&&t<1.7) return; const a=-Math.PI/2+i/off.length*Math.PI*2; hudStep(p,CFG.mid+Math.cos(a)*1.7,L-7.5+Math.sin(a)*1.3,dt); });
+  off.forEach((p,i)=>{ if (p===P.carrier&&t<1.95) return; const a=-Math.PI/2+i/off.length*Math.PI*2; hudStep(p,CFG.mid+Math.cos(a)*1.7,L-7.5+Math.sin(a)*1.3,dt); });
   P.def.forEach((d,i)=>{ if ((d===P.tackler||P.gang&&P.gang.includes(d))&&t<1.5) return; const a=Math.PI/2+i/P.def.length*Math.PI*2; hudStep(d,CFG.mid+Math.cos(a)*1.9,L+8+Math.sin(a)*1.4,dt); }); }
 { const _w=wdTick; wdTick=function(dt){ const r=_w.apply(this,arguments); try{ dsDrift(dt); }catch(e){ if (!DS.err){ DS.err=1; console.error(e); } } return r; }; }

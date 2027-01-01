@@ -22,7 +22,7 @@ function gpStart(P,d,kind){ const c=P.carrier, cs=hyp(c.vx,c.vy), ux=cs>0.5?c.vx
 function gpJoin(P,d){ const g=P.gp, c=P.carrier, cs=hyp(c.vx,c.vy)||1, dx=d.x-c.x, dy=d.y-c.y, dot=dy/(hyp(dx,dy)||1)*g.f, kind=dot>0.45?'front':dot<-0.3?'behind':'side', m=gpMan(P,d,kind), mc=gpLb(c)+g.men.reduce((a,q)=>a+q.lb*0.7,0), k=0.7;
   c.vx=(c.vx*mc+d.vx*m.lb*k)/(mc+m.lb*k); c.vy=(c.vy*mc+d.vy*m.lb*k)/(mc+m.lb*k); const sp=clamp(hyp(d.vx-c.vx,d.vy-c.vy)/9,0.2,1);
   g.men.push(m); g.grip=99; g.bal=g.bal*clamp(0.72-0.25*sp*m.lb/220,0.35,0.7); if (d.shedT) d.shedT=0; d.climb=false; d.stumble=0;
-  const short=G.fd-P.los<=2.5||c.y>94; if (g.men.length===3&&!g.pile&&rand()<(short?0.55:0.12)){ g.pile=1; g.bal=Math.max(g.bal,0.25)+rr(0.35,0.8); }     // stood up in a crowd: everybody pushes
+  const short=(WD?WD.fd:G.fd)-P.los<=2.5||c.y>94; if (g.men.length===3&&!g.pile&&rand()<(short?0.55:0.12)){ g.pile=1; g.bal=Math.max(g.bal,0.25)+rr(0.35,0.8); }     // stood up in a crowd: everybody pushes
   SFX.thud(0.35+0.5*sp); buzz(12); P.shake=Math.max(P.shake||0,0.12*sp); g.jolt=0.12; }
 function gpStep(P,dt){ const g=P.gp, c=P.carrier, mc=gpLb(c), pw=gpPow(c); g.t+=dt; if (g.jolt>0) g.jolt-=dt;
   let res=0; for (const m of g.men){ m.t+=dt; res+=m.lb*m.tk*(m.kind==='front'?1:m.kind==='side'?0.6:0.42)*clamp(0.55+m.t*2.5,0,1); }
