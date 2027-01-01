@@ -6,3 +6,4 @@
 - Nothing reads the controls yet. Manual ways to fight through a tackle should hook into `P.gp`
 - Unchanged: sacks, shoves out of bounds, kick and interception returns, the tutorial
 - `apply.py` puts it after `brain/`. Run it again after `brain/apply.py`
+- How the runner goes down: `fallPose`, in drawn poses, never one pose rotated. Pitched forward (`K.v` over 1.5), knees giving way, or sat down when driven back. He gets up from the way he landed. `tuck` on a pose draws the ball in his arms
