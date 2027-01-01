@@ -21,7 +21,7 @@ r("FANS.edge=farEdge;","FANS.edge=fe;")
 r("    drawFans(farEdge, performance.now()/1000);\n  } else for (const [u,v,c] of crowd){ const yy=farEdge*","    drawFans(fe, performance.now()/1000);\n  } else for (const [u,v,c] of crowd){ const yy=fe*")
 r("  // sideline areas\n  const yMin=","  if (fo) cx.restore(); }\n  // sideline areas\n  const yMin=")
 r("poly([proj(yMin,QC?-30:-8),proj(yMax,QC?-30:-8),","poly([proj(yMin,QC?-30:TPC.e?-22:-8),proj(yMax,QC?-30:TPC.e?-22:-8),")
-r("(REDUCED?0:t*22))%w+w)%w-w; cx.fillStyle=clLum(B)","(REDUCED||TPC.e?0:t*22))%w+w)%w-w; cx.fillStyle=clLum(B)")   # the message board holds still on the tape
+# the message board already holds still on the tape (club/club.js checks TPC.e)
 r("lv===1?11:4)/58*fe, off=","lv===1?11:4)/58*fe+(GX.fo||0), off=")
 # the replay angle: the far stands turn with the camera instead of being stuck to the screen
 r("X0=QC?-camY*5:proj(0,CFG.fieldW+6).X; FANS.x0=X0;","X0=QC?(TPC.q?projQ(124,CFG.mid).X:-camY*5):proj(0,CFG.fieldW+6).X; FANS.x0=X0;")
