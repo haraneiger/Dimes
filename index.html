@@ -5317,6 +5317,7 @@ const hypot2=(a,b)=>Math.sqrt(a*a+b*b);
 function setTry(kind){ // after a TD: kick it from the 15, or line up at the 2 and go for two
   G.down=1; G.fd=100; if (kind==='pat'){ G.special='pat'; G.twoPt=false; G.los=85; } else { G.special=null; G.twoPt=true; G.los=98; } if (typeof updHUD==='function') setTimeout(updHUD,0); }
 function toPresnap(){
+  G.pendDrive=null;   // you're lining up, so no drive of theirs is waiting
   if (!G.final && G.after==='try'){ G.after=null; G.inTry=true; setTry('pat'); G.running=false; }
   else if (!G.final && G.after==='pr'){ G.after=null; G.inTry=false; G.twoPt=false; G.special='pr'; G.los=G.prLOS; G.down=1; G.fd=G.los; G.running=false; }
   else if (!G.final && G.after==='kr'){ G.after=null; G.inTry=false; G.twoPt=false; G.special='kr'; G.los=65; G.down=1; G.fd=75; G.running=false; }

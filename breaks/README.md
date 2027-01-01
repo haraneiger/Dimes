@@ -7,3 +7,4 @@
 - Ends of the 1st and 3rd quarters and the two-minute warning share one small card over the field (gbSeg, BRK.k 'q' or 'two'), about three seconds, a tap skips it. A quarter that ends inside a simmed drive shows as the new quarter with the time left.
 - After editing: `python3 breaks/apply.py` (after crowd/apply.py).
 - A card never cuts into a replay: `gbFree` asks `rbBusy` (book/book.js), which is true while a replay runs, for 0.4 s after the logo wipes it away, and when one is about to start. So the order is play, replay, logo, then the card.
+- A card that opens as their watched drive ends leaves your last play on the field. `P.settled` (frame loop in index.html) keeps that play from counting twice; before it, the other team was handed the ball again after your next play.
