@@ -39,10 +39,13 @@ function bkClock(){ const ck=$('pbClock'); if (!ck||!G.pbOpen) return; const p=$
 const RB={last:null,on:null,G:null,n:0,since:9,q:null};
 { const _h=hlRec; hlRec=function(L){ const q=RP.cur, live=rpLive(), r=_h.apply(this,arguments); if (q&&q!==RP.cur) RB.last=q; return r; }; }
 const rbKind=()=>{ const r=P.result; if (!r||P.kick||G.twoPt||G.inTry) return null; const g=Number.isFinite(r.spot)?Math.round(r.spot-P.los):0; return r.type==='sack'?'sack':r.type!=='tackle'?null:g>=15||g>=6&&(P.ankles||0)>0?'gain':null; };
-{ const _c=startCall; startCall=function(){ const was=G.calling, r=_c.apply(this,arguments); if (!was&&G.calling) try{ if (RB.G!==G){ RB.G=G; RB.n=0; RB.since=9; } RB.since++; const R=RP.cur, k=rbKind(); if (k&&!REDUCED&&!QC&&!V3&&!TUT&&!DEMO&&RB.n<5&&RB.since>3&&R&&R.P===P&&R.f.length>14&&R.dead>700) rbStart(R,k); }catch(e){ console.error(e); } return r; }; }
+const rbWorth=(n,since)=>{ const R=RP.cur; return !REDUCED&&!QC&&!V3&&!TUT&&!DEMO&&n<5&&since>3&&R&&R.P===P&&R.f.length>14&&R.dead>700?rbKind():null; };
+// a replay is on, has just wiped away, or is about to start: a quarter or two-minute card (breaks/) waits its turn
+const rbBusy=()=>!!RB.on||performance.now()-(RB.off||-1e9)<400||!G.calling&&callable()&&!!(RB.G===G?rbWorth(RB.n,RB.since+1):rbWorth(0,10));
+{ const _c=startCall; startCall=function(){ const was=G.calling, r=_c.apply(this,arguments); if (!was&&G.calling) try{ if (RB.G!==G){ RB.G=G; RB.n=0; RB.since=9; } RB.since++; const R=RP.cur, k=rbWorth(RB.n,RB.since); if (k) rbStart(R,k); }catch(e){ console.error(e); } return r; }; }
 function rbStart(R,kind){ const c={R,kind,sw:0}, ev=k=>edEv(c,k), key=kind==='sack'?R.dead:ev('catch')??ev('ankles')??ev('line')??R.dead, b=Math.min(R.f[R.f.length-1][0],R.dead+260); let a=Math.max(0,Math.min(key-900,b-1500)); a=Math.max(a,b-2150); RB.n++; RB.since=0; RB.on={c,a,b,t:0,G,P,dur:(b-a)/1000/0.62}; }
 const RB_W=0.42;   // the wipe
-function rbStop(){ RB.on=null; const t=$('rpTag'); if (t) t.classList.remove('on'); $('calls').classList.remove('rp'); }
+function rbStop(){ RB.on=null; RB.off=performance.now(); const t=$('rpTag'); if (t) t.classList.remove('on'); $('calls').classList.remove('rp'); }
 function rbDraw(dt){ const q=RB.on; q.t+=dt; const T0=0.35, t=q.t-T0-RB_W/2, end=q.dur, show=t>=0&&t<end; { const v=t>RB_W/2&&t<end-0.1; if (q.v!==v){ q.v=v; $('rpTag').classList.toggle('on',v); $('calls').classList.toggle('rp',v); } }
   if (show){ const ls=LS, hy=JU.hype; LS=true; try{ cx.save(); edShoot(q.c,q.a+(q.b-q.a)*clamp(t/end,0,1),{k:'lo',vis:H-BK2.h},{u:clamp(t/end,0,1),ring:1,tc:'#ffe14a',tc0:blPan(MATCH.us.c1)}); cx.restore(); } finally{ LS=ls; JU.hype=hy; } }
   for (const at of [T0,T0+RB_W/2+end-RB_W/2]){ const u=(q.t-at)/RB_W; if (u<=0||u>=1) continue; const e=u*u*(3-2*u), w=W*1.25, x=-w+(W+w)*e, h=H; cx.save(); cx.fillStyle=blPan(MATCH.us.c1); cx.fillRect(x,0,w,h); cx.fillStyle=MATCH.us.c2; cx.fillRect(x-14,0,14,h); cx.fillRect(x+w,0,14,h); const im=BL.e.lg1; if (im&&im.complete&&im.naturalWidth){ const s=(h-BK2.h)*0.62; cx.imageSmoothingEnabled=false; cx.drawImage(im,x+w/2-s/2,(h-BK2.h)/2-s/2,s,s); } cx.restore(); }
