@@ -11488,7 +11488,7 @@ dnSet(); if (document.fonts&&document.fonts.load) document.fonts.load('400 40px 
 // change of possession: watch or sim, in the same graphic, with the field still in view
 { const _s=showDriveChoice; showDriveChoice=function(){ const r=_s.apply(this,arguments); try{ const b=$('drvBox'), x=b&&b.firstChild; if (!x||!x.querySelector('h1')) return r; dnOff(); b.classList.add('dnDrv'); x.style.setProperty('--c',BL.T?BL.T.c[1]:MATCH.them.c1); x.querySelector('h1').textContent=THEM_N()+' ball'; const p=x.querySelector('p'); p.innerHTML=p.innerHTML.replace(' Your defense is out there.',''); const i=document.createElement('img'); i.alt=''; i.src=LOGOS[MATCH.them.ab]||''; x.prepend(i); const [w,m]=x.querySelectorAll('.tossRow button'); w.textContent='Watch'; m.textContent='Sim'; x.style.bottom=(BL.on?blBase()+dnUp():14)+'px'; }catch(e){ console.error(e); } return r; }; }
 </script><!--/dimeNet-->
-<script id="dimeStats">window.DIME_B='1798761936';
+<script id="dimeStats">window.DIME_B='1798762836';
 // ======================= PLAY STATS (stats/README.md) =======================
 // Anonymous: a random ID per install, no name, no location. Off switch behind the ? button during a game.
 (function(){
@@ -11565,7 +11565,7 @@ dnSet(); if (document.fonts&&document.fonts.load) document.fonts.load('400 40px 
  set('dime.telV',window.DIME_B||''); visit(); send();
 })();
 </script><!--/dimeStats-->
-<script>(function(){ var B='1798761936', pend=false;
+<script>(function(){ var B='1798762836', pend=false;
  function atHome(){ try{ return SZ.screen==='home' && document.getElementById('season').style.display!=='none' && !TUT && !PEN; }catch(e){ return false; } }
  function toast(){ if (document.getElementById('updT')) return; var t=document.createElement('button'); t.id='updT'; t.textContent='Update ready · tap to restart (your game is saved)';
    t.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:200;padding:9px 16px;border:2px solid #0b1020;border-radius:20px;background:#ffd84a;color:#2a1e00;font:700 13px Rubik,sans-serif;box-shadow:0 6px 18px #0008';
