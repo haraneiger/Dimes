@@ -4774,7 +4774,7 @@ function drawSpriteAt(p,team,opts){
     a.trail.forEach((t,i)=>{ cx.save(); cx.globalAlpha=0.12+0.05*i; cx.translate(t.X,t.Y); cx.scale(a.fs,1); cx.rotate(lean);
       cx.drawImage(IMG,atlasX,atlasY,m.w,m.h,-m.ax*f,-m.ay*f,m.w*f,m.h*f); cx.restore(); });
   } else a.trail=null;
-  drawAt(1,0);
+  if (!(typeof ruMan==='function'&&ruMan(p,team,pose,a,AX,AY,s,sx,sy*sqf))) drawAt(1,0);
   if (pose.fly && m.hx!=null){ const u=pose.fly.u, B=proj(pose.fly.by,pose.fly.bx,pose.fly.bh), lx=(m.hx-m.ax)*f, ly=(m.hy-m.ay)*f, c=Math.cos(lean), n=Math.sin(lean), X=lerp(B.X,AX+(lx*c-ly*n)*a.fs*sx,u), Y=lerp(B.Y,AY+(lx*n+ly*c)*sy,u*u);
     cx.save(); cx.translate(X,Y); cx.rotate(0.25+u*0.5); cx.fillStyle='#8b4a1f'; cx.strokeStyle='#fff'; cx.lineWidth=1; cx.beginPath(); cx.ellipse(0,0,0.36*s,0.21*s,0,0,7); cx.fill(); cx.stroke(); cx.restore(); }
   if (pose.ball==='high'){ const bx=q.X+Math.sign(a.fs)*0.3*s, by=q.Y-1.55*s-bob*s*2.35; cx.fillStyle='#7a3f17'; cx.strokeStyle='#2a1406'; cx.lineWidth=1; cx.beginPath(); cx.ellipse(bx,by,0.22*s,0.13*s,-0.5*Math.sign(a.fs),0,7); cx.fill(); cx.stroke(); }
@@ -10205,6 +10205,25 @@ const bkPose=(k,o,up,seed)=>/^s[012]/.test(k)?'si':up?'up':/^(cl|op)/.test(k)?'o
 // on this side nobody plays catch with his back to the game
 { const _k=lfPick; lfPick=function(s,t){ const r=_k.apply(this,arguments); if (t==='D'&&s.L.st==='toss'){ s.L.st='stand'; s.L.idle=0.9; } return r; }; }
 /*/bench*/
+/*running*/
+// ======================= RUNNING: across the field you see his back, or his face =======================
+// The run was only ever drawn from the side, so a man crossing the field slid along sideways. Away from the camera he now shows his back, toward it his front. Put together from the kicking art (kicks/), like the
+// near bench: same body, kit and skin, no number. A stride is four drawings: a big step, a pass, and the same two mirrored.
+const RU={on:true, K:new Set([...RUN8.O,...RUN8.D,...JOG16.O,...JOG16.D,...WALK16.O,...WALK16.D,...CARRY8,...CARRYD,...LOOK8]), made:0};
+function ruFront(k){ const key='~f'+k+'00'; if (BK.c.has(key)) return; const B=bkCell(k,0,0), S=KS.px, W_=KS.w, off=KS.h*W_*4, m=KS.M.d1, X0=m.i%4*128, Y0=Math.floor(m.i/4)*128, head=[];     // the same body with a face mask on it
+  for (let y=0;y<64;y++) for (let x=0;x<128;x++){ const s=((Y0+y)*W_+X0+x)*4, c=S[off+s]; const u=Math.abs(x-m.hx), v=y-m.hy; if (!S[s+3]||v>22||u>14||v>6&&(c===100||c===250||u>(v<12?13:v<20?9:7))) continue; head.push([x-m.hx,y-m.hy,S[s],S[s+1],S[s+2],c]); }
+  BK.c.set(key,{...B,head,hy:B.hy-2}); }
+const ruOk=()=>RU.on&&KS.ok&&typeof bkOn==='function'&&bkOn()&&!REDUCED;
+function ruView(p,a,pose,team){ const n=P.vt||performance.now()/1000, vx=p.vx||0, vy=p.vy||0, sp=hyp(vx,vy); if (!RU.K.has(pose.k)||sp<1.1||pose.hand||team==='D'&&P.phase==='presnap'&&!p.hud){ a.ru=null; return null; }
+  const v=Math.abs(vx)>Math.abs(vy)*(a.ru?0.95:1.3)?(vx>0?'b':'f'):null; if (v!==a.ru&&(a.ruT==null||n-a.ruT>0.18||n<a.ruT)){ a.ru=v; a.ruT=n; } return a.ru; }
+function ruCanvas(w0,view,i,ball){ const w=lfWho(w0), kit=lfKit(w0), L=w.look||{}, c=(view==='f'?'f':'')+(i%2?'s1':'s2'), fl=i>1, heavy=lfHeavy(w), key=['ru',kit.jersey,kit.helmet,c,fl?1:0,L.skin||0,heavy?1:0,ball?1:0].join('|'), hit=BK.c.get(key); if (hit) return hit; if (view==='f') ruFront(i%2?'s1':'s2');
+  const q=bkDraw(key+'.',c,fl,0,{w,num:null,kit,skin:L.skin||0,helm:true,heavy}); if (!q) return null; if (!ball){ BK.c.delete(key+'.'); BK.c.set(key,q); return q; }
+  const o=document.createElement('canvas'); o.width=o.height=128; const g=o.getContext('2d'), s=view==='f'?-1:1, x=64+s*(view==='f'?15:20), y=68, B=()=>{ g.save(); g.translate(x,y); g.rotate(s*-0.9); g.fillStyle='#8b4a1f'; g.strokeStyle='#22100a'; g.lineWidth=2; g.beginPath(); g.ellipse(0,0,10,6,0,0,7); g.fill(); g.stroke(); g.fillStyle='#fff'; g.fillRect(-4,-1,8,2); g.restore(); };     // tucked on one side: behind him from the back, in front of him from the front
+  if (view==='b'){ B(); g.drawImage(q,0,0); } else { g.drawImage(q,0,0); B(); } BK.c.delete(key+'.'); BK.c.set(key,o); return o; }
+// called from drawSpriteAt in place of the side-on drawing; false means draw that one
+function ruMan(p,team,pose,a,X,Y,s,sx,sy){ if (!p.who||!ruOk()) return false; const v=ruView(p,a,pose,team); if (!v) return false; const sp=hyp(p.vx||0,p.vy||0), i=Math.floor((a.ph||0)*0.5)%4, ball=p===P.carrier&&P.phase!=='dead'||pose.ball, q=ruCanvas(p.who,v,i,ball); if (!q) return false; RU.made++;
+  const f=2.42*s/106, hop=(i%2?0.07:0)*clamp(sp/6,0,1)*s, W_=128*f, lean=clamp((p.vy||0)/9,-0.5,0.5)*0.22*(MIR?-1:1); cx.save(); cx.translate(X,Y-hop); cx.rotate(lean); cx.scale(sx||1,sy||1); cx.drawImage(q,-64*f,-124*f,W_,W_); cx.restore(); return true; }
+/*/running*/
 /*suit*/
 // ======================= SUIT: clean helmets, and the full stadium in replays =======================
 // 1. Phones (Safari above all) put a little random noise on pixels a page reads back from a canvas. Our art says what each pixel IS (50 skin, 100 jersey, 150 helmet...) by exact value, so one notch of noise
@@ -10266,7 +10285,7 @@ function dsStart(){ const r=P.result, D=DS.d; if (!r||P.kick||PEN||P.flags&&P.fl
   if (lv===3) q=dn===4&&held&&r.type!=='sack'||r.type==='fumble'?[['fb',1.0,{down:1}],...dsPick(me+'b',DS_BIG[me])]:dsPick(me+'b',DS_BIG[me]); else if (lv===2) q=dk&&r.type==='inc'&&db&&Math.random()<0.6?[['CB1',1.3]]:dsPick(me+'m',DS_MID[me]); else if (lv===1) q=[[Math.random()<0.5?'cl':'pt',0.9]]; else q=[[gain>=12?'dj':'w1',1.2]];
   // clear of the man on the ground, on the side with more room. A sack takes him running
   const s=c&&c!==a?(a.x>=c.x?1:-1):(a.x<CFG.mid?1:-1), go=lv===3&&c?2.5:c&&c!==a?1.25:0, sk=r.type==='sack', tx=clamp(a.x+s*(sk?2.6:c&&c!==a?1.0:0.3),2,CFG.fieldW-2), ty=clamp(a.y+(sk?1.2:go),-6,106), len=soSum(q), mv=hyp(tx-a.x,ty-a.y)/(lv===3?5.2:2.4)+0.05;
-  L.push({p:a,at,go:[tx,ty],v:lv===3?5.2:2.4,q,len,face:MIR?-1:1,lv}); DS.T=at+mv+len; DS.lv=lv; if (typeof dfPlan==='function') dfPlan(r,a,lv,dk,D,def); if (no&&!DS.cu){ DS.lv=0; return; }   // a pass broken up on third down is only here for the close-up
+  L.push({p:a,at,go:[tx,ty],v:lv===3?5.2:2.4,q,len,face:MIR?-1:1,lv}); DS.T=at+mv+len; DS.lv=lv; if (typeof dfPlan==='function') dfPlan(r,a,lv,dk,D,def); if (lv===2&&!DS.cu||no&&!DS.cu){ DS.lv=0; return; }   // the middling ones celebrate in a close-up or not at all: done small, out on the field, it looked like a glitch
   if (lv>0){ const heavy=lfHeavy(w), gang=P.gang||[], near=def.filter(p=>p!==a&&!(p.stumble>0.2)).map(p=>[hyp(p.x-tx,p.y-ty)+(gang.includes(p)?1.5:0),p]).filter(q=>q[0]<(lv===3?26:11)).sort((x,y)=>x[0]-y[0]).map(q=>q[1]), n=lv===3?2:lv===2?1:Math.random()<0.5?1:0;
     near.slice(0,n).forEach((p,i)=>{ const side=i?-1:Math.sign(p.y-ty)||1, k=lv===3&&!i?(Math.random()<0.5?'ch':'tp'):Math.random()<0.6?'tp':'bp', gap=k==='ch'?0.95:0.92+(heavy?0.12:0); L.push({p,at:gang.includes(p)?1.1:0.35+0.25*i,go:[clamp(tx+0.05,1,CFG.fieldW-1),ty+side*gap],v:5.6,face:-side,k,mate:1,hold:k==='ch'?0.6:0.75,wait:at+mv+(lv===1?0.3:lv===2?0.55:0.9+0.5*i)}); });
     if (lv>1) near.slice(n).filter(p=>p.y>P.los-2.5).slice(0,lv===3?3:2).forEach((p,i)=>L.push({p,at:0.7+0.35*i+Math.random()*0.3,q:[[['cl',1.3]],[['yl',1.0]],[['pt',1.1]]][(i+Math.floor(Math.random()*3))%3],len:1.2,face:Math.sign(ty-p.y)||1})); }
@@ -10278,9 +10297,9 @@ function dsTick(dt){ if (!P) return; if (P!==DS.P){ DS.P=P; DS.A=null; DS.t=0; D
   // the drawings are made while the pile is still sorting itself out
   for (const o of DS.A) if (o.warm.length&&lfRoom()){ const k=o.warm.pop(), w=o.w; for (const f of [false,true]) lfGet(w,lfKit(w),lfCell(w,soCell(w,k)),true,f,false); }
   for (const o of DS.A){ const p=o.p; if (t<o.at){ o.r=null; continue; } if (o.go&&!o.in){ const dx=o.go[0]-p.x, dy=o.go[1]-p.y, d=hyp(dx,dy), late=o.mate?Math.max(0.05,o.wait-t):0, v=o.mate?clamp(d/late,2.2,8.2):o.v, m=Math.min(d,v*dt); if (d<0.06||o.mate&&t>o.wait+0.5){ o.in=t; } else { p.x+=dx/d*m; p.y+=dy/d*m; p.vx=p.vy=0; o.g+=m; const run=v>3.4, n=Math.floor(o.g/(run?0.66:0.42))%4; o.r={cell:(run?'j':'w')+n,hop:n%2?0.04:0,face:Math.abs(dy)>0.15?Math.sign(dy):o.face}; continue; } }
-    p.vx=p.vy=0; const u=t-(o.in||o.at); if (o.mate){ if (t>o.wait+o.hold&&(o.bk||0)<0.7){ const m=1.6*dt; o.bk=(o.bk||0)+m; p.y-=o.face*m; } const on=t>=o.wait&&t<o.wait+o.hold, z=t-o.wait; o.r={cell:t<o.wait?'w1':on?o.k:'cl',hop:on&&o.k==='ch'?Math.sin(clamp(z/0.5,0,1)*Math.PI)*0.4:0,face:o.face}; if (on&&!o.hit&&z>0.12){ o.hit=1; try{ SFX.slap(); }catch(e){} } } else { const q=soRun(o.q,Math.min(u,o.len),false); o.r={cell:q.cell,hop:q.hop,face:q.o.down?-1:o.face*q.dir}; } } }
+    p.vx=p.vy=0; const u=t-(o.in||o.at); if (o.mate){ const on=t>=o.wait&&t<o.wait+o.hold, z=t-o.wait; o.r={cell:t<o.wait?'w1':on?o.k:'cl',hop:on&&o.k==='ch'?Math.sin(clamp(z/0.5,0,1)*Math.PI)*0.4:0,face:o.face}; if (on&&!o.hit&&z>0.12){ o.hit=1; try{ SFX.slap(); }catch(e){} } } else { const q=soRun(o.q,Math.min(u,o.len),false); o.r={cell:q.cell,hop:q.hop,face:q.o.down?-1:o.face*q.dir}; } } }
 const dsOf=p=>DS.A&&DS.P===P?DS.A.find(o=>o.p===p):null;
-{ const _d=drawSpriteAt; drawSpriteAt=function(p,team,o){ if (DS.A&&team==='D'&&!SU.shoot&&P.phase==='dead'){ const a=dsOf(p); if (a&&a.r) try{ const w=a.w, bf=a.mate&&a.k==='ch'&&DS.A[0]; if (lfMan(p,w,soCell(w,a.r.cell),a.r.face,true,{hop:a.r.hop,full:1})) return; }catch(e){ if (!DS.err){ DS.err=1; console.error(e); } } } return _d.apply(this,arguments); }; }
+{ const _d=drawSpriteAt; drawSpriteAt=function(p,team,o){ if (DS.A&&team==='D'&&!SU.shoot&&P.phase==='dead'){ const a=dsOf(p); if (a&&a.r&&DS.t<DS.T) try{ const w=a.w, bf=a.mate&&a.k==='ch'&&DS.A[0]; if (lfMan(p,w,soCell(w,a.r.cell),a.r.face,true,{hop:a.r.hop,full:1})) return; }catch(e){ if (!DS.err){ DS.err=1; console.error(e); } } } return _d.apply(this,arguments); }; }
 // the men in it join the huddle when they're done, not before
 { const _h=hudStep; hudStep=function(p){ if (DS.A&&dsOf(p)&&DS.t<DS.T) return; return _h.apply(this,arguments); }; }
 { const _r=render; render=function(){ try{ dsTick(Math.min(0.05,rdt||1/60)); }catch(e){ if (!DS.err){ DS.err=1; console.error(e); } } return _r.apply(this,arguments); }; }
