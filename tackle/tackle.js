@@ -40,7 +40,7 @@ function gpShed(P){ const g=P.gp, c=P.carrier, d=g.men[0].d, sp=CFG.carSpd[c.rol
   c.vy=sp*0.62*g.f; P.broke=(P.broke||0)+1; P.brokeT=P.t; P.brokeBy=d; fx(P,c.x,c.y+1.5,'BROKEN TACKLE','#ffd84a',16); P.slow=0.22; buzz(25); SFX.thud(0.5); }
 function gpDown(P){ const g=P.gp, c=P.carrier, v=c.vy*g.f, n=g.men.length, m0=g.men[0], fwd=v>-0.35, big=m0.kind==='behind'?0.35:0; let S=fwd?clamp(0.45+0.2*Math.max(0,v)+0.45*rateLean(c)+big-(n>2?0.25:0),0.3,1.5):clamp(0.5-0.35*v,0.5,1.3);
   const end=c.y+g.f*S*0.85; P.gpEnd=g; P.gpT=P.t; P.gp=null; P.tackler=m0.d; P.tackleKind=m0.kind; P.gang=g.men.slice(1).map(m=>m.d);
-  P.tk={k:'gp',gp:g,fwd,S,T:0.42,t:0,x:c.x,y:c.y,ux:clamp(c.vx*0.12,-0.4,0.4),uy:fwd?g.f:-g.f,f:g.f,l0:g.lean,g:[],men:g.men.map(m=>({p:m.d,m,ox:m.d.x-c.x,oy:m.d.y-c.y}))}; c.vx=c.vy=0; for (const m of g.men) m.d.vx=m.d.vy=0;
+  P.tk={k:'gp',gp:g,fwd,S,v,T:0.42,t:0,x:c.x,y:c.y,ux:clamp(c.vx*0.12,-0.4,0.4),uy:fwd?g.f:-g.f,f:g.f,l0:g.lean,g:[],men:g.men.map(m=>({p:m.d,m,ox:m.d.x-c.x,oy:m.d.y-c.y}))}; c.vx=c.vy=0; for (const m of g.men) m.d.vx=m.d.vy=0;
   if (fwd&&end>=100&&g.f>0){ P.tk=null; c.y=100.1; endPlay(P,{type:'td',big:'TOUCHDOWN',sub:'Falls across the line'}); P.shake=0.2; buzz([30,40,30]); return; }
   const spot=Math.min(99.4,fwd?Math.max(end,g.ymax):g.ymax), yac=spot-g.y0, sub=yac>=2.6?(n>1?'Carried the pile ':'Carried him ')+Math.round(yac)+' yards':m0.low&&n===1?'Tripped up at the ankles':n>2||n===2&&g.men[1].t<0.6?'Gang tackle':!fwd&&v<-0.8?'Driven back':m0.kind==='behind'?'Dragged down from behind':'Wrapped up';
   P.yac=yac; endPlay(P,{type:'tackle',spot,sub}); P.shake=0.14+0.05*n; buzz(26); SFX.thud(0.45+0.15*Math.min(3,n)); }
@@ -53,8 +53,15 @@ function gpPose(p){ const g=P.gp, c=P.carrier, R=(k,face,o)=>({k,face,ball:false
   if (m.kind==='front') return win>0.22&&n===1 ? R(D8[(80000-Math.floor(T*20))%D8.length],face,{lean2:-0.24-0.12*clamp(win,0,1)+sh}) : R(m.t<0.09?W[1]:W[1+i%3],face,{lean2:-0.05+sh});     // run backwards by a stronger man, or driving his own legs
   if (m.low) return m.t<0.2?R('25',face,{lean2:0.12,lift:-0.25}):R('35',face,{lean2:0.04*Math.sin(T*17),ox:0.05*Math.sin(T*23)});     // hanging on to a leg, along for the ride
   return R(m.t<0.08?W[0]:W[1+i%3],face,{lean2:0.1+0.1*clamp(win,0,1)+sh}); }
+// the runner's own fall, in drawn poses. He used to be one running pose turned on his heels, which looked like a statue tipping over. Three ways down, by how he was moving: pitched forward at speed, knees
+// giving way when he's stopped, sat down on his back when he's driven back. He gets up the way he landed: off his chest he pushes up to a knee, off his back he sits up first
+function fallPose(K,t,up,gu,R){ const f=K.f, G=i=>gu[i]||'15', e=(a,b)=>clamp((t-a)/(b-a),0,1);
+  if (!K.fwd){ if (up>0&&gu.length) return R(seqAt(gu,up,0.75),f); return t<0.08?R('12',f,{lean2:lerp(K.l0,-0.16,e(0,0.08)),sq:0.96}):t<0.19?R(G(2),f,{lift:0.35*(1-e(0.08,0.19)),tuck:[0.15,-0.72]}):t<0.3?R(G(1),f,{tuck:[0.02,-0.66]}):R(G(0),f,{sq:t<0.38?0.92:1,tuck:[0.02,-0.6]}); }
+  if (up>0&&gu.length) return R(seqAt(gu.slice(3),up,0.6),f);
+  if (K.v>1.5) return t<0.07?R('12',f,{lean2:lerp(K.l0,0.42,e(0,0.07))}):t<0.3?R('64',f,{lean2:lerp(-0.22,0.2,e(0.07,0.3)),lift:-0.45*e(0.07,0.3),tuck:[0.55,-1.08]}):R('15',f,{sq:t<0.38?0.9:1});
+  return t<0.07?R('12',f,{lean2:lerp(K.l0,0.3,e(0,0.07)),sq:0.94}):t<0.2?R(G(5),f,{lean2:lerp(0.05,0.3,e(0.07,0.2)),sq:lerp(0.97,0.86,e(0.07,0.2)),tuck:[0.35,-1.0]}):t<0.33?R('64',f,{lean2:lerp(0.05,0.2,e(0.2,0.33)),lift:-0.25-0.25*e(0.2,0.33),tuck:[0.55,-1.08]}):R('15',f,{sq:t<0.41?0.9:1}); }
 function gpFall(p){ const K=P.tk, t=K.t, gu=mv().GU, up=t-1.35, R=(k,face,o)=>({k,face,ball:false,bob:0,br:0,spd:0,since:9,...o});
-  if (p===P.carrier){ if (up>0&&gu.length) return R(seqAt(gu,up,0.75),K.f); if (K.fwd) return t<0.34?R('12',K.f,{lean2:K.l0+(1.25-K.l0)*Math.pow(clamp(t/0.34,0,1),1.7)}):R('15',K.f,{sq:t<0.44?0.9:1}); return t<0.36?R('14',K.f,{lean2:tkRot(t,0,0.36,0.15,-0.45)}):R(gu[0]||'15',K.f); }
+  if (p===P.carrier) return fallPose(K,t,up,gu,R);
   const j=K.men.findIndex(q=>q.p===p); if (j<0) return null; const m=K.men[j].m, cy=Math.cos(m.a), face=Math.abs(cy)<0.3?K.f:cy>0?-1:1, s=t-0.05*j;
   if (m.low) return R('35',face); if (j>1&&!K.gp.pile) return s<0.5?R((HAS_RIG2()?WRAP4.D:['32','32','32','32'])[3],face,{lean2:0.1}):R('32',face);     // the third man in stays on his feet
   if (m.kind==='front'&&K.fwd) return s<0.3?R('33',face,{lean2:-tkRot(s,0,0.3,0.1,0.55)}):s<1?R('35',-face):R('34',face);     // run over
